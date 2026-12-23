@@ -133,7 +133,7 @@
 /* --- Center Theater Stage --- */
 .couch-stage {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   padding: 28px 40px;
   overflow-y: auto;
@@ -143,6 +143,7 @@
 .couch-slide {
   width: 100%;
   max-width: 1100px;
+  margin: auto 0;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -401,6 +402,16 @@
   border-top: 3px solid var(--accent-gold);
 }
 
+.couch-cast-card--villain {
+  border-color: rgba(217, 83, 99, 0.55);
+  border-top: 3px solid var(--theater-accent-red);
+  background: linear-gradient(
+    180deg,
+    rgba(155, 29, 44, 0.18) 0%,
+    var(--theater-surface) 100%
+  );
+}
+
 .couch-cast-role {
   font-family: var(--font-script);
   font-size: 0.75rem;
@@ -440,6 +451,39 @@
   text-transform: uppercase;
 }
 
+.couch-villain-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(142, 30, 45, 0.55);
+  border: 1px solid var(--theater-accent-red);
+  color: #ffd6dc;
+  font-family: var(--font-script);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.couch-villain-crime {
+  font-size: 0.96rem;
+  line-height: 1.48;
+  color: rgba(250, 246, 240, 0.95);
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(142, 30, 45, 0.24);
+  border-left: 3px solid var(--theater-accent-red);
+}
+
+.couch-villain-crime strong {
+  color: #f6a6b0;
+  font-family: var(--font-script);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .couch-cast-detail {
   font-size: 1.08rem;
   line-height: 1.5;
@@ -454,7 +498,7 @@
 .couch-cast-anecdote {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 1.12rem;
+  font-size: 1.04rem;
   line-height: 1.5;
   color: rgba(250, 246, 240, 0.92);
 }
@@ -500,7 +544,7 @@
 }
 
 .couch-act-text--lg {
-  font-size: clamp(1.08rem, 1.55vw, 1.3rem);
+  font-size: clamp(0.98rem, 1.45vw, 1.15rem);
   line-height: 1.55;
 }
 
@@ -546,7 +590,7 @@
   );
   border: 2px solid var(--theater-accent-red);
   border-radius: 12px;
-  padding: 38px 42px;
+  padding: 36px 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -565,11 +609,29 @@
 
 .couch-misunderstanding-hero {
   font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 2.9vw, 2.35rem);
+  font-size: clamp(1.15rem, 2.1vw, 1.6rem);
   font-weight: 600;
-  line-height: 1.38;
+  line-height: 1.45;
   color: var(--ink-inverse);
-  max-width: 34ch;
+  max-width: 48ch;
+}
+
+.couch-misunderstanding-villain-note {
+  width: 100%;
+  padding-top: 14px;
+  border-top: 1px solid rgba(217, 83, 99, 0.42);
+  font-size: clamp(0.88rem, 1.25vw, 1.02rem);
+  line-height: 1.45;
+  color: #ffd6dc;
+  max-width: 60ch;
+}
+
+.couch-misunderstanding-villain-note strong {
+  font-family: var(--font-script);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f6a6b0;
 }
 
 /* Slide 8: Cold Read Challenge */

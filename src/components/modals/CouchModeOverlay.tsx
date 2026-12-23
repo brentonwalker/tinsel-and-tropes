@@ -553,9 +553,16 @@ export function CouchModeOverlay({
               <div className="couch-supporting-grid">
                 {supporting.map((character) => {
                   const isFamilyCast = isFamilyCastMatch(character, familyCast);
+                  const isFianceVillain =
+                    character.role === 'big-city-fiance' &&
+                    Boolean(treatment.fianceVillainArc);
+                  const villainArc = isFianceVillain
+                    ? treatment.fianceVillainArc
+                    : undefined;
+
                   return (
                     <article
-                      className="couch-cast-card"
+                      className={`couch-cast-card${isFianceVillain ? ' couch-cast-card--villain' : ''}`}
                       key={`${character.role}-${character.name}`}
                     >
                       <span className="couch-cast-role">
@@ -563,13 +570,22 @@ export function CouchModeOverlay({
                       </span>
                       <h2 className="couch-cast-name">
                         <span>{character.name}</span>
+                        {villainArc && (
+                          <span className="couch-villain-pill">
+                            {villainArc.statusLabel}
+                          </span>
+                        )}
                         {isFamilyCast && (
                           <span className="couch-family-pill">FAMILY CAST</span>
                         )}
                       </h2>
+                      {villainArc && (
+                        <p className="couch-villain-crime">
+                          <strong>The Scheme:</strong> {villainArc.theCrime}
+                        </p>
+                      )}
                       <p className="couch-cast-anecdote">
-                        &ldquo;{trimToSentences(character.quirkyAnecdote, 1, 24)}
-                        &rdquo;
+                        &ldquo;{character.quirkyAnecdote}&rdquo;
                       </p>
                     </article>
                   );
@@ -591,7 +607,7 @@ export function CouchModeOverlay({
                   <span className="couch-cast-role">00:00 – 24:00</span>
                   <h2 className="couch-act-title couch-act-title--lg">Act I</h2>
                   <p className="couch-act-text couch-act-text--lg">
-                    {trimToSentences(treatment.acts.act1, 2, 38)}
+                    {treatment.acts.act1}
                   </p>
                 </article>
 
@@ -601,7 +617,7 @@ export function CouchModeOverlay({
                     Act II
                   </h2>
                   <p className="couch-act-text couch-act-text--lg">
-                    {trimToSentences(treatment.acts.act2, 2, 38)}
+                    {treatment.acts.act2}
                   </p>
                 </article>
               </div>
@@ -623,8 +639,14 @@ export function CouchModeOverlay({
                   EVERYTHING FALLS APART
                 </span>
                 <p className="couch-misunderstanding-hero">
-                  {trimToSentences(treatment.acts.misunderstanding78Min, 2, 48)}
+                  {treatment.acts.misunderstanding78Min}
                 </p>
+                {treatment.fianceVillainArc && (
+                  <p className="couch-misunderstanding-villain-note">
+                    <strong>Karmic Exit:</strong>{' '}
+                    {treatment.fianceVillainArc.karmicExit}
+                  </p>
+                )}
               </aside>
             </section>
           )}
@@ -646,7 +668,7 @@ export function CouchModeOverlay({
                     Act III Finale
                   </h2>
                   <p className="couch-act-text couch-act-text--lg">
-                    {trimToSentences(treatment.acts.act3, 2, 42)}
+                    {treatment.acts.act3}
                   </p>
                 </article>
 
@@ -679,9 +701,7 @@ export function CouchModeOverlay({
             >
               <span className="couch-eyebrow">08 // COLD READ CHALLENGE</span>
               <h2 className="couch-coldread-title">{script.sceneTitle}</h2>
-              <p className="couch-coldread-setting">
-                {trimToSentences(script.setting, 2, 30)}
-              </p>
+              <p className="couch-coldread-setting">{script.setting}</p>
 
               <div className="couch-roles-vs">
                 <div className="couch-role-badge">

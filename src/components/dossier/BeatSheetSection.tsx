@@ -72,6 +72,45 @@ export function BeatSheetSection({ treatment }: BeatSheetSectionProps) {
         ))}
       </div>
 
+      {treatment.fianceVillainArc && (
+        <aside
+          className="villain-arc-strip"
+          aria-label="Antagonist's Unredeemable Arc"
+        >
+          <div className="villain-arc-header">
+            <span className="villain-arc-title">
+              Antagonist&rsquo;s Unredeemable Arc
+            </span>
+            <span className="villain-status-pill">
+              {treatment.fianceVillainArc.statusLabel}
+            </span>
+          </div>
+
+          <div className="villain-arc-grid">
+            <div className="villain-arc-beat">
+              <span className="villain-arc-step">01 · THE SCHEME</span>
+              <p className="villain-arc-text">
+                {treatment.fianceVillainArc.theCrime}
+              </p>
+            </div>
+
+            <div className="villain-arc-beat">
+              <span className="villain-arc-step">02 · CAUGHT RED-HANDED</span>
+              <p className="villain-arc-text">
+                {treatment.fianceVillainArc.caughtRedHanded}
+              </p>
+            </div>
+
+            <div className="villain-arc-beat">
+              <span className="villain-arc-step">03 · KARMIC EXIT</span>
+              <p className="villain-arc-text">
+                {treatment.fianceVillainArc.karmicExit}
+              </p>
+            </div>
+          </div>
+        </aside>
+      )}
+
       <aside
         className="misunderstanding-callout"
         aria-label="Minute 78:00 — The Mandatory Misunderstanding"

@@ -185,6 +185,14 @@ export const BingoSquareSchema = z.object({
 });
 export type BingoSquare = z.infer<typeof BingoSquareSchema>;
 
+export const FianceVillainArcSchema = z.object({
+  statusLabel: z.string().min(1).describe('e.g. "ULTIMATUM FIANCÉ" or "UNREDEEMABLE VILLAIN"'),
+  theCrime: z.string().min(1).describe('The exact unredeemable holiday scheme or ultimatum'),
+  caughtRedHanded: z.string().min(1).describe('How they get exposed and the engagement ends before any kiss'),
+  karmicExit: z.string().min(1).describe('Their petty, unredeemable comeuppance and exit from town'),
+});
+export type FianceVillainArc = z.infer<typeof FianceVillainArcSchema>;
+
 export const GenerationModeSchema = z.enum(['ai', 'deterministic']);
 export type GenerationMode = z.infer<typeof GenerationModeSchema>;
 
@@ -207,6 +215,7 @@ export const AiTreatmentPayloadSchema = z.object({
   townName: z.string().min(1).describe('Distinctive small-town name from the Story Bible'),
   townMotto: z.string().min(1).describe('Charmingly specific town welcome-sign motto'),
   acts: ActsSchema,
+  fianceVillainArc: FianceVillainArcSchema.optional(),
   characters: z
     .array(CharacterProfileSchema)
     .length(5)

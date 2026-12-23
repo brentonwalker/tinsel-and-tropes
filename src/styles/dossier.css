@@ -508,6 +508,84 @@
   color: var(--accent-primary);
 }
 
+/* Antagonist's Unredeemable Arc 3-Column Strip */
+.villain-arc-strip {
+  background-color: var(--bg-card);
+  border: 1px solid var(--rule-blush);
+  border-top: 3px solid var(--accent-secondary);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.villain-arc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule-blush);
+}
+
+.villain-arc-title {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--accent-secondary);
+}
+
+.villain-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background-color: var(--accent-secondary);
+  border: 1px solid var(--accent-secondary);
+  color: var(--ink-inverse);
+  font-family: var(--font-script);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.villain-arc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.villain-arc-beat {
+  background-color: var(--bg-blush);
+  border: 1px solid var(--rule-blush);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.villain-arc-step {
+  font-family: var(--font-script);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent-secondary);
+}
+
+.villain-arc-text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
 /* The 78-Minute Misunderstanding Callout */
 .misunderstanding-callout {
   background-color: var(--bg-blush);
@@ -1270,7 +1348,8 @@
 
 /* --- Responsive Breakpoints for Dossier --- */
 @media (max-width: 1199px) {
-  .beat-sheet-grid {
+  .beat-sheet-grid,
+  .villain-arc-grid {
     grid-template-columns: 1fr;
   }
 }

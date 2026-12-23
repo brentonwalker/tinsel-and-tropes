@@ -96,6 +96,11 @@ export function CastGridSection({
                   </span>
                   <div className="character-name-row">
                     <h3 className="character-name">{character.name}</h3>
+                    {isFiance && treatment.fianceVillainArc && (
+                      <span className="villain-status-pill">
+                        {treatment.fianceVillainArc.statusLabel}
+                      </span>
+                    )}
                     {isFamilyCast && (
                       <span className="family-cast-pill">FAMILY CAST</span>
                     )}

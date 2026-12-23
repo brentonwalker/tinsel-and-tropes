@@ -32,12 +32,12 @@ function getFianceMoralityDirective(
   fianceName: string
 ): string {
   if (fianceAwfulness <= 2) {
-    return `MANDATORY BREAKUP RULE (Fiancé Awfulness ${fianceAwfulness}/5 — Decent Partner): The protagonist NEVER cheats on ${fianceName}. Act II or early Act III MUST include an amicable, mature mutual breakup (e.g., an honest heart-to-heart call where both realize they want different lives and wish each other well) BEFORE any romantic commitment or snowfall kiss with the love interest.`;
+    return `MANDATORY BREAKUP RULE (Fiancé Awfulness ${fianceAwfulness}/5 — Decent Partner): The protagonist NEVER cheats on ${fianceName}. Act II or early Act III MUST include an amicable, mature mutual breakup (e.g., an honest heart-to-heart call where both realize they want different lives and wish each other well) BEFORE any romantic commitment or snowfall kiss with the love interest. OMIT \`fianceVillainArc\` (leave it undefined).`;
   }
   if (fianceAwfulness === 3) {
-    return `MANDATORY BREAKUP RULE (Fiancé Awfulness 3/5 — Pompous Ultimatum): The protagonist NEVER cheats on ${fianceName}. In Act II, ${fianceName} MUST deliver a pompous ultimatum or break off the engagement first via text/voicemail BEFORE the protagonist and love interest get together or kiss.`;
+    return `MANDATORY BREAKUP RULE (Fiancé Awfulness 3/5 — Pompous Ultimatum): The protagonist NEVER cheats on ${fianceName}. In Act II, ${fianceName} MUST deliver a pompous ultimatum or break off the engagement first via text/voicemail BEFORE the protagonist and love interest get together or kiss. You MUST populate \`fianceVillainArc\` with \`statusLabel: "ULTIMATUM FIANCÉ"\` and a crisp 1-sentence unredeemable 3-beat arc (\`theCrime\`, \`caughtRedHanded\`, \`karmicExit\`).`;
   }
-  return `MANDATORY BREAKUP RULE (Fiancé Awfulness ${fianceAwfulness}/5 — Diabolical Holiday Crime): The protagonist NEVER cheats. ${fianceName} MUST commit an explicitly diabolical holiday crime (secretly filing demolition permits, sabotaging the festival/oven, or trying to bulldoze the historic inn/bookshop on Christmas Eve) which is exposed at Minute 78, prompting the protagonist to hand back the engagement ring on the spot BEFORE any snowfall kiss with the love interest.`;
+  return `MANDATORY BREAKUP RULE (Fiancé Awfulness ${fianceAwfulness}/5 — Diabolical Holiday Crime): The protagonist NEVER cheats. ${fianceName} MUST commit an explicitly diabolical holiday crime (secretly filing demolition permits, sabotaging the festival/oven, or trying to bulldoze the historic inn/bookshop on Christmas Eve) which is exposed at Minute 78, prompting the protagonist to hand back the engagement ring on the spot BEFORE any snowfall kiss with the love interest. You MUST populate \`fianceVillainArc\` with \`statusLabel: "UNREDEEMABLE VILLAIN"\` and a crisp 1-sentence unredeemable 3-beat arc (\`theCrime\`, \`caughtRedHanded\`, \`karmicExit\`).`;
 }
 
 /**
@@ -62,14 +62,15 @@ export function buildTreatmentPrompts(bible: StoryBible): CompiledPrompt {
     '',
     '## STRICT MORALITY RULE: NO CHEATING UNLESS DIABOLICAL',
     '- The protagonist NEVER cheats on a decent fiancé.',
-    '- When Fiancé Awfulness <= 2: Act II / Act III MUST include an amicable, mature mutual breakup (an honest heart-to-heart call where both realize they want different lives and wish each other well) BEFORE any romantic commitment or snowfall kiss with the love interest.',
-    '- When Fiancé Awfulness === 3: The fiancé MUST deliver a pompous ultimatum or break off the engagement first via text/voicemail BEFORE the protagonist and love interest get together.',
-    '- When Fiancé Awfulness >= 4: The fiancé MUST commit an explicitly diabolical holiday crime (secretly filing demolition permits, sabotaging the festival/oven, trying to bulldoze the historic inn/bookshop on Christmas Eve) exposed at Minute 78, prompting the protagonist to hand back the ring on the spot BEFORE the snowfall kiss.',
+    '- When Fiancé Awfulness <= 2: Act II / Act III MUST include an amicable, mature mutual breakup (an honest heart-to-heart call where both realize they want different lives and wish each other well) BEFORE any romantic commitment or snowfall kiss with the love interest. OMIT `fianceVillainArc`.',
+    '- When Fiancé Awfulness === 3: The fiancé MUST deliver a pompous ultimatum or break off the engagement first via text/voicemail BEFORE the protagonist and love interest get together. Populate `fianceVillainArc` with `statusLabel: "ULTIMATUM FIANCÉ"` and a crisp, unredeemable 3-beat arc (`theCrime`, `caughtRedHanded`, `karmicExit`).',
+    '- When Fiancé Awfulness >= 4: The fiancé MUST commit an explicitly diabolical holiday crime (secretly filing demolition permits, sabotaging the festival/oven, trying to bulldoze the historic inn/bookshop on Christmas Eve) exposed at Minute 78, prompting the protagonist to hand back the ring on the spot BEFORE the snowfall kiss. Populate `fianceVillainArc` with `statusLabel: "UNREDEEMABLE VILLAIN"` and a crisp, unmistakable, unredeemable 3-beat arc (`theCrime`, `caughtRedHanded`, `karmicExit`).',
     '',
     '## HARD RULES',
     `- NEVER use any banned cliché town names: ${pack.promptGuidance.bannedCliches.join(', ')}.`,
     `- Keep the rating strictly "TV-G" and the networkBadge "${pack.badgeText}".`,
     '- Maintain razor-sharp continuity across the entire treatment:',
+    '  * Keep each act (`act1`, `act2`, `misunderstanding78Min`, `act3`) punchy and readable in full: ~28–45 words each, 2 crisp sentences max.',
     '  * The protagonist\'s `secretTalent` MUST pay off to save the festival in Act III.',
     '  * The matchmaking companion MUST actively interfere in Act II or Act III.',
     '  * The 78-minute misunderstanding MUST feel hilariously solvable in 10 seconds.',
@@ -146,9 +147,16 @@ export function buildTreatmentPrompts(bible: StoryBible): CompiledPrompt {
     promptSections.push('', '## LOCKED CANON (DO NOT MODIFY)', ...lockedLines);
   }
 
+  const villainArcRequirement =
+    levers.fianceAwfulness >= 3
+      ? `- Populate \`fianceVillainArc\` with \`statusLabel: "${levers.fianceAwfulness === 3 ? 'ULTIMATUM FIANCÉ' : 'UNREDEEMABLE VILLAIN'}"\` and 1-sentence beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`
+      : '- Omit `fianceVillainArc` (fiancé is amicable at Fiancé Awfulness <= 2).';
+
   promptSections.push(
     '',
     '## OUTPUT REQUIREMENTS',
+    '- Keep `acts.act1`, `acts.act2`, `acts.misunderstanding78Min`, and `acts.act3` concise and punchy (~28–45 words each, 2 crisp sentences max).',
+    villainArcRequirement,
     '- Write 3 standoutScenes labeled "The Meet-Cute", "The Montage", and "The Festival Climax".',
     '- Write a 10-line coldReadScript between roleA (protagonist) and roleB (love interest) that references the town, festival, and wardrobe.',
     '- Write 3 funny network execNotes tailored to the satire level.',
