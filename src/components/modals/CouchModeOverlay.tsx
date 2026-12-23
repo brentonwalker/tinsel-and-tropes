@@ -1,0 +1,704 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import {
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Coffee,
+  RefreshCw,
+  ThumbsUp,
+  X,
+} from 'lucide-react';
+import type { PosterAsset } from '@/lib/posters';
+import type {
+  CharacterProfile,
+  FamilyCast,
+  MovieLevers,
+  MovieTreatment,
+} from '@/lib/schemas';
+
+export interface CouchModeOverlayProps {
+  open: boolean;
+  onClose: () => void;
+  treatment: MovieTreatment;
+  levers: MovieLevers;
+  familyCast?: FamilyCast;
+  poster?: PosterAsset;
+  customPosterUrl?: string | null;
+  onOpenTableRead: () => void;
+  onSpinNext: () => void;
+  isGenerating: boolean;
+}
+
+const TOTAL_SLIDES = 9;
+
+const SATIRE_LABELS: Record<number, string> = {
+  1: 'Genuinely Cozy',
+  2: 'Winkingly Self-Aware',
+  3: 'Unhinged Parody',
+};
+
+const FLANNEL_LABELS: Record<number, string> = {
+  1: 'Cashmere Only',
+  2: 'Light Flannel',
+  3: 'Cozy Plaid',
+  4: 'Heavy Lumberjack',
+  5: 'Structural Plaid',
+};
+
+const FIANCE_LABELS: Record<number, string> = {
+  1: 'Polite & Wrong',
+  2: 'Condo-Obsessed',
+  3: 'Checking Stocks',
+  4: 'Hostile Takeover',
+  5: 'Bulldozing Town',
+};
+
+function trimToSentences(
+  text: string,
+  maxSentences = 2,
+  maxWords = 40
+): string {
+  const cleaned = text.trim().replace(/\s+/g, ' ');
+  if (!cleaned) return '';
+
+  const sentences = cleaned.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g) ?? [
+    cleaned,
+  ];
+  let result = sentences
+    .slice(0, maxSentences)
+    .join(' ')
+    .trim();
+
+  const words = result.split(/\s+/);
+  if (words.length > maxWords) {
+    result = `${words.slice(0, maxWords).join(' ').replace(/[,;:\s]+$/, '')}…`;
+  }
+  return result;
+}
+
+function isFamilyCastMatch(
+  character: CharacterProfile,
+  familyCast?: FamilyCast
+): boolean {
+  if (!familyCast) return false;
+
+  const roleOverrideMap: Record<CharacterProfile['role'], string | undefined> = {
+    protagonist: familyCast.protagonistName,
+    'love-interest': familyCast.loveInterestName,
+    'big-city-fiance': familyCast.fianceName,
+    'meddling-elder': familyCast.meddlingElderName,
+    'matchmaking-companion': familyCast.petOrKidName,
+  };
+
+  const charNameNorm = character.name.trim().toLowerCase();
+  if (!charNameNorm) return false;
+
+  const directOverride = roleOverrideMap[character.role]?.trim().toLowerCase();
+  if (
+    directOverride &&
+    (charNameNorm === directOverride ||
+      charNameNorm.includes(directOverride) ||
+      directOverride.includes(charNameNorm))
+  ) {
+    return true;
+  }
+
+  const allOverrides = Object.values(familyCast)
+    .map((v) => v?.trim().toLowerCase())
+    .filter((v): v is string => Boolean(v && v.length > 0));
+
+  return allOverrides.some(
+    (override) =>
+      charNameNorm === override ||
+      charNameNorm.includes(override) ||
+      override.includes(charNameNorm)
+  );
+}
+
+export function CouchModeOverlay({
+  open,
+  onClose,
+  treatment,
+  levers,
+  familyCast,
+  poster,
+  customPosterUrl,
+  onOpenTableRead,
+  onSpinNext,
+  isGenerating,
+}: CouchModeOverlayProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  // Track slide & votes tied to treatment.id so a new spin starts cleanly on Slide 1
+  const [session, setSession] = useState<{
+    treatmentId: string;
+    slideIndex: number;
+    greenlightVotes: number;
+    cocoaVotes: number;
+  }>({
+    treatmentId: treatment.id,
+    slideIndex: 0,
+    greenlightVotes: 0,
+    cocoaVotes: 0,
+  });
+
+  const activeSession =
+    session.treatmentId === treatment.id
+      ? session
+      : {
+          treatmentId: treatment.id,
+          slideIndex: 0,
+          greenlightVotes: 0,
+          cocoaVotes: 0,
+        };
+
+  const { slideIndex, greenlightVotes, cocoaVotes } = activeSession;
+
+  const setSlideIndex = (updater: number | ((prev: number) => number)) => {
+    setSession((prev) => {
+      const base =
+        prev.treatmentId === treatment.id
+          ? prev
+          : {
+              treatmentId: treatment.id,
+              slideIndex: 0,
+              greenlightVotes: 0,
+              cocoaVotes: 0,
+            };
+      const nextIndex =
+        typeof updater === 'function' ? updater(base.slideIndex) : updater;
+      return {
+        ...base,
+        slideIndex: Math.max(0, Math.min(TOTAL_SLIDES - 1, nextIndex)),
+      };
+    });
+  };
+
+  const addVote = (kind: 'greenlight' | 'cocoa') => {
+    setSession((prev) => {
+      const base =
+        prev.treatmentId === treatment.id
+          ? prev
+          : {
+              treatmentId: treatment.id,
+              slideIndex: 0,
+              greenlightVotes: 0,
+              cocoaVotes: 0,
+            };
+      return {
+        ...base,
+        greenlightVotes:
+          kind === 'greenlight'
+            ? base.greenlightVotes + 1
+            : base.greenlightVotes,
+        cocoaVotes: kind === 'cocoa' ? base.cocoaVotes + 1 : base.cocoaVotes,
+      };
+    });
+  };
+
+  // Sync open prop with native top-layer showModal() / close()
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (open) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  // Keyboard navigation while open (Escape is handled natively by <dialog>)
+  useEffect(() => {
+    if (!open) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        setSlideIndex((prev) => prev + 1);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        setSlideIndex((prev) => prev - 1);
+      } else if (event.key === ' ') {
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag !== 'BUTTON' && activeTag !== 'A') {
+          event.preventDefault();
+          setSlideIndex((prev) => prev + 1);
+        }
+      } else if (event.key >= '1' && event.key <= '9') {
+        event.preventDefault();
+        setSlideIndex(Number(event.key) - 1);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  });
+
+  const handleDialogClose = () => {
+    if (open) {
+      onClose();
+    }
+  };
+
+  const artworkSrc = customPosterUrl || poster?.src || '';
+  const showArtwork = Boolean(artworkSrc) && failedSrc !== artworkSrc;
+
+  const leads = treatment.characters.filter(
+    (c) => c.role === 'protagonist' || c.role === 'love-interest'
+  );
+  const supporting = treatment.characters.filter(
+    (c) =>
+      c.role === 'big-city-fiance' ||
+      c.role === 'meddling-elder' ||
+      c.role === 'matchmaking-companion'
+  );
+  const climaxScene =
+    treatment.standoutScenes[2] ??
+    treatment.standoutScenes[treatment.standoutScenes.length - 1];
+  const script = treatment.coldReadScript;
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="couch-mode-dialog"
+      aria-label={`Couch Mode Presentation: ${treatment.title}`}
+      onClose={handleDialogClose}
+    >
+      <div className="couch-frame">
+        {/* Top Theater Chrome */}
+        <header className="couch-top-bar">
+          <div className="couch-watermark">{treatment.title}</div>
+
+          <div className="couch-progress">
+            <div
+              className="couch-progress-dots"
+              role="tablist"
+              aria-label="Presentation slides"
+            >
+              {Array.from({ length: TOTAL_SLIDES }).map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  role="tab"
+                  aria-selected={slideIndex === idx}
+                  aria-label={`Go to slide ${idx + 1} of ${TOTAL_SLIDES}`}
+                  className={`couch-dot${slideIndex === idx ? ' couch-dot--active' : ''}`}
+                  onClick={() => setSlideIndex(idx)}
+                />
+              ))}
+            </div>
+            <span className="couch-slide-counter">
+              {String(slideIndex + 1).padStart(2, '0')} /{' '}
+              {String(TOTAL_SLIDES).padStart(2, '0')}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            className="couch-exit-btn"
+            onClick={onClose}
+            aria-label="Exit Couch Mode"
+          >
+            <X size={15} aria-hidden="true" />
+            Exit
+          </button>
+        </header>
+
+        {/* Center Theater Stage */}
+        <div className="couch-stage">
+          {/* Slide 1: Poster & Title */}
+          {slideIndex === 0 && (
+            <section
+              key={`${treatment.id}-slide-0`}
+              className="couch-slide couch-hero-split"
+              aria-label="Slide 1: Poster and Title"
+            >
+              <div className="couch-poster-plate">
+                {showArtwork && (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={artworkSrc}
+                      alt={
+                        poster?.alt ??
+                        `Holiday movie poster for ${treatment.title}`
+                      }
+                      className="couch-poster-img"
+                      onError={() => setFailedSrc(artworkSrc)}
+                    />
+                    <div className="couch-poster-scrim" aria-hidden="true" />
+                  </>
+                )}
+                <div className="couch-poster-bug">
+                  TINSEL &amp; TROPES ORIGINAL
+                </div>
+                <div className="couch-poster-bottom">
+                  <div className="couch-poster-mini-title">
+                    {treatment.title}
+                  </div>
+                  <div className="couch-poster-ribbon">
+                    PREMIERES DEC 24 • 8/7c
+                  </div>
+                </div>
+              </div>
+
+              <div className="couch-hero-copy">
+                <span className="couch-eyebrow">{treatment.networkBadge}</span>
+                <h1 className="couch-hero-title">{treatment.title}</h1>
+                <div className="couch-gold-rule" aria-hidden="true" />
+                <p className="couch-tagline">
+                  &ldquo;{treatment.tagline}&rdquo;
+                </p>
+                <div className="couch-stamp-row">
+                  <span>{treatment.rating}</span>
+                  <span aria-hidden="true">•</span>
+                  <span>{treatment.runtime}</span>
+                  <span aria-hidden="true">•</span>
+                  <span>{treatment.townName}</span>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Slide 2: The Pitch */}
+          {slideIndex === 1 && (
+            <section
+              key={`${treatment.id}-slide-1`}
+              className="couch-slide couch-slide--centered"
+              aria-label="Slide 2: The Pitch"
+            >
+              <span className="couch-eyebrow">
+                02 // THE PITCH — {treatment.townName.toUpperCase()}
+              </span>
+              <p className="couch-logline">{treatment.logline}</p>
+              <p className="couch-tagline">
+                &ldquo;{treatment.townMotto}&rdquo;
+              </p>
+
+              <div className="couch-stat-pills">
+                <div className="couch-stat-pill">
+                  <span className="couch-stat-label">Satire Level</span>
+                  <span className="couch-stat-value">
+                    {SATIRE_LABELS[levers.satireLevel] ?? 'Winkingly Self-Aware'}
+                  </span>
+                </div>
+                <div className="couch-stat-pill">
+                  <span className="couch-stat-label">Flannel Density</span>
+                  <span className="couch-stat-value">
+                    {FLANNEL_LABELS[levers.flannelDensity] ?? 'Cozy Plaid'} (
+                    {levers.flannelDensity}/5)
+                  </span>
+                </div>
+                <div className="couch-stat-pill">
+                  <span className="couch-stat-label">Fiancé Awfulness</span>
+                  <span className="couch-stat-value">
+                    {FIANCE_LABELS[levers.fianceAwfulness] ?? 'Checking Stocks'}{' '}
+                    ({levers.fianceAwfulness}/5)
+                  </span>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Slide 3: The Leads */}
+          {slideIndex === 2 && (
+            <section
+              key={`${treatment.id}-slide-2`}
+              className="couch-slide"
+              aria-label="Slide 3: The Leads"
+            >
+              <span className="couch-eyebrow">03 // THE LEADS</span>
+              <div className="couch-leads-grid">
+                {leads.map((character) => {
+                  const isFamilyCast = isFamilyCastMatch(character, familyCast);
+                  return (
+                    <article
+                      className="couch-cast-card couch-cast-card--lead"
+                      key={`${character.role}-${character.name}`}
+                    >
+                      <span className="couch-cast-role">
+                        {character.roleLabel}
+                      </span>
+                      <h2 className="couch-cast-name couch-cast-name--lg">
+                        <span>{character.name}</span>
+                        {isFamilyCast && (
+                          <span className="couch-family-pill">FAMILY CAST</span>
+                        )}
+                      </h2>
+                      <p className="couch-cast-detail">
+                        <strong>Wardrobe:</strong>{' '}
+                        {trimToSentences(character.signatureWardrobe, 1, 18)}
+                      </p>
+                      <p className="couch-cast-detail">
+                        <strong>Fatal Flaw:</strong>{' '}
+                        {trimToSentences(character.fatalFlaw, 1, 20)}
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Slide 4: Supporting Chaos */}
+          {slideIndex === 3 && (
+            <section
+              key={`${treatment.id}-slide-3`}
+              className="couch-slide"
+              aria-label="Slide 4: Supporting Chaos"
+            >
+              <span className="couch-eyebrow">04 // SUPPORTING CHAOS</span>
+              <div className="couch-supporting-grid">
+                {supporting.map((character) => {
+                  const isFamilyCast = isFamilyCastMatch(character, familyCast);
+                  return (
+                    <article
+                      className="couch-cast-card"
+                      key={`${character.role}-${character.name}`}
+                    >
+                      <span className="couch-cast-role">
+                        {character.roleLabel}
+                      </span>
+                      <h2 className="couch-cast-name">
+                        <span>{character.name}</span>
+                        {isFamilyCast && (
+                          <span className="couch-family-pill">FAMILY CAST</span>
+                        )}
+                      </h2>
+                      <p className="couch-cast-anecdote">
+                        &ldquo;{trimToSentences(character.quirkyAnecdote, 1, 24)}
+                        &rdquo;
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Slide 5: Acts I & II */}
+          {slideIndex === 4 && (
+            <section
+              key={`${treatment.id}-slide-4`}
+              className="couch-slide"
+              aria-label="Slide 5: Acts I and II"
+            >
+              <span className="couch-eyebrow">05 // ACTS I &amp; II</span>
+              <div className="couch-acts-two-col">
+                <article className="couch-act-card couch-act-card--spacious">
+                  <span className="couch-cast-role">00:00 – 24:00</span>
+                  <h2 className="couch-act-title couch-act-title--lg">Act I</h2>
+                  <p className="couch-act-text couch-act-text--lg">
+                    {trimToSentences(treatment.acts.act1, 2, 38)}
+                  </p>
+                </article>
+
+                <article className="couch-act-card couch-act-card--spacious">
+                  <span className="couch-cast-role">24:00 – 68:00</span>
+                  <h2 className="couch-act-title couch-act-title--lg">
+                    Act II
+                  </h2>
+                  <p className="couch-act-text couch-act-text--lg">
+                    {trimToSentences(treatment.acts.act2, 2, 38)}
+                  </p>
+                </article>
+              </div>
+            </section>
+          )}
+
+          {/* Slide 6: Minute 78:00 — The Misunderstanding */}
+          {slideIndex === 5 && (
+            <section
+              key={`${treatment.id}-slide-5`}
+              className="couch-slide couch-slide--centered"
+              aria-label="Slide 6: Minute 78:00 — The Misunderstanding"
+            >
+              <span className="couch-eyebrow">
+                06 // MINUTE 78:00 — THE MANDATORY MISUNDERSTANDING
+              </span>
+              <aside className="couch-misunderstanding-spotlight">
+                <span className="couch-misunderstanding-label">
+                  EVERYTHING FALLS APART
+                </span>
+                <p className="couch-misunderstanding-hero">
+                  {trimToSentences(treatment.acts.misunderstanding78Min, 2, 48)}
+                </p>
+              </aside>
+            </section>
+          )}
+
+          {/* Slide 7: Act III & The Climax */}
+          {slideIndex === 6 && (
+            <section
+              key={`${treatment.id}-slide-6`}
+              className="couch-slide"
+              aria-label="Slide 7: Act III and The Climax"
+            >
+              <span className="couch-eyebrow">
+                07 // ACT III &amp; THE FESTIVAL CLIMAX
+              </span>
+              <div className="couch-acts-two-col">
+                <article className="couch-act-card couch-act-card--spacious">
+                  <span className="couch-cast-role">80:00 – 84:00</span>
+                  <h2 className="couch-act-title couch-act-title--lg">
+                    Act III Finale
+                  </h2>
+                  <p className="couch-act-text couch-act-text--lg">
+                    {trimToSentences(treatment.acts.act3, 2, 42)}
+                  </p>
+                </article>
+
+                {climaxScene && (
+                  <article className="couch-act-card couch-act-card--spacious couch-climax-card">
+                    <span className="couch-cast-role">
+                      SC. 03 • {climaxScene.label}
+                    </span>
+                    <h2 className="couch-act-title couch-act-title--lg">
+                      {climaxScene.title}
+                    </h2>
+                    <p className="couch-climax-setting">
+                      {climaxScene.setting}
+                    </p>
+                    <span className="couch-trope-chip">
+                      {climaxScene.tropeTag}
+                    </span>
+                  </article>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* Slide 8: Cold Read Challenge */}
+          {slideIndex === 7 && (
+            <section
+              key={`${treatment.id}-slide-7`}
+              className="couch-slide couch-slide--centered"
+              aria-label="Slide 8: Cold Read Challenge"
+            >
+              <span className="couch-eyebrow">08 // COLD READ CHALLENGE</span>
+              <h2 className="couch-coldread-title">{script.sceneTitle}</h2>
+              <p className="couch-coldread-setting">
+                {trimToSentences(script.setting, 2, 30)}
+              </p>
+
+              <div className="couch-roles-vs">
+                <div className="couch-role-badge">
+                  <span className="couch-stat-label">Role A</span>
+                  <span className="couch-role-badge-name">{script.roleA}</span>
+                </div>
+                <span className="couch-vs-mark" aria-hidden="true">
+                  VS
+                </span>
+                <div className="couch-role-badge">
+                  <span className="couch-stat-label">Role B</span>
+                  <span className="couch-role-badge-name">{script.roleB}</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="couch-vote-btn couch-vote-btn--greenlight couch-launch-btn"
+                onClick={onOpenTableRead}
+              >
+                <BookOpen size={20} aria-hidden="true" />
+                Launch Table Read
+              </button>
+            </section>
+          )}
+
+          {/* Slide 9: Exec Notes & Greenlight Vote */}
+          {slideIndex === 8 && (
+            <section
+              key={`${treatment.id}-slide-8`}
+              className="couch-slide"
+              aria-label="Slide 9: Exec Notes and Living-Room Greenlight Vote"
+            >
+              <span className="couch-eyebrow">
+                09 // EXEC NOTES &amp; LIVING-ROOM GREENLIGHT VOTE
+              </span>
+
+              <div className="couch-exec-list">
+                {treatment.execNotes.slice(0, 3).map((note, idx) => (
+                  <div className="couch-exec-item" key={idx}>
+                    <span className="couch-exec-num">0{idx + 1}</span>
+                    <span>{trimToSentences(note, 1, 24)}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="couch-vote-bar">
+                <button
+                  type="button"
+                  className="couch-vote-btn couch-vote-btn--greenlight"
+                  onClick={() => addVote('greenlight')}
+                >
+                  <ThumbsUp size={18} aria-hidden="true" />
+                  Greenlight It! ({greenlightVotes})
+                </button>
+
+                <button
+                  type="button"
+                  className="couch-vote-btn couch-vote-btn--cocoa"
+                  onClick={() => addVote('cocoa')}
+                >
+                  <Coffee size={18} aria-hidden="true" />
+                  Needs More Cocoa ({cocoaVotes})
+                </button>
+
+                <button
+                  type="button"
+                  className="couch-spin-btn"
+                  onClick={onSpinNext}
+                  disabled={isGenerating}
+                >
+                  <RefreshCw
+                    size={18}
+                    aria-hidden="true"
+                    className={isGenerating ? 'spin-icon-active' : undefined}
+                  />
+                  {isGenerating ? 'Spinning Next Pitch…' : 'Spin Next Pitch'}
+                </button>
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Bottom Theater Controls */}
+        <footer className="couch-bottom-bar">
+          <button
+            type="button"
+            className="couch-nav-btn"
+            onClick={() => setSlideIndex((prev) => prev - 1)}
+            disabled={slideIndex === 0}
+          >
+            <ChevronLeft size={18} aria-hidden="true" />
+            Previous
+          </button>
+
+          <span className="couch-kbd-hint">
+            Use ← / →, Space, or keys 1–9 • Esc to exit
+          </span>
+
+          <button
+            type="button"
+            className="couch-nav-btn"
+            onClick={() => setSlideIndex((prev) => prev + 1)}
+            disabled={slideIndex === TOTAL_SLIDES - 1}
+          >
+            Next
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        </footer>
+      </div>
+    </dialog>
+  );
+}
+

@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="Rows of snow-dusted Douglas firs strung with warm Edison bulbs beside a rustic cocoa barn">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#061414" />
+      <stop offset="30%" stop-color="#10292d" />
+      <stop offset="58%" stop-color="#234059" />
+      <stop offset="78%" stop-color="#3c5a74" />
+      <stop offset="100%" stop-color="#192b3a" />
+    </linearGradient>
+    <radialGradient id="barnGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#ffdc85" stop-opacity="0.72" />
+      <stop offset="48%" stop-color="#e59739" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#e59739" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="snowField" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c6d8ea" />
+      <stop offset="42%" stop-color="#87a2bd" />
+      <stop offset="78%" stop-color="#1e3447" />
+      <stop offset="100%" stop-color="#061018" />
+    </linearGradient>
+    <linearGradient id="topVignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#051111" stop-opacity="0.93" />
+      <stop offset="65%" stop-color="#051111" stop-opacity="0.33" />
+      <stop offset="100%" stop-color="#051111" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="bottomVignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#06121b" stop-opacity="0" />
+      <stop offset="52%" stop-color="#06121b" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#040c12" stop-opacity="0.96" />
+    </linearGradient>
+    <filter id="bulbHalo" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.6" />
+    </filter>
+    <filter id="smokeBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" />
+    </filter>
+  </defs>
+
+  <!-- Twilight Sky -->
+  <rect width="400" height="600" fill="url(#sky)" />
+
+  <!-- Rolling Distant Hills -->
+  <path d="M0 338 Q110 294 218 324 T400 312 L400 400 L0 400 Z" fill="#1c3448" />
+  <path d="M0 364 Q140 326 266 352 T400 342 L400 420 L0 420 Z" fill="#254054" />
+
+  <!-- Chimney Smoke Curling into Dusk Sky -->
+  <path d="M276 238 C280 218, 298 212, 304 192 C310 174, 328 168, 344 152" fill="none" stroke="#c8daea" stroke-width="11" stroke-linecap="round" opacity="0.28" filter="url(#smokeBlur)" />
+
+  <!-- Snowy Tree Farm Field -->
+  <path d="M0 374 Q200 356 400 376 L400 600 L0 600 Z" fill="url(#snowField)" />
+
+  <!-- Rustic Cocoa Barn (Center-Right) -->
+  <ellipse cx="246" cy="348" rx="112" ry="74" fill="url(#barnGlow)" />
+  <!-- Chimney -->
+  <rect x="268" y="236" width="16" height="44" fill="#4f4844" />
+  <rect x="266" y="234" width="20" height="5" fill="#d9e5f0" />
+  <!-- Barn Body -->
+  <rect x="168" y="294" width="152" height="96" fill="#5e2423" />
+  <rect x="168" y="294" width="152" height="96" fill="#2b1414" opacity="0.28" />
+  <!-- Gambrel Barn Roof with Snow -->
+  <polygon points="154,296 184,254 244,234 304,254 334,296" fill="#283540" />
+  <path d="M150 296 L182 252 L244 230 L306 252 L338 296 Q290 290 244 295 Q198 290 150 296 Z" fill="#dce7f3" />
+  <!-- Glowing Barn Windows & Cocoa Counter -->
+  <rect x="184" y="330" width="32" height="30" rx="2" fill="#ffe296" stroke="#361c19" stroke-width="2.5" />
+  <line x1="200" y1="330" x2="200" y2="360" stroke="#361c19" stroke-width="2" />
+  <line x1="184" y1="345" x2="216" y2="345" stroke="#361c19" stroke-width="2" />
+
+  <rect x="228" y="328" width="46" height="62" fill="#ffd982" stroke="#361c19" stroke-width="3" />
+  <rect x="224" y="356" width="54" height="7" fill="#4b3224" />
+  <rect x="284" y="330" width="24" height="30" rx="2" fill="#ffe296" stroke="#361c19" stroke-width="2.5" />
+  <!-- Holiday Wreath over Loft -->
+  <circle cx="244" cy="278" r="11" fill="none" stroke="#184735" stroke-width="5" />
+  <circle cx="244" cy="268" r="3" fill="#b8292e" />
+
+  <!-- Receding Rows of Snow-Dusted Douglas Firs -->
+  <!-- Back Row -->
+  <g fill="#123128">
+    <polygon points="28,396 52,324 76,396" />
+    <polygon points="68,394 90,328 112,394" />
+    <polygon points="104,392 124,334 144,392" />
+    <polygon points="136,390 152,344 168,390" />
+    <polygon points="320,398 344,324 368,398" />
+    <polygon points="354,402 378,320 402,402" />
+  </g>
+  <!-- Mid Row -->
+  <g fill="#0e2921">
+    <polygon points="2,452 38,348 74,452" />
+    <polygon points="54,450 88,354 122,450" />
+    <polygon points="104,448 134,366 164,448" />
+    <polygon points="274,454 308,356 342,454" />
+    <polygon points="324,458 362,346 400,458" />
+  </g>
+  <!-- Snow Dusting on Douglas Firs -->
+  <g fill="#c9dced" opacity="0.58">
+    <polygon points="38,348 26,380 38,374 50,380" />
+    <polygon points="38,380 18,414 38,406 58,414" />
+    <polygon points="88,354 76,386 88,380 100,386" />
+    <polygon points="134,366 124,394 134,389 144,394" />
+    <polygon points="308,356 296,388 308,382 320,388" />
+    <polygon points="362,346 348,382 362,376 376,382" />
+  </g>
+
+  <!-- Wooden Light Poles & Crisscrossing Edison Bulb Strings -->
+  <g fill="#2e241f">
+    <rect x="34" y="294" width="5" height="162" />
+    <rect x="156" y="314" width="4" height="122" />
+    <rect x="364" y="298" width="5" height="162" />
+  </g>
+  <g fill="none" stroke="#182226" stroke-width="1.3" opacity="0.82">
+    <path d="M36 300 Q100 338 158 318" />
+    <path d="M158 318 Q260 356 366 304" />
+    <path d="M36 330 Q188 398 366 336" />
+  </g>
+
+  <!-- Warm Edison Bulbs -->
+  <g filter="url(#bulbHalo)" fill="#ffcf66">
+    <circle cx="62" cy="314" r="3.4" />
+    <circle cx="96" cy="324" r="3.4" />
+    <circle cx="130" cy="323" r="3.4" />
+    <circle cx="188" cy="330" r="3.4" />
+    <circle cx="226" cy="337" r="3.4" />
+    <circle cx="266" cy="338" r="3.4" />
+    <circle cx="306" cy="330" r="3.4" />
+    <circle cx="342" cy="316" r="3.4" />
+    <circle cx="84" cy="350" r="3.2" />
+    <circle cx="144" cy="366" r="3.2" />
+    <circle cx="204" cy="372" r="3.2" />
+    <circle cx="264" cy="368" r="3.2" />
+    <circle cx="322" cy="354" r="3.2" />
+  </g>
+  <g fill="#fff8d6">
+    <circle cx="62" cy="314" r="1.6" />
+    <circle cx="96" cy="324" r="1.6" />
+    <circle cx="130" cy="323" r="1.6" />
+    <circle cx="188" cy="330" r="1.6" />
+    <circle cx="226" cy="337" r="1.6" />
+    <circle cx="266" cy="338" r="1.6" />
+    <circle cx="306" cy="330" r="1.6" />
+    <circle cx="342" cy="316" r="1.6" />
+    <circle cx="144" cy="366" r="1.5" />
+    <circle cx="204" cy="372" r="1.5" />
+    <circle cx="264" cy="368" r="1.5" />
+  </g>
+
+  <!-- Foreground Framing Evergreens -->
+  <g fill="#0a1e1a">
+    <polygon points="-28,544 20,382 68,544" />
+    <polygon points="332,548 380,384 428,548" />
+  </g>
+  <path d="M226 0 C276 30, 336 48, 400 72 L400 0 Z" fill="#071a17" opacity="0.9" />
+  <path d="M0 0 L132 0 C94 26, 42 44, 0 56 Z" fill="#071a17" opacity="0.84" />
+
+  <!-- Falling Snow -->
+  <g fill="#eef6ff">
+    <circle cx="58" cy="102" r="1.7" opacity="0.65" />
+    <circle cx="134" cy="128" r="1.4" opacity="0.55" />
+    <circle cx="208" cy="94" r="2" opacity="0.7" />
+    <circle cx="288" cy="122" r="1.6" opacity="0.6" />
+    <circle cx="348" cy="106" r="1.8" opacity="0.65" />
+    <circle cx="88" cy="204" r="2.1" opacity="0.7" />
+    <circle cx="164" cy="186" r="1.5" opacity="0.6" />
+    <circle cx="242" cy="192" r="1.8" opacity="0.65" />
+    <circle cx="332" cy="212" r="1.6" opacity="0.6" />
+    <circle cx="122" cy="468" r="2" opacity="0.65" />
+    <circle cx="238" cy="476" r="1.8" opacity="0.6" />
+    <circle cx="312" cy="458" r="1.6" opacity="0.55" />
+  </g>
+
+  <!-- Moody Top & Bottom Vignettes -->
+  <rect width="400" height="205" fill="url(#topVignette)" />
+  <rect y="395" width="400" height="205" fill="url(#bottomVignette)" />
+</svg>

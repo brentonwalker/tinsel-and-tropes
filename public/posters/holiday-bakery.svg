@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="Warm glowing artisan holiday bakery storefront with striped cranberry awning in snow">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#061414" />
+      <stop offset="32%" stop-color="#11292e" />
+      <stop offset="62%" stop-color="#254259" />
+      <stop offset="100%" stop-color="#182a38" />
+    </linearGradient>
+    <radialGradient id="windowGlow" cx="50%" cy="52%" r="55%">
+      <stop offset="0%" stop-color="#fff0b8" />
+      <stop offset="48%" stop-color="#f4b34b" />
+      <stop offset="100%" stop-color="#c96d22" />
+    </radialGradient>
+    <radialGradient id="spillGlow" cx="50%" cy="15%" r="60%">
+      <stop offset="0%" stop-color="#ffd982" stop-opacity="0.62" />
+      <stop offset="55%" stop-color="#e5973b" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#e5973b" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="snowWalk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c5d7e8" />
+      <stop offset="40%" stop-color="#89a3be" />
+      <stop offset="78%" stop-color="#20364a" />
+      <stop offset="100%" stop-color="#061018" />
+    </linearGradient>
+    <linearGradient id="topVignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#051111" stop-opacity="0.94" />
+      <stop offset="65%" stop-color="#051111" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#051111" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="bottomVignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#06121b" stop-opacity="0" />
+      <stop offset="52%" stop-color="#06121b" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#040c12" stop-opacity="0.96" />
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7" />
+    </filter>
+    <filter id="bulbGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.4" />
+    </filter>
+  </defs>
+
+  <!-- Twilight Sky -->
+  <rect width="400" height="600" fill="url(#sky)" />
+
+  <!-- Distant Pines & Adjacent Town Rooflines -->
+  <g fill="#0f2524">
+    <polygon points="8,410 34,274 60,410" />
+    <polygon points="342,410 370,264 398,410" />
+    <polygon points="-14,415 10,308 34,415" />
+    <polygon points="368,415 394,302 420,415" />
+  </g>
+
+  <!-- Snowy Sidewalk -->
+  <rect y="426" width="400" height="174" fill="url(#snowWalk)" />
+
+  <!-- Bakery Building Facade -->
+  <rect x="46" y="198" width="308" height="234" fill="#3a2926" />
+  <!-- Brick / Clapboard subtle lines -->
+  <g stroke="#2c1e1c" stroke-width="1" opacity="0.45">
+    <line x1="46" y1="220" x2="354" y2="220" />
+    <line x1="46" y1="242" x2="354" y2="242" />
+    <line x1="46" y1="264" x2="354" y2="264" />
+  </g>
+
+  <!-- Snow-Capped Cornice & Pediment -->
+  <polygon points="36,200 200,152 364,200" fill="#2a3742" />
+  <path d="M32 200 L200 148 L368 200 Q310 206 200 198 Q90 206 32 200 Z" fill="#dbe7f3" />
+  <rect x="40" y="198" width="320" height="10" fill="#523b32" />
+
+  <!-- Upper Story Warm Dormer Windows -->
+  <g>
+    <rect x="92" y="218" width="44" height="40" rx="2" fill="url(#windowGlow)" stroke="#2d1f1b" stroke-width="3" />
+    <line x1="114" y1="218" x2="114" y2="258" stroke="#3a261f" stroke-width="2" />
+    <line x1="92" y1="238" x2="136" y2="238" stroke="#3a261f" stroke-width="2" />
+
+    <rect x="178" y="218" width="44" height="40" rx="2" fill="url(#windowGlow)" stroke="#2d1f1b" stroke-width="3" />
+    <line x1="200" y1="218" x2="200" y2="258" stroke="#3a261f" stroke-width="2" />
+    <line x1="178" y1="238" x2="222" y2="238" stroke="#3a261f" stroke-width="2" />
+
+    <rect x="264" y="218" width="44" height="40" rx="2" fill="url(#windowGlow)" stroke="#2d1f1b" stroke-width="3" />
+    <line x1="286" y1="218" x2="286" y2="258" stroke="#3a261f" stroke-width="2" />
+    <line x1="264" y1="238" x2="308" y2="238" stroke="#3a261f" stroke-width="2" />
+  </g>
+
+  <!-- Storefront Signboard -->
+  <rect x="64" y="268" width="272" height="22" rx="2" fill="#17382b" stroke="#c89b3c" stroke-width="1.5" />
+  <line x1="88" y1="279" x2="312" y2="279" stroke="#e4c275" stroke-width="1.5" stroke-dasharray="14 8" opacity="0.6" />
+
+  <!-- Main Glowing Display Window (Left/Center) -->
+  <rect x="66" y="324" width="176" height="96" fill="url(#windowGlow)" />
+  <rect x="66" y="324" width="176" height="96" fill="#ffcf6e" opacity="0.32" filter="url(#glow)" />
+
+  <!-- Pastry & Gingerbread Silhouettes Inside Window -->
+  <g fill="#5b3319" opacity="0.72">
+    <!-- Hanging Pendant Lamps -->
+    <line x1="112" y1="324" x2="112" y2="344" stroke="#472814" stroke-width="1.5" />
+    <polygon points="103,350 112,342 121,350" />
+    <line x1="192" y1="324" x2="192" y2="344" stroke="#472814" stroke-width="1.5" />
+    <polygon points="183,350 192,342 201,350" />
+    <!-- Tiered Cake Stand -->
+    <rect x="94" y="408" width="34" height="6" />
+    <rect x="107" y="398" width="8" height="10" />
+    <rect x="98" y="384" width="26" height="14" rx="2" />
+    <rect x="103" y="373" width="16" height="11" rx="2" />
+    <!-- Gingerbread House Silhouette -->
+    <rect x="148" y="390" width="34" height="24" />
+    <polygon points="144,391 165,372 186,391" />
+    <!-- Pie Stack -->
+    <ellipse cx="212" cy="404" rx="14" ry="7" />
+    <rect x="198" y="404" width="28" height="10" />
+  </g>
+  <!-- Warm Pastry Window Highlights -->
+  <g fill="#fff5cc" opacity="0.8">
+    <rect x="159" y="398" width="10" height="12" rx="1" />
+    <circle cx="112" cy="353" r="3" />
+    <circle cx="192" cy="353" r="3" />
+  </g>
+
+  <!-- Window Mullions & Wood Trim -->
+  <g fill="none" stroke="#2f1f19" stroke-width="4">
+    <rect x="66" y="324" width="176" height="96" />
+    <line x1="125" y1="324" x2="125" y2="420" stroke-width="3" />
+    <line x1="184" y1="324" x2="184" y2="420" stroke-width="3" />
+    <line x1="66" y1="372" x2="242" y2="372" stroke-width="3" />
+  </g>
+  <!-- Snow-dusted Window Sill -->
+  <rect x="60" y="418" width="188" height="10" fill="#442f26" />
+  <path d="M60 419 Q110 414 154 419 Q204 415 248 419 L248 424 L60 424 Z" fill="#dce8f4" />
+
+  <!-- Bakery Door (Right) -->
+  <rect x="264" y="326" width="68" height="106" fill="#4f2022" stroke="#2c1a17" stroke-width="3" />
+  <rect x="275" y="338" width="46" height="44" rx="2" fill="url(#windowGlow)" stroke="#2c1a17" stroke-width="2" />
+  <!-- Pine Wreath on Door -->
+  <circle cx="298" cy="360" r="14" fill="none" stroke="#184735" stroke-width="5.5" />
+  <circle cx="298" cy="347" r="3.5" fill="#b8292e" />
+  <polygon points="298,348 294,356 297,354" fill="#b8292e" />
+  <polygon points="298,348 302,356 299,354" fill="#b8292e" />
+  <circle cx="274" cy="396" r="2.5" fill="#d9ad50" />
+
+  <!-- Striped Cranberry & Cream Awning -->
+  <g>
+    <polygon points="48,290 352,290 364,326 36,326" fill="#9e2428" />
+    <polygon points="74,290 100,290 96,326 66,326" fill="#f0e5d1" />
+    <polygon points="126,290 152,290 152,326 122,326" fill="#f0e5d1" />
+    <polygon points="178,290 204,290 206,326 178,326" fill="#f0e5d1" />
+    <polygon points="230,290 256,290 262,326 234,326" fill="#f0e5d1" />
+    <polygon points="282,290 308,290 318,326 290,326" fill="#f0e5d1" />
+    <!-- Scalloped Awning Trim -->
+    <path d="M36 326 Q50 336 66 326 Q81 336 96 326 Q109 336 122 326 Q137 336 152 326 Q165 336 178 326 Q192 336 206 326 Q220 336 234 326 Q248 336 262 326 Q276 336 290 326 Q304 336 318 326 Q332 336 346 326 Q356 334 364 326" fill="#7c1a1e" />
+    <!-- Snow Crest on Awning -->
+    <path d="M46 290 Q120 285 200 291 Q280 286 354 290 L358 300 Q280 295 200 301 Q120 295 42 300 Z" fill="#e2edf7" opacity="0.9" />
+  </g>
+
+  <!-- Pine Garland & Fairy Bulbs along Cornice -->
+  <path d="M42 208 Q95 224 148 208 Q200 224 252 208 Q305 224 358 208" fill="none" stroke="#184131" stroke-width="7" stroke-linecap="round" />
+  <g filter="url(#bulbGlow)" fill="#ffd166">
+    <circle cx="70" cy="214" r="3" />
+    <circle cx="118" cy="215" r="3" />
+    <circle cx="174" cy="215" r="3" />
+    <circle cx="226" cy="215" r="3" />
+    <circle cx="282" cy="215" r="3" />
+    <circle cx="330" cy="214" r="3" />
+  </g>
+
+  <!-- Warm Golden Light Spilling onto Snow Sidewalk -->
+  <polygon points="56,428 252,428 310,518 14,518" fill="url(#spillGlow)" />
+  <polygon points="264,432 332,432 364,496 244,496" fill="url(#spillGlow)" opacity="0.65" />
+
+  <!-- Framing Snow-Laden Pines -->
+  <g fill="#0c221e">
+    <polygon points="-32,540 16,374 64,540" />
+    <polygon points="342,544 388,382 434,544" />
+  </g>
+  <path d="M236 0 C284 30, 340 48, 400 68 L400 0 Z" fill="#071a17" opacity="0.88" />
+  <path d="M0 0 L124 0 C88 26, 42 42, 0 54 Z" fill="#071a17" opacity="0.84" />
+
+  <!-- Falling Snow -->
+  <g fill="#eef6ff">
+    <circle cx="56" cy="96" r="1.7" opacity="0.65" />
+    <circle cx="128" cy="122" r="1.3" opacity="0.55" />
+    <circle cx="204" cy="88" r="2" opacity="0.7" />
+    <circle cx="278" cy="118" r="1.5" opacity="0.6" />
+    <circle cx="348" cy="98" r="1.8" opacity="0.65" />
+    <circle cx="88" cy="176" r="1.9" opacity="0.7" />
+    <circle cx="312" cy="164" r="1.6" opacity="0.6" />
+    <circle cx="32" cy="252" r="2.1" opacity="0.7" />
+    <circle cx="372" cy="242" r="1.8" opacity="0.65" />
+    <circle cx="152" cy="348" r="1.5" opacity="0.7" />
+    <circle cx="254" cy="368" r="1.8" opacity="0.75" />
+    <circle cx="114" cy="462" r="2.1" opacity="0.65" />
+    <circle cx="236" cy="478" r="1.6" opacity="0.6" />
+    <circle cx="326" cy="456" r="1.9" opacity="0.65" />
+  </g>
+
+  <!-- Moody Top & Bottom Vignettes -->
+  <rect width="400" height="205" fill="url(#topVignette)" />
+  <rect y="395" width="400" height="205" fill="url(#bottomVignette)" />
+</svg>

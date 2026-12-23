@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tinsel & Tropes — The Holiday Pitch Studio
 
-## Getting Started
+A modern, cozy-prestige Hallmark movie treatment generator built with **Next.js 16 (App Router)**, **TypeScript**, **Zod**, and modular **Vanilla CSS**.
 
-First, run the development server:
+Live app: https://tinsel-and-tropes.vercel.app
+
+## Features
+
+- **Writers' Room Mixer:** Dial Protagonist, Love Interest, Holiday Crisis, Satire Level (*Cozy* / *Self-Aware* / *Unhinged*), and **trope-reactive intensity sliders** that dynamically adapt their labels and story nuances to your chosen tropes.
+- **Lock & Reroll:** Pin a favorite Movie Title, Protagonist, Love Interest, or Crisis and spin the rest of the pitch while preserving canon continuity.
+- **Cast Your Family:** Plug real family/friend/pet names into the ensemble with `FAMILY CAST` badges woven through the poster, bios, beat sheet, and cold-read script.
+- **Chunked Studio Pitch Dossier:** Browse one crisp chapter at a time (`Story Arc` · `The Cast` · `Scenes & Script` · `Exec Notes & Bingo`, plus a `Full View` toggle).
+- **9-Slide Couch / TV Presentation Mode:** High-contrast living-room deck (< 120 words per slide) with keyboard navigation (`1`–`9`, arrows, `Space`, `Esc`) and an interactive **Greenlight Vote**.
+- **Table Read Mode & Trope Bingo:** Color-coded 2-person screenplay reader with role swap & font scaling, plus an interactive 3×3 holiday trope bingo card.
+- **Poster Artwork & Local Vault (\$0 Cost):** Matched painterly holiday poster gallery, hidden-by-default **Copy Poster Prompt** (for generating custom art in Gemini), **Upload / Paste (`Cmd/Ctrl+V`) Poster**, **Download 2:3 PNG**, and a local `IndexedDB` **Saved Pitches** vault.
+- **Season Pack Architecture:** Ships with **v1 Countdown to Christmas** and CSS/data hooks ready for v2 packs (*Autumn*, *Spring*, *Summer*, *Cozy Mystery*).
+
+## Local Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Optional AI Environment Variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The app runs out of the box with its built-in deterministic writers' room engine and bundled poster gallery at \$0 API cost. To unlock live AI-written treatments and on-demand Nano Banana poster generation (`/api/poster`), configure either key in `.env.local` or your Vercel Project Environment Variables:
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+GOOGLE_GENERATIVE_AI_API_KEY=...
+# or
+OPENAI_API_KEY=...
+```

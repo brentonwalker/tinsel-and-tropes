@@ -1,0 +1,161 @@
+/* ==========================================================================
+   Tinsel & Tropes — Semantic Design Tokens & Multi-Season Theme Contract
+   ========================================================================== */
+
+:root,
+[data-season="christmas"] {
+  /* Paper & Surfaces */
+  --bg-paper: #FAF6F0;
+  --bg-paper-alt: #F3ECE1;
+  --bg-card: #FFFDF9;
+  --bg-memo: #FDF6DC;
+  --bg-blush: #F9EFEF;
+  --bg-pine-tint: #EEF3F0;
+  --bg-gold-tint: #F6EEDB;
+
+  /* Ink & Neutrals */
+  --ink-primary: #1F1C18;
+  --ink-secondary: #3E3932;
+  --ink-muted: #5E574E;
+  --ink-inverse: #FAF6F0;
+
+  /* Brand & Seasonal Accents */
+  --accent-primary: #18392B;
+  --accent-primary-hover: #112A1F;
+  --accent-secondary: #8E1E2D;
+  --accent-secondary-hover: #721622;
+  --accent-gold: #C49A45;
+  --accent-gold-dark: #8F6B24;
+  --accent-gold-soft: #E6D5B0;
+
+  /* Rules & Borders */
+  --rule-hairline: #DED5C7;
+  --rule-strong: #C5B8A5;
+  --rule-blush: #E5C8CC;
+  --rule-memo: #E5D7A3;
+
+  /* Poster Plate Gradient */
+  --poster-plate-start: #214B39;
+  --poster-plate-end: #132E22;
+
+  /* Couch / TV Theater Mode */
+  --theater-bg: #0F251C;
+  --theater-bg-glow: #1B4232;
+  --theater-surface: #18392B;
+  --theater-accent-red: #D95363;
+
+  /* Elevation & Radii */
+  --shadow-card: 0 2px 8px rgba(31, 28, 24, 0.05), 0 1px 2px rgba(31, 28, 24, 0.04);
+  --shadow-memo: 0 3px 10px rgba(31, 28, 24, 0.07), 0 1px 2px rgba(31, 28, 24, 0.04);
+  --shadow-modal: 0 20px 50px rgba(15, 37, 28, 0.25);
+  --shadow-bar: 0 8px 24px rgba(15, 37, 28, 0.28);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* Typography Families (populated by next/font/google on <html>) */
+  --font-serif: var(--font-display), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-script: var(--font-mono), "Courier New", Courier, monospace;
+
+  /* Spacing & Layout */
+  --masthead-height: 68px;
+  --mixer-width: 380px;
+  --container-max: 1400px;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 240ms;
+}
+
+/* Future Season Pack v2 — Autumn Harvest */
+[data-season="autumn-harvest"],
+[data-season="autumn"] {
+  --bg-paper: #FAF5EE;
+  --bg-paper-alt: #F2E9DD;
+  --bg-pine-tint: #F2ECE7;
+  --bg-blush: #FBF0EA;
+  --accent-primary: #3B2F2F;
+  --accent-primary-hover: #2A2020;
+  --accent-secondary: #B84A27;
+  --accent-secondary-hover: #963A1D;
+  --accent-gold: #C88A2E;
+  --accent-gold-dark: #8C5D16;
+  --poster-plate-start: #4E3C3C;
+  --poster-plate-end: #2C2121;
+  --theater-bg: #221A1A;
+  --theater-bg-glow: #382A2A;
+  --theater-surface: #332727;
+  --theater-accent-red: #E06D49;
+}
+
+/* Future Season Pack v2 — Spring Wedding */
+[data-season="spring-wedding"],
+[data-season="spring"] {
+  --bg-paper: #FBF8F3;
+  --bg-paper-alt: #F3EEE6;
+  --bg-pine-tint: #EEF4F0;
+  --bg-blush: #FAF0F2;
+  --accent-primary: #2B4C3F;
+  --accent-primary-hover: #203A30;
+  --accent-secondary: #B5485D;
+  --accent-secondary-hover: #933648;
+  --accent-gold: #C49A45;
+  --accent-gold-dark: #8A6822;
+  --poster-plate-start: #376151;
+  --poster-plate-end: #213C32;
+  --theater-bg: #172B23;
+  --theater-bg-glow: #27463A;
+  --theater-surface: #233E33;
+  --theater-accent-red: #E07085;
+}
+
+/* Future Season Pack v2 — Summer Coastal */
+[data-season="summer-coastal"],
+[data-season="summer"] {
+  --bg-paper: #FAF8F3;
+  --bg-paper-alt: #F0ECE3;
+  --bg-pine-tint: #ECF2F6;
+  --bg-blush: #FBF0EC;
+  --accent-primary: #1D4359;
+  --accent-primary-hover: #143244;
+  --accent-secondary: #C4563F;
+  --accent-secondary-hover: #A2422E;
+  --accent-gold: #C69B46;
+  --accent-gold-dark: #8B6923;
+  --poster-plate-start: #265672;
+  --poster-plate-end: #153447;
+  --theater-bg: #102634;
+  --theater-bg-glow: #1C3E54;
+  --theater-surface: #19384B;
+  --theater-accent-red: #E37861;
+}
+
+/* Future Season Pack v2 — Cozy Mystery */
+[data-season="cozy-mystery"] {
+  --bg-paper: #F8F5F0;
+  --bg-paper-alt: #EFEAE1;
+  --bg-pine-tint: #ECEFF2;
+  --bg-blush: #F8EEF0;
+  --accent-primary: #1E2D3B;
+  --accent-primary-hover: #141F29;
+  --accent-secondary: #7A2332;
+  --accent-secondary-hover: #5E1925;
+  --accent-gold: #B69146;
+  --accent-gold-dark: #826528;
+  --poster-plate-start: #2A3E50;
+  --poster-plate-end: #16222D;
+  --theater-bg: #111A22;
+  --theater-bg-glow: #1E2D3B;
+  --theater-surface: #1B2936;
+  --theater-accent-red: #D45B6E;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+  }
+}

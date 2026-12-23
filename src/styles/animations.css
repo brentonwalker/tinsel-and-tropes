@@ -1,0 +1,154 @@
+/* ==========================================================================
+   Editorial Motion, Ambient Snowfall & BINGO Celebration
+   Strictly opts in to motion inside @media (prefers-reduced-motion: no-preference)
+   and uses compositor-only properties (transform & opacity).
+   ========================================================================== */
+
+/* --- Ambient Snowfall Overlay (Static/Hidden under Reduced Motion) --- */
+.snowfall-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -12px;
+  left: var(--flake-x, 50%);
+  width: var(--flake-size, 6px);
+  height: var(--flake-size, 6px);
+  border-radius: 50%;
+  background-color: rgba(255, 253, 249, 0.85);
+  box-shadow: 0 0 2px rgba(24, 57, 43, 0.12);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall-overlay {
+    display: none;
+  }
+}
+
+/* --- All Spatial & Ambient Animations Opt-In via no-preference --- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes dossier-settle {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .dossier-settle {
+    animation: dossier-settle 220ms var(--ease-editorial) both;
+  }
+
+  @keyframes snowfall-drift {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, -10px, 0);
+    }
+    12% {
+      opacity: var(--flake-opacity, 0.55);
+    }
+    85% {
+      opacity: var(--flake-opacity, 0.55);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(var(--flake-drift, 24px), 104vh, 0);
+    }
+  }
+
+  .snowflake {
+    animation-name: snowfall-drift;
+    animation-duration: var(--flake-duration, 14s);
+    animation-delay: var(--flake-delay, 0s);
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  @keyframes bingo-banner-reveal {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, -10px, 0) scale(0.97);
+    }
+    65% {
+      opacity: 1;
+      transform: translate3d(0, 1px, 0) scale(1.01);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  .bingo-banner {
+    animation: bingo-banner-reveal 280ms var(--ease-editorial) both;
+  }
+
+  @keyframes couch-slide-enter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .couch-slide {
+    animation: couch-slide-enter 250ms var(--ease-editorial) both;
+  }
+
+  @keyframes spin-once {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .spin-icon-active {
+    animation: spin-once 420ms var(--ease-editorial);
+  }
+
+  /* Subtle native <dialog> entry transition via @starting-style */
+  .studio-dialog[open] {
+    transition:
+      opacity 180ms var(--ease-editorial),
+      transform 180ms var(--ease-editorial);
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  @starting-style {
+    .studio-dialog[open] {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0) scale(0.98);
+    }
+  }
+
+  .mixer-drawer-dialog[open] {
+    transition:
+      opacity 220ms var(--ease-editorial),
+      transform 220ms var(--ease-editorial);
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  @starting-style {
+    .mixer-drawer-dialog[open] {
+      opacity: 0;
+      transform: translate3d(0, 24px, 0);
+    }
+  }
+}

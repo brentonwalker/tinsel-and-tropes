@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="Snowy mountain village road at dusk with vintage red pickup and glowing streetlamps">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#061414" />
+      <stop offset="30%" stop-color="#112a30" />
+      <stop offset="56%" stop-color="#284661" />
+      <stop offset="76%" stop-color="#486783" />
+      <stop offset="100%" stop-color="#1c2f40" />
+    </linearGradient>
+    <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.95" />
+      <stop offset="35%" stop-color="#f5b84b" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#f5b84b" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="headlight" cx="0%" cy="50%" r="100%">
+      <stop offset="0%" stop-color="#fff3c4" stop-opacity="0.82" />
+      <stop offset="45%" stop-color="#f5b84c" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#f5b84c" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="snowValley" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c3d6e8" />
+      <stop offset="45%" stop-color="#7c98b5" />
+      <stop offset="80%" stop-color="#1d3245" />
+      <stop offset="100%" stop-color="#061018" />
+    </linearGradient>
+    <linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87a2bc" />
+      <stop offset="50%" stop-color="#4c6782" />
+      <stop offset="100%" stop-color="#0a1622" />
+    </linearGradient>
+    <linearGradient id="topVignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#051111" stop-opacity="0.94" />
+      <stop offset="65%" stop-color="#051111" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#051111" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="bottomVignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#06121b" stop-opacity="0" />
+      <stop offset="55%" stop-color="#06121b" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#040c12" stop-opacity="0.96" />
+    </linearGradient>
+    <filter id="softBlur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" />
+    </filter>
+  </defs>
+
+  <!-- Twilight Sky -->
+  <rect width="400" height="600" fill="url(#sky)" />
+
+  <!-- Distant Mountain Ridges -->
+  <polygon points="0,338 78,248 164,312 256,228 346,298 400,256 400,380 0,380" fill="#1b3449" />
+  <polygon points="256,228 292,262 272,272 250,256" fill="#89a5c0" opacity="0.3" />
+  <polygon points="78,248 106,278 86,284 68,270" fill="#89a5c0" opacity="0.24" />
+  <path d="M0 364 Q115 322 214 352 T400 338 L400 420 L0 420 Z" fill="#233d51" />
+
+  <!-- Distant Village Cabin Lights -->
+  <g fill="#ffcf70" opacity="0.8">
+    <rect x="194" y="344" width="4" height="5" />
+    <rect x="200" y="344" width="4" height="5" />
+    <rect x="226" y="349" width="3.5" height="4" />
+    <rect x="232" y="349" width="3.5" height="4" />
+  </g>
+
+  <!-- Tall Snow-Laden Evergreens Lining the Road -->
+  <g fill="#0e2523">
+    <polygon points="-16,444 26,232 68,444" />
+    <polygon points="34,436 74,258 114,436" />
+    <polygon points="86,418 116,294 146,418" />
+    <polygon points="258,418 288,288 318,418" />
+    <polygon points="296,436 336,246 376,436" />
+    <polygon points="342,448 386,220 430,448" />
+  </g>
+  <!-- Snow Caps on Evergreens -->
+  <g fill="#c2d6e8" opacity="0.45">
+    <polygon points="26,232 10,278 26,270 42,278" />
+    <polygon points="26,274 4,324 26,314 48,324" />
+    <polygon points="74,258 60,298 74,292 88,298" />
+    <polygon points="336,246 320,290 336,282 352,290" />
+    <polygon points="336,288 314,336 336,326 358,336" />
+    <polygon points="386,220 370,268 386,260 402,268" />
+  </g>
+
+  <!-- Snowy Valley & Winding Mountain Road -->
+  <path d="M0 378 Q200 356 400 378 L400 600 L0 600 Z" fill="url(#snowValley)" />
+  <path d="M188 368 C176 404, 128 438, 108 486 C92 526, 62 566, 36 600 L294 600 C272 558, 250 518, 232 474 C216 436, 212 396, 206 368 Z" fill="url(#roadGrad)" />
+  <!-- Tire tracks in snow -->
+  <path d="M193 374 C180 416, 138 456, 126 510 C118 546, 102 574, 88 600" fill="none" stroke="#dbe7f3" stroke-width="2" opacity="0.28" />
+  <path d="M202 374 C202 418, 204 460, 218 512 C228 548, 240 574, 252 600" fill="none" stroke="#dbe7f3" stroke-width="2" opacity="0.24" />
+
+  <!-- Glowing Vintage Streetlamps -->
+  <!-- Left Streetlamp -->
+  <g>
+    <rect x="108" y="318" width="4" height="114" fill="#1c2329" />
+    <rect x="104" y="426" width="12" height="8" fill="#1c2329" />
+    <path d="M110 318 Q110 306 122 306" fill="none" stroke="#1c2329" stroke-width="3" />
+    <circle cx="123" cy="316" r="42" fill="url(#lampGlow)" />
+    <rect x="118" y="309" width="10" height="14" rx="2" fill="#fff4c4" stroke="#1c2329" stroke-width="1.5" />
+  </g>
+  <!-- Right Streetlamp -->
+  <g>
+    <rect x="284" y="328" width="4" height="104" fill="#1c2329" />
+    <rect x="280" y="426" width="12" height="8" fill="#1c2329" />
+    <path d="M286 328 Q286 316 274 316" fill="none" stroke="#1c2329" stroke-width="3" />
+    <circle cx="273" cy="326" r="38" fill="url(#lampGlow)" />
+    <rect x="268" y="319" width="10" height="14" rx="2" fill="#fff4c4" stroke="#1c2329" stroke-width="1.5" />
+  </g>
+
+  <!-- Vintage Red Pickup Truck with Pine Tree in Bed -->
+  <!-- Headlight Beams on Snow -->
+  <polygon points="154,434 72,464 88,494 158,442" fill="url(#headlight)" />
+  <!-- Truck Shadow -->
+  <ellipse cx="204" cy="454" rx="58" ry="11" fill="#091520" opacity="0.65" />
+  <!-- Freshly Cut Evergreen in Bed -->
+  <polygon points="212,418 272,398 258,424 276,416 252,430" fill="#163f2f" />
+  <polygon points="236,412 270,400 256,416" fill="#c7dbed" opacity="0.6" />
+  <!-- Truck Body -->
+  <path d="M148 424 L168 418 L178 398 L216 398 L220 418 L256 418 L258 442 L146 442 Z" fill="#9c2226" />
+  <!-- Hood & Fender Highlight -->
+  <path d="M148 424 L172 420 L216 420 L256 422 L256 428 L148 428 Z" fill="#bd3136" opacity="0.6" />
+  <!-- Warm Cab Window -->
+  <polygon points="182,402 212,402 215,416 176,416" fill="#ffdf91" opacity="0.88" />
+  <!-- Snow on Cab Roof -->
+  <path d="M176 398 Q197 393 218 398 L216 401 L178 401 Z" fill="#e5eff8" />
+  <!-- Chrome Bumper & Headlight -->
+  <rect x="142" y="434" width="10" height="6" rx="2" fill="#cad6e2" />
+  <circle cx="151" cy="431" r="4.5" fill="#fff5cc" filter="url(#softBlur)" />
+  <circle cx="151" cy="431" r="3" fill="#fffbeb" />
+  <!-- Wheels -->
+  <circle cx="170" cy="444" r="11" fill="#151b20" stroke="#3a454f" stroke-width="2" />
+  <circle cx="170" cy="444" r="4.5" fill="#b8c4cf" />
+  <circle cx="236" cy="444" r="11" fill="#151b20" stroke="#3a454f" stroke-width="2" />
+  <circle cx="236" cy="444" r="4.5" fill="#b8c4cf" />
+
+  <!-- Top Pine Bough Framing -->
+  <path d="M224 0 C276 32, 336 48, 400 74 L400 0 Z" fill="#071a17" opacity="0.9" />
+  <path d="M0 0 L134 0 C96 28, 44 46, 0 58 Z" fill="#071a17" opacity="0.85" />
+
+  <!-- Falling Snowflakes -->
+  <g fill="#eef6ff">
+    <circle cx="64" cy="108" r="1.8" opacity="0.7" />
+    <circle cx="144" cy="86" r="1.4" opacity="0.55" />
+    <circle cx="212" cy="134" r="2.1" opacity="0.7" />
+    <circle cx="294" cy="102" r="1.5" opacity="0.6" />
+    <circle cx="352" cy="144" r="1.9" opacity="0.65" />
+    <circle cx="94" cy="202" r="2.2" opacity="0.75" />
+    <circle cx="176" cy="184" r="1.5" opacity="0.6" />
+    <circle cx="256" cy="196" r="1.8" opacity="0.7" />
+    <circle cx="328" cy="214" r="1.4" opacity="0.55" />
+    <circle cx="48" cy="296" r="2" opacity="0.7" />
+    <circle cx="154" cy="288" r="1.6" opacity="0.65" />
+    <circle cx="234" cy="276" r="2" opacity="0.7" />
+    <circle cx="354" cy="306" r="1.7" opacity="0.65" />
+    <circle cx="118" cy="476" r="1.9" opacity="0.65" />
+    <circle cx="268" cy="482" r="2.1" opacity="0.7" />
+    <circle cx="192" cy="496" r="1.5" opacity="0.55" />
+  </g>
+
+  <!-- Moody Top & Bottom Vignettes -->
+  <rect width="400" height="205" fill="url(#topVignette)" />
+  <rect y="395" width="400" height="205" fill="url(#bottomVignette)" />
+</svg>

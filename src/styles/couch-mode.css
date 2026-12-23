@@ -1,0 +1,808 @@
+/* ==========================================================================
+   Couch / TV Presentation Mode — Full-Screen 9-Slide Dark-Pine Theater
+   Uses native <dialog> (never set unconditional `display` on `dialog`)
+   ========================================================================== */
+
+.couch-mode-dialog {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  background: radial-gradient(
+    circle at 50% 20%,
+    var(--theater-bg-glow) 0%,
+    var(--theater-bg) 80%
+  );
+  color: var(--ink-inverse);
+  overflow: hidden;
+}
+
+.couch-mode-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--theater-bg);
+}
+
+.couch-mode-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.couch-mode-dialog :focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 3px;
+}
+
+/* Inner Brushed-Gold Theater Frame */
+.couch-frame {
+  flex: 1;
+  min-height: 0;
+  border: 1px solid rgba(196, 154, 69, 0.32);
+  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+/* --- Top Theater Chrome --- */
+.couch-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 28px;
+  border-bottom: 1px solid rgba(196, 154, 69, 0.2);
+}
+
+.couch-watermark {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--accent-gold-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 280px;
+}
+
+.couch-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.couch-progress-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.couch-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: rgba(250, 246, 240, 0.25);
+  border: 1px solid rgba(196, 154, 69, 0.45);
+  transition:
+    background-color var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-editorial);
+}
+
+.couch-dot:hover {
+  background-color: rgba(250, 246, 240, 0.55);
+}
+
+.couch-dot--active {
+  background-color: var(--accent-gold);
+  border-color: var(--accent-gold);
+  transform: scale(1.2);
+}
+
+.couch-slide-counter {
+  font-family: var(--font-script);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent-gold-soft);
+}
+
+.couch-exit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(250, 246, 240, 0.35);
+  color: var(--ink-inverse);
+  font-family: var(--font-script);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-color var(--dur-fast) ease;
+}
+
+.couch-exit-btn:hover {
+  background-color: rgba(250, 246, 240, 0.12);
+}
+
+/* --- Center Theater Stage --- */
+.couch-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 40px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.couch-slide {
+  width: 100%;
+  max-width: 1100px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.couch-slide--centered {
+  align-items: center;
+  text-align: center;
+}
+
+.couch-eyebrow {
+  font-family: var(--font-script);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+}
+
+/* Slide 1: Poster & Title Split Hero */
+.couch-hero-split {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 44px;
+  align-items: center;
+}
+
+.couch-poster-plate {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+  border: 1px solid rgba(196, 154, 69, 0.65);
+  background: linear-gradient(
+    165deg,
+    var(--poster-plate-start) 0%,
+    var(--poster-plate-end) 100%
+  );
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  overflow: hidden;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.45);
+}
+
+.couch-poster-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.couch-poster-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 37, 28, 0.72) 0%,
+    rgba(15, 37, 28, 0.18) 42%,
+    rgba(15, 37, 28, 0.82) 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.couch-poster-bug {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-script);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-gold-soft);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+
+.couch-poster-bottom {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.couch-poster-mini-title {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink-inverse);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+.couch-poster-ribbon {
+  width: calc(100% + 28px);
+  margin: 0 -14px -4px;
+  padding: 6px 8px;
+  background-color: var(--accent-secondary);
+  color: var(--ink-inverse);
+  font-family: var(--font-script);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.couch-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.couch-hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.75rem, 5vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--ink-inverse);
+  max-width: 18ch;
+}
+
+.couch-gold-rule {
+  width: 120px;
+  height: 2px;
+  background-color: var(--accent-gold);
+  opacity: 0.8;
+}
+
+.couch-tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.25rem, 2.2vw, 1.85rem);
+  line-height: 1.35;
+  color: var(--accent-gold-soft);
+  max-width: 44ch;
+}
+
+.couch-stamp-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--font-script);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(250, 246, 240, 0.85);
+}
+
+/* Slide 2: Logline & Stat Pills */
+.couch-logline {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--ink-inverse);
+  max-width: 38ch;
+}
+
+.couch-stat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.couch-stat-pill {
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  background-color: var(--theater-surface);
+  border: 1px solid rgba(196, 154, 69, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 175px;
+  text-align: center;
+}
+
+.couch-stat-label {
+  font-family: var(--font-script);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-gold-soft);
+}
+
+.couch-stat-value {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ink-inverse);
+}
+
+/* Slides 3 & 4: Leads & Supporting Chaos */
+.couch-leads-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.couch-supporting-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.couch-cast-card {
+  background-color: var(--theater-surface);
+  border: 1px solid rgba(196, 154, 69, 0.35);
+  border-radius: var(--radius-md);
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.couch-cast-card--lead {
+  padding: 28px 30px;
+  border-top: 3px solid var(--accent-gold);
+}
+
+.couch-cast-role {
+  font-family: var(--font-script);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+}
+
+.couch-cast-name {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--ink-inverse);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.couch-cast-name--lg {
+  font-size: clamp(1.65rem, 2.6vw, 2.15rem);
+}
+
+.couch-family-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(196, 154, 69, 0.22);
+  border: 1px solid var(--accent-gold);
+  color: var(--accent-gold-soft);
+  font-family: var(--font-script);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.couch-cast-detail {
+  font-size: 1.08rem;
+  line-height: 1.5;
+  color: rgba(250, 246, 240, 0.9);
+}
+
+.couch-cast-detail strong {
+  color: var(--accent-gold-soft);
+  font-weight: 600;
+}
+
+.couch-cast-anecdote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.12rem;
+  line-height: 1.5;
+  color: rgba(250, 246, 240, 0.92);
+}
+
+/* Slides 5 & 7: 2-Column Acts & Climax */
+.couch-acts-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.couch-act-card {
+  background-color: var(--theater-surface);
+  border: 1px solid rgba(196, 154, 69, 0.35);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.couch-act-card--spacious {
+  padding: 28px 30px;
+  gap: 12px;
+}
+
+.couch-act-title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent-gold-soft);
+}
+
+.couch-act-title--lg {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  color: var(--ink-inverse);
+}
+
+.couch-act-text {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: rgba(250, 246, 240, 0.92);
+}
+
+.couch-act-text--lg {
+  font-size: clamp(1.08rem, 1.55vw, 1.3rem);
+  line-height: 1.55;
+}
+
+.couch-climax-card {
+  border-color: rgba(196, 154, 69, 0.55);
+  background: linear-gradient(
+    160deg,
+    rgba(196, 154, 69, 0.14) 0%,
+    var(--theater-surface) 100%
+  );
+}
+
+.couch-climax-setting {
+  font-family: var(--font-script);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: rgba(250, 246, 240, 0.85);
+}
+
+.couch-trope-chip {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(196, 154, 69, 0.5);
+  background-color: rgba(196, 154, 69, 0.16);
+  color: var(--accent-gold-soft);
+  font-family: var(--font-script);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Slide 6: Dedicated Crimson 78-Minute Misunderstanding Spotlight */
+.couch-misunderstanding-spotlight {
+  width: 100%;
+  max-width: 860px;
+  background: linear-gradient(
+    180deg,
+    rgba(155, 29, 44, 0.28) 0%,
+    rgba(217, 83, 99, 0.14) 100%
+  );
+  border: 2px solid var(--theater-accent-red);
+  border-radius: 12px;
+  padding: 38px 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+}
+
+.couch-misunderstanding-label {
+  font-family: var(--font-script);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f6a6b0;
+}
+
+.couch-misunderstanding-hero {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.9vw, 2.35rem);
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--ink-inverse);
+  max-width: 34ch;
+}
+
+/* Slide 8: Cold Read Challenge */
+.couch-coldread-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.8vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.12;
+  color: var(--ink-inverse);
+  max-width: 24ch;
+}
+
+.couch-coldread-setting {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+  line-height: 1.45;
+  color: rgba(250, 246, 240, 0.86);
+  max-width: 48ch;
+}
+
+.couch-roles-vs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  width: 100%;
+}
+
+.couch-role-badge {
+  flex: 1 1 240px;
+  max-width: 340px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background-color: var(--theater-surface);
+  border: 1px solid rgba(196, 154, 69, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.couch-role-badge-name {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink-inverse);
+}
+
+.couch-vs-mark {
+  font-family: var(--font-script);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent-gold);
+}
+
+.couch-launch-btn {
+  min-height: 58px;
+  padding: 0 32px;
+  font-size: 1.08rem;
+}
+
+/* Slide 9: Exec Notes & Living-Room Greenlight Vote */
+.couch-exec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.couch-exec-item {
+  background-color: var(--theater-surface);
+  border-left: 4px solid var(--accent-gold);
+  border-radius: var(--radius-sm);
+  padding: 16px 20px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 1.15rem;
+  line-height: 1.45;
+  color: var(--ink-inverse);
+}
+
+.couch-exec-num {
+  font-family: var(--font-script);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  flex-shrink: 0;
+}
+
+.couch-vote-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(196, 154, 69, 0.25);
+}
+
+.couch-vote-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 24px;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  font-weight: 700;
+  transition:
+    background-color var(--dur-fast) ease,
+    transform 80ms ease;
+}
+
+.couch-vote-btn:active {
+  transform: translateY(1px);
+}
+
+.couch-vote-btn--greenlight {
+  background-color: var(--accent-gold);
+  color: var(--ink-primary);
+}
+
+.couch-vote-btn--greenlight:hover {
+  background-color: #d2a954;
+}
+
+.couch-vote-btn--cocoa {
+  background-color: var(--theater-surface);
+  border: 1.5px solid rgba(250, 246, 240, 0.45);
+  color: var(--ink-inverse);
+}
+
+.couch-vote-btn--cocoa:hover {
+  background-color: rgba(250, 246, 240, 0.14);
+}
+
+.couch-spin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 0 22px;
+  border-radius: var(--radius-md);
+  background-color: var(--accent-secondary);
+  color: var(--ink-inverse);
+  font-size: 1rem;
+  font-weight: 700;
+  transition: background-color var(--dur-fast) ease;
+}
+
+.couch-spin-btn:hover {
+  background-color: var(--accent-secondary-hover);
+}
+
+/* --- Bottom Theater Controls --- */
+.couch-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 28px;
+  border-top: 1px solid rgba(196, 154, 69, 0.2);
+}
+
+.couch-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  min-width: 150px;
+  padding: 0 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(250, 246, 240, 0.35);
+  background-color: var(--theater-surface);
+  color: var(--ink-inverse);
+  font-size: 0.95rem;
+  font-weight: 700;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.couch-nav-btn:hover:not(:disabled) {
+  background-color: rgba(196, 154, 69, 0.2);
+  border-color: var(--accent-gold);
+}
+
+.couch-nav-btn:disabled {
+  opacity: 0.35;
+}
+
+.couch-kbd-hint {
+  font-family: var(--font-script);
+  font-size: 0.78rem;
+  color: rgba(250, 246, 240, 0.65);
+  text-align: center;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .couch-kbd-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .couch-mode-dialog {
+    padding: 8px;
+  }
+
+  .couch-top-bar,
+  .couch-bottom-bar {
+    padding: 12px 16px;
+  }
+
+  .couch-stage {
+    padding: 20px 18px;
+    align-items: flex-start;
+  }
+
+  .couch-hero-split {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    justify-items: center;
+  }
+
+  .couch-poster-plate {
+    max-width: 185px;
+  }
+
+  .couch-hero-copy {
+    align-items: center;
+    text-align: center;
+  }
+
+  .couch-leads-grid,
+  .couch-supporting-grid,
+  .couch-acts-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .couch-misunderstanding-spotlight {
+    padding: 24px 20px;
+  }
+
+  .couch-watermark {
+    display: none;
+  }
+
+  .couch-nav-btn {
+    min-width: 112px;
+    min-height: 46px;
+    padding: 0 14px;
+    font-size: 0.875rem;
+  }
+}
