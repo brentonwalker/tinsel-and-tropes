@@ -34,6 +34,12 @@
   color: var(--accent-primary);
 }
 
+.mixer-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .mixer-reset-btn {
   font-family: var(--font-body);
   font-size: 0.75rem;
@@ -46,6 +52,28 @@
 
 .mixer-reset-btn:hover {
   color: var(--accent-secondary);
+}
+
+.mixer-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule-hairline);
+  background-color: var(--bg-card);
+  color: var(--ink-secondary);
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.mixer-collapse-btn:hover {
+  background-color: var(--bg-paper);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
 }
 
 .mixer-body {

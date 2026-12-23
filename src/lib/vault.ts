@@ -6,6 +6,7 @@ export interface SavedPitch {
   treatment: MovieTreatment;
   levers: MovieLevers;
   customPosterDataUrl?: string | null;
+  greenlit?: boolean;
 }
 
 const DB_NAME = 'tinsel-and-tropes-vault';

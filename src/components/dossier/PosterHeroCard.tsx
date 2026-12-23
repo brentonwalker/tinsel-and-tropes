@@ -8,6 +8,7 @@ import {
   Download,
   ImagePlus,
   Loader2,
+  Maximize2,
   RotateCcw,
   Share2,
   Sparkles,
@@ -29,6 +30,7 @@ export interface PosterHeroCardProps {
   onOpenCouchMode: () => void;
   onOpenTableRead: () => void;
   onOpenShare: () => void;
+  onExpandPoster?: () => void;
   poster?: PosterAsset;
   customPosterUrl?: string | null;
   canGeneratePoster?: boolean;
@@ -80,6 +82,7 @@ export function PosterHeroCard({
   onOpenCouchMode,
   onOpenTableRead,
   onOpenShare,
+  onExpandPoster,
   poster,
   customPosterUrl,
   canGeneratePoster = false,
@@ -140,9 +143,12 @@ export function PosterHeroCard({
       className="poster-hero"
       aria-label={`Pitch poster for ${treatment.title}`}
     >
-      {/* Left 2:3 Key-Art Poster Plate */}
-      <div
-        className={`poster-plate${showArtwork ? ' poster-plate--has-art' : ''}`}
+      {/* Left 2:3 Key-Art Poster Plate (Click to Expand) */}
+      <button
+        type="button"
+        className={`poster-plate poster-plate--interactive${showArtwork ? ' poster-plate--has-art' : ''}`}
+        onClick={onExpandPoster}
+        aria-label={`Expand poster artwork for ${treatment.title}`}
       >
         {showArtwork && (
           <>
@@ -192,6 +198,10 @@ export function PosterHeroCard({
           </svg>
         </div>
 
+        <span className="poster-zoom-cue" aria-hidden="true">
+          <Maximize2 size={13} />
+        </span>
+
         <div className="poster-bug">TINSEL &amp; TROPES ORIGINAL</div>
 
         {!showArtwork && (
@@ -223,7 +233,7 @@ export function PosterHeroCard({
           <div className="poster-plate-title">{treatment.title}</div>
           <div className="poster-ribbon">PREMIERES DEC 24 • 8/7c</div>
         </div>
-      </div>
+      </button>
 
       {/* Right Pitch Header & Actions */}
       <div className="poster-content">

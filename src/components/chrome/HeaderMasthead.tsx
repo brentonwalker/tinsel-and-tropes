@@ -1,6 +1,6 @@
 'use client';
 
-import { Bookmark, Snowflake, Tv } from 'lucide-react';
+import { Bookmark, ClipboardList, Snowflake, Tv } from 'lucide-react';
 import type { SeasonPack } from '@/lib/season-packs/types';
 import { SeasonSwitcher } from './SeasonSwitcher';
 
@@ -10,6 +10,7 @@ export interface HeaderMastheadProps {
   reducedMotion: boolean;
   savedCount?: number;
   onToggleSnowfall: () => void;
+  onOpenExtras: () => void;
   onOpenVault: () => void;
   onOpenCouchMode: () => void;
 }
@@ -20,6 +21,7 @@ export function HeaderMasthead({
   reducedMotion,
   savedCount = 0,
   onToggleSnowfall,
+  onOpenExtras,
   onOpenVault,
   onOpenCouchMode,
 }: HeaderMastheadProps) {
@@ -91,6 +93,16 @@ export function HeaderMasthead({
         <SeasonSwitcher activePackId={activePack.id} />
 
         <div className="masthead-utilities">
+          <button
+            type="button"
+            className="extras-trigger-btn"
+            onClick={onOpenExtras}
+            aria-label="Open Studio Extras: Exec Notes and Trope Bingo"
+          >
+            <ClipboardList size={15} aria-hidden="true" />
+            <span className="extras-btn-label">Extras</span>
+          </button>
+
           <button
             type="button"
             className="vault-trigger-btn"

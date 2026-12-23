@@ -27,20 +27,44 @@ const FIANCE_LABELS: Record<number, string> = {
   5: '5/5 (Full Christmas-Eve Bulldozer Villain)',
 };
 
+function getFianceMoralityDirective(
+  fianceAwfulness: number,
+  fianceName: string
+): string {
+  if (fianceAwfulness <= 2) {
+    return `MANDATORY BREAKUP RULE (Fiancé Awfulness ${fianceAwfulness}/5 — Decent Partner): The protagonist NEVER cheats on ${fianceName}. Act II or early Act III MUST include an amicable, mature mutual breakup (e.g., an honest heart-to-heart call where both realize they want different lives and wish each other well) BEFORE any romantic commitment or snowfall kiss with the love interest.`;
+  }
+  if (fianceAwfulness === 3) {
+    return `MANDATORY BREAKUP RULE (Fiancé Awfulness 3/5 — Pompous Ultimatum): The protagonist NEVER cheats on ${fianceName}. In Act II, ${fianceName} MUST deliver a pompous ultimatum or break off the engagement first via text/voicemail BEFORE the protagonist and love interest get together or kiss.`;
+  }
+  return `MANDATORY BREAKUP RULE (Fiancé Awfulness ${fianceAwfulness}/5 — Diabolical Holiday Crime): The protagonist NEVER cheats. ${fianceName} MUST commit an explicitly diabolical holiday crime (secretly filing demolition permits, sabotaging the festival/oven, or trying to bulldoze the historic inn/bookshop on Christmas Eve) which is exposed at Minute 78, prompting the protagonist to hand back the engagement ring on the spot BEFORE any snowfall kiss with the love interest.`;
+}
+
 /**
  * Compiles the system and user prompts for the Vercel AI SDK structured output call.
- * Enforces anti-cliché rules, familyCast names, and LOCKED CANON verbatim preservation.
+ * Enforces anti-cliché rules, familyCast names, strict holiday-romance morality,
+ * and LOCKED CANON verbatim preservation.
  */
 export function buildTreatmentPrompts(bible: StoryBible): CompiledPrompt {
   const { pack, levers } = bible;
   const satireTier = Math.max(1, Math.min(3, levers.satireLevel)) as 1 | 2 | 3;
   const [protagonist, loveInterest, fiance, elder, companion] = bible.characters;
+  const moralityDirective = getFianceMoralityDirective(
+    levers.fianceAwfulness,
+    fiance.name
+  );
 
   const system = [
     pack.promptGuidance.systemVoice,
     '',
     '## TONE CALIBRATION',
     pack.promptGuidance.toneBySatireLevel[satireTier],
+    '',
+    '## STRICT MORALITY RULE: NO CHEATING UNLESS DIABOLICAL',
+    '- The protagonist NEVER cheats on a decent fiancé.',
+    '- When Fiancé Awfulness <= 2: Act II / Act III MUST include an amicable, mature mutual breakup (an honest heart-to-heart call where both realize they want different lives and wish each other well) BEFORE any romantic commitment or snowfall kiss with the love interest.',
+    '- When Fiancé Awfulness === 3: The fiancé MUST deliver a pompous ultimatum or break off the engagement first via text/voicemail BEFORE the protagonist and love interest get together.',
+    '- When Fiancé Awfulness >= 4: The fiancé MUST commit an explicitly diabolical holiday crime (secretly filing demolition permits, sabotaging the festival/oven, trying to bulldoze the historic inn/bookshop on Christmas Eve) exposed at Minute 78, prompting the protagonist to hand back the ring on the spot BEFORE the snowfall kiss.',
     '',
     '## HARD RULES',
     `- NEVER use any banned cliché town names: ${pack.promptGuidance.bannedCliches.join(', ')}.`,
@@ -49,7 +73,7 @@ export function buildTreatmentPrompts(bible: StoryBible): CompiledPrompt {
     '  * The protagonist\'s `secretTalent` MUST pay off to save the festival in Act III.',
     '  * The matchmaking companion MUST actively interfere in Act II or Act III.',
     '  * The 78-minute misunderstanding MUST feel hilariously solvable in 10 seconds.',
-    '  * The 10-line Cold Read Script MUST be punchy, alternating A/B dialogue built to be read aloud at a family table.',
+    '  * The 10-line Cold Read Script MUST be punchy, alternating A/B dialogue built to be read aloud at a family table (and when satireLevel is 3, make it truly laugh-out-loud, deadpan, unhinged Hallmark-logic gold).',
     '  * The bingoCard MUST contain exactly 9 tiles (ids "bingo-0" through "bingo-8") where index 4 ("bingo-4") has `isFreeSpace: true`.',
     `- Weave in visual motifs naturally: ${pack.promptGuidance.visualMotifs.join('; ')}.`,
   ].join('\n');
@@ -103,6 +127,7 @@ export function buildTreatmentPrompts(bible: StoryBible): CompiledPrompt {
     `- Flannel Density: ${FLANNEL_LABELS[levers.flannelDensity] ?? levers.flannelDensity}`,
     `- Magical Realism: ${MAGIC_LABELS[levers.magicalRealism] ?? levers.magicalRealism} — Beat: ${bible.magicalBeat}`,
     `- Fiancé Awfulness: ${FIANCE_LABELS[levers.fianceAwfulness] ?? levers.fianceAwfulness} — Scheme: ${bible.fianceScheme}`,
+    `- ${moralityDirective}`,
     `- 78-Minute Misunderstanding Seed: ${bible.misunderstanding.setup} Overheard: ${bible.misunderstanding.overheardFragment} Truth: ${bible.misunderstanding.innocentTruth}`,
     '',
     '## 5-CHARACTER ENSEMBLE (keep exact order and roles)',

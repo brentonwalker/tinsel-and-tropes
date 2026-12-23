@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { Dices, Sparkles } from 'lucide-react';
+import { Dices, PanelLeftClose, Sparkles } from 'lucide-react';
 import type { MovieLevers } from '@/lib/schemas';
 import type { SeasonPack } from '@/lib/season-packs/types';
 import { getTropeSliderNuance } from '@/lib/trope-nuance';
@@ -26,6 +26,7 @@ export interface WritersRoomMixerProps {
   onResetAll: () => void;
   onGreenlight: () => void;
   onSpin: () => void;
+  onCollapse?: () => void;
 }
 
 export function WritersRoomMixer({
@@ -39,6 +40,7 @@ export function WritersRoomMixer({
   onResetAll,
   onGreenlight,
   onSpin,
+  onCollapse,
 }: WritersRoomMixerProps) {
   const idPrefix = useId();
   const sliderNuance = getTropeSliderNuance(levers);
@@ -54,13 +56,26 @@ export function WritersRoomMixer({
     <section className="mixer-card" aria-label="Writers' Room Mixer">
       <div className="mixer-header">
         <span className="mixer-title">Writers&apos; Room Mixer</span>
-        <button
-          type="button"
-          className="mixer-reset-btn"
-          onClick={onResetAll}
-        >
-          Reset All
-        </button>
+        <div className="mixer-header-actions">
+          <button
+            type="button"
+            className="mixer-reset-btn"
+            onClick={onResetAll}
+          >
+            Reset All
+          </button>
+          {onCollapse && (
+            <button
+              type="button"
+              className="mixer-collapse-btn"
+              onClick={onCollapse}
+              aria-label="Collapse Writers' Room"
+              title="Collapse Writers' Room"
+            >
+              <PanelLeftClose size={16} aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="mixer-body">

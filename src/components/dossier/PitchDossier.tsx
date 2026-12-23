@@ -7,18 +7,15 @@ import type { FamilyCast, MovieTreatment } from '@/lib/schemas';
 import { BeatSheetSection } from './BeatSheetSection';
 import { CastGridSection } from './CastGridSection';
 import { ColdReadSection } from './ColdReadSection';
-import { ExecNotesSection } from './ExecNotesSection';
 import { PosterHeroCard } from './PosterHeroCard';
 import { StandoutScenesSection } from './StandoutScenesSection';
-import { TropeBingoSection } from './TropeBingoSection';
 
-type DossierChapter = 'story' | 'cast' | 'scenes' | 'exec';
+type DossierChapter = 'story' | 'cast' | 'scenes';
 
 const CHAPTER_TABS: { id: DossierChapter; label: string }[] = [
   { id: 'story', label: 'Story Arc' },
   { id: 'cast', label: 'The Cast' },
   { id: 'scenes', label: 'Scenes & Script' },
-  { id: 'exec', label: 'Exec Notes & Bingo' },
 ];
 
 export interface PitchDossierProps {
@@ -34,6 +31,7 @@ export interface PitchDossierProps {
   onOpenCouchMode: () => void;
   onOpenTableRead: () => void;
   onOpenShare: () => void;
+  onExpandPoster?: () => void;
   poster?: PosterAsset;
   customPosterUrl?: string | null;
   canGeneratePoster?: boolean;
@@ -58,6 +56,7 @@ export function PitchDossier({
   onOpenCouchMode,
   onOpenTableRead,
   onOpenShare,
+  onExpandPoster,
   poster,
   customPosterUrl,
   canGeneratePoster,
@@ -74,7 +73,6 @@ export function PitchDossier({
   const showStory = fullView || activeChapter === 'story';
   const showCast = fullView || activeChapter === 'cast';
   const showScenes = fullView || activeChapter === 'scenes';
-  const showExec = fullView || activeChapter === 'exec';
 
   return (
     <main className="pitch-dossier dossier-settle" key={treatment.id}>
@@ -86,6 +84,7 @@ export function PitchDossier({
         onOpenCouchMode={onOpenCouchMode}
         onOpenTableRead={onOpenTableRead}
         onOpenShare={onOpenShare}
+        onExpandPoster={onExpandPoster}
         poster={poster}
         customPosterUrl={customPosterUrl}
         canGeneratePoster={canGeneratePoster}
@@ -154,13 +153,6 @@ export function PitchDossier({
             treatment={treatment}
             onOpenTableRead={onOpenTableRead}
           />
-        </>
-      )}
-
-      {showExec && (
-        <>
-          <ExecNotesSection treatment={treatment} />
-          <TropeBingoSection treatment={treatment} />
         </>
       )}
     </main>

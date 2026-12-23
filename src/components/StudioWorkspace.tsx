@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SlidersHorizontal, X } from 'lucide-react';
+import { PanelLeftOpen, SlidersHorizontal, X } from 'lucide-react';
 import type {
   LockedFields,
   MovieLevers,
@@ -23,8 +23,10 @@ import { SnowfallOverlay } from './chrome/SnowfallOverlay';
 import { PitchDossier } from './dossier/PitchDossier';
 import { WritersRoomMixer } from './mixer/WritersRoomMixer';
 import { CouchModeOverlay } from './modals/CouchModeOverlay';
+import { PosterLightboxModal } from './modals/PosterLightboxModal';
 import { SavedVaultModal } from './modals/SavedVaultModal';
 import { ShareModal } from './modals/ShareModal';
+import { StudioExtrasModal } from './modals/StudioExtrasModal';
 import { TableReadModal } from './modals/TableReadModal';
 
 const WHIMSICAL_CTA_LABELS = [
@@ -82,6 +84,9 @@ export function StudioWorkspace({
   const [tableReadOpen, setTableReadOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [vaultOpen, setVaultOpen] = useState(false);
+  const [extrasOpen, setExtrasOpen] = useState(false);
+  const [posterLightboxOpen, setPosterLightboxOpen] = useState(false);
+  const [mixerCollapsed, setMixerCollapsed] = useState(false);
   const [mobileMixerOpen, setMobileMixerOpen] = useState(false);
 
   const [savedPitches, setSavedPitches] = useState<SavedPitch[]>([]);
@@ -344,12 +349,16 @@ export function StudioWorkspace({
   const handleSavePitch = useCallback(async () => {
     setErrorMsg(null);
     try {
-      const entry: SavedPitch = {
+      const existing = savedPitches.find((item) => item.id === treatment.id) as
+        | (SavedPitch & { greenlit?: boolean })
+        | undefined;
+      const entry: SavedPitch & { greenlit?: boolean } = {
         id: treatment.id,
         savedAt: Date.now(),
         treatment,
         levers,
         customPosterDataUrl: customPosterUrl,
+        ...(existing?.greenlit ? { greenlit: true } : {}),
       };
       await savePitchToVault(entry);
       const updated = await listSavedPitches();
@@ -360,6 +369,30 @@ export function StudioWorkspace({
         err instanceof Error
           ? err.message
           : 'Could not save this pitch to your local browser vault.'
+      );
+    }
+  }, [customPosterUrl, levers, savedPitches, treatment]);
+
+  const handleGreenlightSave = useCallback(async () => {
+    setErrorMsg(null);
+    try {
+      const entry: SavedPitch & { greenlit?: boolean } = {
+        id: treatment.id,
+        savedAt: Date.now(),
+        treatment,
+        levers,
+        customPosterDataUrl: customPosterUrl,
+        greenlit: true,
+      };
+      await savePitchToVault(entry);
+      const updated = await listSavedPitches();
+      setSavedPitches(updated);
+      setLiveStatus(`Greenlit and saved "${treatment.title}" to your local Vault`);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'Could not save this greenlit pitch to your local browser vault.'
       );
     }
   }, [customPosterUrl, levers, treatment]);
@@ -396,6 +429,16 @@ export function StudioWorkspace({
           (item.customPosterDataUrl ?? null) === (customPosterUrl ?? null)
       ),
     [customPosterUrl, savedPitches, treatment.id]
+  );
+
+  const isCurrentGreenlitSaved = useMemo(
+    () =>
+      savedPitches.some(
+        (item) =>
+          item.id === treatment.id &&
+          Boolean((item as SavedPitch & { greenlit?: boolean }).greenlit)
+      ),
+    [savedPitches, treatment.id]
   );
 
   const handleGeneratePoster = useCallback(async () => {
@@ -527,6 +570,7 @@ export function StudioWorkspace({
         reducedMotion={reducedMotion}
         savedCount={savedPitches.length}
         onToggleSnowfall={() => setSnowfallEnabled((v) => !v)}
+        onOpenExtras={() => setExtrasOpen(true)}
         onOpenVault={() => setVaultOpen(true)}
         onOpenCouchMode={() => setCouchOpen(true)}
       />
@@ -535,25 +579,43 @@ export function StudioWorkspace({
         {liveStatus}
       </div>
 
-      <div className="studio-workspace">
+      <div
+        className={`studio-workspace${mixerCollapsed ? ' studio-workspace--collapsed' : ''}`}
+      >
         {/* Desktop Sticky Writers' Room Mixer */}
-        <aside className="mixer-rail" aria-label="Writers' Room Controls">
-          <WritersRoomMixer
-            pack={activePack}
-            levers={levers}
-            locks={locks}
-            isGenerating={isGenerating}
-            ctaLabel={ctaLabel}
-            onUpdateLevers={handleUpdateLevers}
-            onToggleLock={handleToggleLock}
-            onResetAll={handleResetAll}
-            onGreenlight={handleGreenlight}
-            onSpin={handleSpin}
-          />
-        </aside>
+        {!mixerCollapsed && (
+          <aside className="mixer-rail" aria-label="Writers' Room Controls">
+            <WritersRoomMixer
+              pack={activePack}
+              levers={levers}
+              locks={locks}
+              isGenerating={isGenerating}
+              ctaLabel={ctaLabel}
+              onUpdateLevers={handleUpdateLevers}
+              onToggleLock={handleToggleLock}
+              onResetAll={handleResetAll}
+              onGreenlight={handleGreenlight}
+              onSpin={handleSpin}
+              onCollapse={() => setMixerCollapsed(true)}
+            />
+          </aside>
+        )}
 
         {/* Main Studio Pitch Dossier */}
         <div className="dossier-column">
+          {mixerCollapsed && (
+            <div className="expand-mixer-bar">
+              <button
+                type="button"
+                className="expand-mixer-btn"
+                onClick={() => setMixerCollapsed(false)}
+              >
+                <PanelLeftOpen size={15} aria-hidden="true" />
+                <span>Show Writers&apos; Room</span>
+              </button>
+            </div>
+          )}
+
           <button
             type="button"
             className="mobile-customize-strip"
@@ -598,6 +660,7 @@ export function StudioWorkspace({
             onOpenCouchMode={() => setCouchOpen(true)}
             onOpenTableRead={() => setTableReadOpen(true)}
             onOpenShare={() => setShareOpen(true)}
+            onExpandPoster={() => setPosterLightboxOpen(true)}
             poster={poster}
             customPosterUrl={customPosterUrl}
             canGeneratePoster={canGeneratePoster}
@@ -676,12 +739,27 @@ export function StudioWorkspace({
         familyCast={levers.familyCast}
         poster={poster}
         customPosterUrl={customPosterUrl}
-        onOpenTableRead={() => {
-          setCouchOpen(false);
-          setTableReadOpen(true);
-        }}
+        onExpandPoster={() => setPosterLightboxOpen(true)}
+        isLightboxOpen={posterLightboxOpen}
+        onGreenlightSave={() => void handleGreenlightSave()}
+        isGreenlitSaved={isCurrentGreenlitSaved}
         onSpinNext={handleSpin}
         isGenerating={isGenerating}
+      />
+
+      <StudioExtrasModal
+        open={extrasOpen}
+        onClose={() => setExtrasOpen(false)}
+        treatment={treatment}
+      />
+
+      <PosterLightboxModal
+        open={posterLightboxOpen}
+        onClose={() => setPosterLightboxOpen(false)}
+        treatment={treatment}
+        poster={poster}
+        customPosterUrl={customPosterUrl}
+        onUploadPoster={(file) => void handleAttachPosterFile(file)}
       />
 
       <TableReadModal

@@ -191,6 +191,20 @@
   box-shadow: 0 22px 46px rgba(0, 0, 0, 0.45);
 }
 
+.couch-poster-plate--interactive {
+  cursor: zoom-in;
+  transition:
+    transform var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+
+.couch-poster-plate--interactive:hover,
+.couch-poster-plate--interactive:focus-visible {
+  border-color: var(--accent-gold);
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.55);
+}
+
 .couch-poster-img {
   position: absolute;
   inset: 0;
@@ -198,6 +212,17 @@
   height: 100%;
   object-fit: cover;
   z-index: 0;
+  transition: transform 280ms var(--ease-editorial);
+}
+
+.couch-poster-plate--interactive:hover .couch-poster-img {
+  transform: scale(1.04);
+}
+
+.couch-poster-plate--interactive:hover .poster-zoom-cue,
+.couch-poster-plate--interactive:focus-visible .poster-zoom-cue {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .couch-poster-scrim {
@@ -609,6 +634,296 @@
   font-size: 1.08rem;
 }
 
+/* Slide 8 (Active): Integrated Living-Room Table Read */
+.couch-tr-slide {
+  height: 100%;
+  max-height: 100%;
+  gap: 14px;
+}
+
+.couch-tr-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(196, 154, 69, 0.25);
+  flex-shrink: 0;
+}
+
+.couch-tr-header-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  min-width: 0;
+}
+
+.couch-tr-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(250, 246, 240, 0.35);
+  background-color: var(--theater-surface);
+  color: var(--ink-inverse);
+  font-family: var(--font-script);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.couch-tr-back-btn:hover {
+  background-color: rgba(196, 154, 69, 0.2);
+  border-color: var(--accent-gold);
+}
+
+.couch-tr-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.couch-tr-scene-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink-inverse);
+}
+
+.couch-tr-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.couch-tr-legend {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.couch-tr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-script);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.couch-tr-pill--pine {
+  background-color: rgba(45, 138, 96, 0.28);
+  border: 1px solid rgba(114, 214, 166, 0.5);
+  color: #bdf3d7;
+}
+
+.couch-tr-pill--cranberry {
+  background-color: rgba(176, 38, 56, 0.34);
+  border: 1px solid rgba(244, 145, 158, 0.55);
+  color: #ffd0d6;
+}
+
+.couch-tr-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.couch-tr-pill--pine .couch-tr-dot {
+  background-color: #6ee7b7;
+}
+
+.couch-tr-pill--cranberry .couch-tr-dot {
+  background-color: #fb7185;
+}
+
+.couch-tr-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(250, 246, 240, 0.35);
+  background-color: var(--theater-surface);
+  color: var(--ink-inverse);
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.couch-tr-ctrl-btn:hover {
+  background-color: rgba(250, 246, 240, 0.14);
+  border-color: var(--accent-gold);
+}
+
+.couch-tr-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(250, 246, 240, 0.35);
+  border-radius: var(--radius-sm);
+  background-color: var(--theater-surface);
+  overflow: hidden;
+}
+
+.couch-tr-stepper-btn {
+  height: 32px;
+  padding: 0 10px;
+  font-family: var(--font-script);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-inverse);
+  transition: background-color var(--dur-fast) ease;
+}
+
+.couch-tr-stepper-btn + .couch-tr-stepper-btn {
+  border-left: 1px solid rgba(250, 246, 240, 0.25);
+}
+
+.couch-tr-stepper-btn:hover:not(:disabled) {
+  background-color: rgba(196, 154, 69, 0.22);
+}
+
+.couch-tr-stepper-btn:disabled {
+  opacity: 0.38;
+}
+
+.couch-tr-script {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 6px 8px 2px;
+  font-family: var(--font-script);
+  line-height: 1.5;
+}
+
+.couch-tr-font-sm {
+  font-size: 1rem;
+}
+
+.couch-tr-font-md {
+  font-size: 1.2rem;
+}
+
+.couch-tr-font-lg {
+  font-size: 1.48rem;
+}
+
+.couch-tr-setting {
+  font-style: italic;
+  color: rgba(250, 246, 240, 0.72);
+  padding: 2px 6px;
+}
+
+.couch-tr-line {
+  width: 100%;
+  text-align: left;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  opacity: 0.74;
+  transition:
+    opacity var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+
+.couch-tr-line:hover {
+  opacity: 0.94;
+}
+
+.couch-tr-line--pine {
+  background-color: rgba(24, 72, 52, 0.58);
+  border-left: 5px solid #6ee7b7;
+}
+
+.couch-tr-line--cranberry {
+  background-color: rgba(114, 24, 38, 0.56);
+  border-left: 5px solid #fb7185;
+}
+
+.couch-tr-line--active {
+  opacity: 1;
+  border-top-color: var(--accent-gold);
+  border-right-color: var(--accent-gold);
+  border-bottom-color: var(--accent-gold);
+  box-shadow: 0 0 0 2px rgba(196, 154, 69, 0.45);
+}
+
+.couch-tr-speaker {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8em;
+}
+
+.couch-tr-line--pine .couch-tr-speaker {
+  color: #9ff3ce;
+}
+
+.couch-tr-line--cranberry .couch-tr-speaker {
+  color: #ffc2cb;
+}
+
+.couch-tr-direction {
+  font-style: italic;
+  color: rgba(250, 246, 240, 0.76);
+  font-size: 0.88em;
+}
+
+.couch-tr-dialogue {
+  color: var(--ink-inverse);
+}
+
+.couch-tr-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(196, 154, 69, 0.25);
+  flex-shrink: 0;
+}
+
+.couch-tr-progress {
+  font-family: var(--font-script);
+  font-size: 0.82rem;
+  color: var(--accent-gold-soft);
+}
+
+.couch-tr-next-btn {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 0.95rem;
+}
+
 /* Slide 9: Exec Notes & Living-Room Greenlight Vote */
 .couch-exec-list {
   display: flex;
@@ -635,6 +950,29 @@
   font-weight: 700;
   color: var(--accent-gold);
   flex-shrink: 0;
+}
+
+.couch-greenlit-banner {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    135deg,
+    rgba(215, 178, 95, 0.26) 0%,
+    rgba(196, 154, 69, 0.16) 100%
+  );
+  border: 1.5px solid var(--accent-gold);
+  color: var(--accent-gold-soft);
+  font-family: var(--font-script);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
 .couch-vote-bar {
@@ -673,6 +1011,10 @@
 
 .couch-vote-btn--greenlight:hover {
   background-color: #d2a954;
+}
+
+.couch-vote-btn--saved {
+  box-shadow: 0 0 0 2px rgba(230, 213, 176, 0.55);
 }
 
 .couch-vote-btn--cocoa {

@@ -154,9 +154,14 @@ export function SavedVaultModal({
 
                   <div className="vault-item-info">
                     <div className="vault-item-meta">
-                      <span className="vault-item-town">
-                        {pitch.treatment.townName}
-                      </span>
+                      <div className="vault-item-meta-top">
+                        <span className="vault-item-town">
+                          {pitch.treatment.townName}
+                        </span>
+                        {(pitch as SavedPitch & { greenlit?: boolean }).greenlit && (
+                          <span className="vault-greenlit-stamp">GREENLIT</span>
+                        )}
+                      </div>
                       <h3 className="vault-item-title">
                         {pitch.treatment.title}
                       </h3>

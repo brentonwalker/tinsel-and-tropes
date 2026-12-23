@@ -54,61 +54,93 @@ export function getMatchedPoster(
   // 1. Direct crisis matches take highest priority
   switch (crisis) {
     case 'save-the-inn':
+    case 'save-the-bookshop':
+    case 'fake-dating-holidays':
       return POSTER_LIBRARY.historicInn;
     case 'festival-disaster':
+    case 'missing-heirloom':
       return POSTER_LIBRARY.townGazebo;
     case 'bakeoff-showdown':
       return POSTER_LIBRARY.holidayBakery;
     case 'snowed-in-deadline':
+    case 'stranded-airport-roadtrip':
       return POSTER_LIBRARY.snowedIn;
     case 'royal-coronation':
       return POSTER_LIBRARY.royalPalace;
+    case 'save-the-toy-factory':
+      return POSTER_LIBRARY.treeFarm;
     default:
       break;
   }
 
   // 2. When crisis is random (or custom), match strong archetype signals
-  if (loveInterestArchetype === 'incognito-prince') {
+  if (
+    loveInterestArchetype === 'incognito-prince' ||
+    protagonistArchetype === 'pop-star-incognito'
+  ) {
     return POSTER_LIBRARY.royalPalace;
   }
 
   if (
     protagonistArchetype === 'artisan-baker' ||
-    loveInterestArchetype === 'childhood-rival'
+    loveInterestArchetype === 'childhood-rival' ||
+    loveInterestArchetype === 'single-dad-chef'
   ) {
     return POSTER_LIBRARY.holidayBakery;
   }
 
   if (
     loveInterestArchetype === 'tree-farm-heir' ||
-    loveInterestArchetype === 'widowed-woodworker'
+    loveInterestArchetype === 'widowed-woodworker' ||
+    loveInterestArchetype === 'grumpy-veterinarian'
   ) {
     return POSTER_LIBRARY.treeFarm;
   }
 
-  if (protagonistArchetype === 'heiress-skeptic') {
+  if (
+    loveInterestArchetype === 'ski-patrol-medic' ||
+    protagonistArchetype === 'cynical-doctor'
+  ) {
+    return POSTER_LIBRARY.snowedIn;
+  }
+
+  if (
+    loveInterestArchetype === 'small-town-firefighter' ||
+    loveInterestArchetype === 'christmas-historian' ||
+    protagonistArchetype === 'museum-curator' ||
+    protagonistArchetype === 'event-planner'
+  ) {
+    return POSTER_LIBRARY.townGazebo;
+  }
+
+  if (
+    protagonistArchetype === 'heiress-skeptic' ||
+    protagonistArchetype === 'romance-novelist' ||
+    protagonistArchetype === 'big-city-lawyer' ||
+    loveInterestArchetype === 'bookshop-owner'
+  ) {
     return POSTER_LIBRARY.historicInn;
   }
 
   // 3. Secondary check against generated treatment title/logline when levers are random
   if (treatment) {
     const haystack = `${treatment.title} ${treatment.logline}`.toLowerCase();
-    if (/\b(inn|lodge|bed\s*&\s*breakfast|b&b|manor)\b/.test(haystack)) {
+    if (/\b(inn|lodge|bed\s*&\s*breakfast|b&b|manor|bookshop|books|novel)\b/.test(haystack)) {
       return POSTER_LIBRARY.historicInn;
     }
-    if (/\b(prince|royal|crown|palace|chateau|duchess|coronation)\b/.test(haystack)) {
+    if (/\b(prince|royal|crown|palace|chateau|duchess|coronation|pop\s*star|arena)\b/.test(haystack)) {
       return POSTER_LIBRARY.royalPalace;
     }
-    if (/\b(bake|bakery|baker|gingerbread|kringle|frosting|cookie|pastry|oven)\b/.test(haystack)) {
+    if (/\b(bake|bakery|baker|gingerbread|kringle|frosting|cookie|pastry|oven|diner|chef|waffle)\b/.test(haystack)) {
       return POSTER_LIBRARY.holidayBakery;
     }
-    if (/\b(tree\s*farm|douglas\s*fir|pine\s*farm|cocoa\s*barn|woodwork|sleigh)\b/.test(haystack)) {
+    if (/\b(tree\s*farm|douglas\s*fir|pine\s*farm|cocoa\s*barn|woodwork|sleigh|toy\s*workshop|wooden\s*toy)\b/.test(haystack)) {
       return POSTER_LIBRARY.treeFarm;
     }
-    if (/\b(gazebo|jubilee|festival|gala|parade|town\s*square)\b/.test(haystack)) {
+    if (/\b(gazebo|jubilee|festival|gala|parade|town\s*square|star\s*topper|handbell|firefighter|toy\s*drive)\b/.test(haystack)) {
       return POSTER_LIBRARY.townGazebo;
     }
-    if (/\b(snowed\s*in|blizzard|stranded|storm|pickup)\b/.test(haystack)) {
+    if (/\b(snowed\s*in|blizzard|stranded|storm|pickup|road\s*trip|detour|ski\s*patrol|airport)\b/.test(haystack)) {
       return POSTER_LIBRARY.snowedIn;
     }
   }

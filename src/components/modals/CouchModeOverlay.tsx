@@ -2,10 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
+  ArrowLeft,
+  ArrowLeftRight,
+  ArrowRight,
   BookOpen,
   ChevronLeft,
   ChevronRight,
   Coffee,
+  Maximize2,
   RefreshCw,
   ThumbsUp,
   X,
@@ -26,12 +30,26 @@ export interface CouchModeOverlayProps {
   familyCast?: FamilyCast;
   poster?: PosterAsset;
   customPosterUrl?: string | null;
-  onOpenTableRead: () => void;
+  onExpandPoster?: () => void;
+  isLightboxOpen?: boolean;
+  onGreenlightSave: () => void;
+  isGreenlitSaved: boolean;
   onSpinNext: () => void;
   isGenerating: boolean;
 }
 
 const TOTAL_SLIDES = 9;
+type CouchFontStep = 'couch-tr-font-sm' | 'couch-tr-font-md' | 'couch-tr-font-lg';
+const COUCH_FONT_STEPS: readonly CouchFontStep[] = [
+  'couch-tr-font-sm',
+  'couch-tr-font-md',
+  'couch-tr-font-lg',
+];
+
+function extractSpeakerName(roleString: string): string {
+  const cleaned = roleString.split(/\s*[—–\-:(]\s*/)[0]?.trim();
+  return (cleaned || roleString).toUpperCase();
+}
 
 const SATIRE_LABELS: Record<number, string> = {
   1: 'Genuinely Cozy',
@@ -125,24 +143,34 @@ export function CouchModeOverlay({
   familyCast,
   poster,
   customPosterUrl,
-  onOpenTableRead,
+  onExpandPoster,
+  isLightboxOpen = false,
+  onGreenlightSave,
+  isGreenlitSaved,
   onSpinNext,
   isGenerating,
 }: CouchModeOverlayProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const activeLineRef = useRef<HTMLButtonElement>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [swappedRoles, setSwappedRoles] = useState(false);
+  const [fontStepIdx, setFontStepIdx] = useState(1);
 
-  // Track slide & votes tied to treatment.id so a new spin starts cleanly on Slide 1
+  // Track slide, votes, and table read state tied to treatment.id so a new spin starts cleanly on Slide 1
   const [session, setSession] = useState<{
     treatmentId: string;
     slideIndex: number;
     greenlightVotes: number;
     cocoaVotes: number;
+    tableReadActive: boolean;
+    activeLineIndex: number;
   }>({
     treatmentId: treatment.id,
     slideIndex: 0,
     greenlightVotes: 0,
     cocoaVotes: 0,
+    tableReadActive: false,
+    activeLineIndex: 0,
   });
 
   const activeSession =
@@ -153,21 +181,33 @@ export function CouchModeOverlay({
           slideIndex: 0,
           greenlightVotes: 0,
           cocoaVotes: 0,
+          tableReadActive: false,
+          activeLineIndex: 0,
         };
 
-  const { slideIndex, greenlightVotes, cocoaVotes } = activeSession;
+  const {
+    slideIndex,
+    greenlightVotes,
+    cocoaVotes,
+    tableReadActive,
+    activeLineIndex,
+  } = activeSession;
+
+  const getBaseSession = (prev: typeof session) =>
+    prev.treatmentId === treatment.id
+      ? prev
+      : {
+          treatmentId: treatment.id,
+          slideIndex: 0,
+          greenlightVotes: 0,
+          cocoaVotes: 0,
+          tableReadActive: false,
+          activeLineIndex: 0,
+        };
 
   const setSlideIndex = (updater: number | ((prev: number) => number)) => {
     setSession((prev) => {
-      const base =
-        prev.treatmentId === treatment.id
-          ? prev
-          : {
-              treatmentId: treatment.id,
-              slideIndex: 0,
-              greenlightVotes: 0,
-              cocoaVotes: 0,
-            };
+      const base = getBaseSession(prev);
       const nextIndex =
         typeof updater === 'function' ? updater(base.slideIndex) : updater;
       return {
@@ -177,17 +217,29 @@ export function CouchModeOverlay({
     });
   };
 
+  const setTableReadActive = (next: boolean) => {
+    setSession((prev) => ({
+      ...getBaseSession(prev),
+      tableReadActive: next,
+    }));
+  };
+
+  const setActiveLineIndex = (updater: number | ((prev: number) => number)) => {
+    setSession((prev) => {
+      const base = getBaseSession(prev);
+      const total = treatment.coldReadScript.lines.length;
+      const nextIdx =
+        typeof updater === 'function' ? updater(base.activeLineIndex) : updater;
+      return {
+        ...base,
+        activeLineIndex: total > 0 ? Math.max(0, Math.min(total - 1, nextIdx)) : 0,
+      };
+    });
+  };
+
   const addVote = (kind: 'greenlight' | 'cocoa') => {
     setSession((prev) => {
-      const base =
-        prev.treatmentId === treatment.id
-          ? prev
-          : {
-              treatmentId: treatment.id,
-              slideIndex: 0,
-              greenlightVotes: 0,
-              cocoaVotes: 0,
-            };
+      const base = getBaseSession(prev);
       return {
         ...base,
         greenlightVotes:
@@ -197,6 +249,9 @@ export function CouchModeOverlay({
         cocoaVotes: kind === 'cocoa' ? base.cocoaVotes + 1 : base.cocoaVotes,
       };
     });
+    if (kind === 'greenlight') {
+      onGreenlightSave();
+    }
   };
 
   // Sync open prop with native top-layer showModal() / close()
@@ -213,12 +268,34 @@ export function CouchModeOverlay({
     }
   }, [open]);
 
+  // Smoothly scroll spotlighted line into view during in-place table read
+  useEffect(() => {
+    if (!open || slideIndex !== 7 || !tableReadActive) return;
+    activeLineRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+    });
+  }, [open, slideIndex, tableReadActive, activeLineIndex]);
+
   // Keyboard navigation while open (Escape is handled natively by <dialog>)
   useEffect(() => {
-    if (!open) return;
+    if (!open || isLightboxOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      if (slideIndex === 7 && tableReadActive) {
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          setActiveLineIndex((prev) => prev + 1);
+          return;
+        }
+        if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          setActiveLineIndex((prev) => prev - 1);
+          return;
+        }
+      }
 
       if (event.key === 'ArrowRight') {
         event.preventDefault();
@@ -230,7 +307,11 @@ export function CouchModeOverlay({
         const activeTag = document.activeElement?.tagName;
         if (activeTag !== 'BUTTON' && activeTag !== 'A') {
           event.preventDefault();
-          setSlideIndex((prev) => prev + 1);
+          if (slideIndex === 7 && tableReadActive) {
+            setActiveLineIndex((prev) => prev + 1);
+          } else {
+            setSlideIndex((prev) => prev + 1);
+          }
         }
       } else if (event.key >= '1' && event.key <= '9') {
         event.preventDefault();
@@ -264,6 +345,11 @@ export function CouchModeOverlay({
     treatment.standoutScenes[2] ??
     treatment.standoutScenes[treatment.standoutScenes.length - 1];
   const script = treatment.coldReadScript;
+  const speakerA = extractSpeakerName(script.roleA);
+  const speakerB = extractSpeakerName(script.roleB);
+  const couchFontClass = COUCH_FONT_STEPS[fontStepIdx] ?? 'couch-tr-font-md';
+  const totalLines = script.lines.length;
+  const isLastLine = totalLines > 0 && activeLineIndex >= totalLines - 1;
 
   return (
     <dialog
@@ -321,7 +407,12 @@ export function CouchModeOverlay({
               className="couch-slide couch-hero-split"
               aria-label="Slide 1: Poster and Title"
             >
-              <div className="couch-poster-plate">
+              <button
+                type="button"
+                className="couch-poster-plate couch-poster-plate--interactive"
+                onClick={onExpandPoster}
+                aria-label={`Expand poster artwork for ${treatment.title}`}
+              >
                 {showArtwork && (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -337,6 +428,9 @@ export function CouchModeOverlay({
                     <div className="couch-poster-scrim" aria-hidden="true" />
                   </>
                 )}
+                <span className="poster-zoom-cue" aria-hidden="true">
+                  <Maximize2 size={14} />
+                </span>
                 <div className="couch-poster-bug">
                   TINSEL &amp; TROPES ORIGINAL
                 </div>
@@ -348,7 +442,7 @@ export function CouchModeOverlay({
                     PREMIERES DEC 24 • 8/7c
                   </div>
                 </div>
-              </div>
+              </button>
 
               <div className="couch-hero-copy">
                 <span className="couch-eyebrow">{treatment.networkBadge}</span>
@@ -576,10 +670,10 @@ export function CouchModeOverlay({
             </section>
           )}
 
-          {/* Slide 8: Cold Read Challenge */}
-          {slideIndex === 7 && (
+          {/* Slide 8: Cold Read Challenge + In-Place Table Read */}
+          {slideIndex === 7 && !tableReadActive && (
             <section
-              key={`${treatment.id}-slide-7`}
+              key={`${treatment.id}-slide-7-overview`}
               className="couch-slide couch-slide--centered"
               aria-label="Slide 8: Cold Read Challenge"
             >
@@ -606,11 +700,157 @@ export function CouchModeOverlay({
               <button
                 type="button"
                 className="couch-vote-btn couch-vote-btn--greenlight couch-launch-btn"
-                onClick={onOpenTableRead}
+                onClick={() => setTableReadActive(true)}
               >
                 <BookOpen size={20} aria-hidden="true" />
-                Launch Table Read
+                Start Table Read
               </button>
+            </section>
+          )}
+
+          {slideIndex === 7 && tableReadActive && (
+            <section
+              key={`${treatment.id}-slide-7-read`}
+              className="couch-slide couch-tr-slide"
+              aria-label="Slide 8: Live Table Read"
+            >
+              <div className="couch-tr-header">
+                <div className="couch-tr-header-left">
+                  <button
+                    type="button"
+                    className="couch-tr-back-btn"
+                    onClick={() => setTableReadActive(false)}
+                  >
+                    <ArrowLeft size={15} aria-hidden="true" />
+                    Back to Overview
+                  </button>
+                  <div className="couch-tr-title-block">
+                    <span className="couch-eyebrow">
+                      08 // LIVE TABLE READ
+                    </span>
+                    <h2 className="couch-tr-scene-title">
+                      {script.sceneTitle}
+                    </h2>
+                  </div>
+                </div>
+
+                <div className="couch-tr-controls">
+                  <div
+                    className="couch-tr-legend"
+                    aria-label="Reader role colors"
+                  >
+                    <span
+                      className={`couch-tr-pill ${swappedRoles ? 'couch-tr-pill--cranberry' : 'couch-tr-pill--pine'}`}
+                    >
+                      <span className="couch-tr-dot" aria-hidden="true" />
+                      {speakerA}
+                    </span>
+                    <span
+                      className={`couch-tr-pill ${swappedRoles ? 'couch-tr-pill--pine' : 'couch-tr-pill--cranberry'}`}
+                    >
+                      <span className="couch-tr-dot" aria-hidden="true" />
+                      {speakerB}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="couch-tr-ctrl-btn"
+                    onClick={() => setSwappedRoles((prev) => !prev)}
+                  >
+                    <ArrowLeftRight size={14} aria-hidden="true" />
+                    Swap Colors
+                  </button>
+
+                  <div
+                    className="couch-tr-stepper"
+                    role="group"
+                    aria-label="Script font size"
+                  >
+                    <button
+                      type="button"
+                      className="couch-tr-stepper-btn"
+                      onClick={() =>
+                        setFontStepIdx((idx) => Math.max(0, idx - 1))
+                      }
+                      disabled={fontStepIdx === 0}
+                      aria-label="Decrease script font size"
+                    >
+                      A-
+                    </button>
+                    <button
+                      type="button"
+                      className="couch-tr-stepper-btn"
+                      onClick={() =>
+                        setFontStepIdx((idx) =>
+                          Math.min(COUCH_FONT_STEPS.length - 1, idx + 1)
+                        )
+                      }
+                      disabled={fontStepIdx === COUCH_FONT_STEPS.length - 1}
+                      aria-label="Increase script font size"
+                    >
+                      A+
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className={`couch-tr-script ${couchFontClass}`}>
+                <p className="couch-tr-setting">{script.setting}</p>
+
+                {script.lines.map((line, index) => {
+                  const isRoleA = line.speaker === 'A';
+                  const toneClass = isRoleA
+                    ? swappedRoles
+                      ? 'couch-tr-line--cranberry'
+                      : 'couch-tr-line--pine'
+                    : swappedRoles
+                      ? 'couch-tr-line--pine'
+                      : 'couch-tr-line--cranberry';
+                  const isActive = activeLineIndex === index;
+
+                  return (
+                    <button
+                      key={index}
+                      ref={isActive ? activeLineRef : undefined}
+                      type="button"
+                      className={`couch-tr-line ${toneClass}${isActive ? ' couch-tr-line--active' : ''}`}
+                      onClick={() => setActiveLineIndex(index)}
+                      aria-current={isActive ? 'step' : undefined}
+                    >
+                      <span className="couch-tr-speaker">
+                        {isRoleA ? speakerA : speakerB}
+                      </span>
+                      {line.direction && (
+                        <span className="couch-tr-direction">
+                          ({line.direction})
+                        </span>
+                      )}
+                      <span className="couch-tr-dialogue">{line.text}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="couch-tr-footer">
+                <span className="couch-tr-progress">
+                  Line {Math.min(activeLineIndex + 1, totalLines)} of{' '}
+                  {totalLines} · Click any line to spotlight
+                </span>
+
+                <button
+                  type="button"
+                  className="couch-vote-btn couch-vote-btn--greenlight couch-tr-next-btn"
+                  onClick={() =>
+                    setActiveLineIndex((prev) =>
+                      isLastLine ? 0 : prev + 1
+                    )
+                  }
+                >
+                  <span>{isLastLine ? 'Restart Scene' : 'Next Line'}</span>
+                  <ArrowRight size={17} aria-hidden="true" />
+                </button>
+              </div>
             </section>
           )}
 
@@ -634,10 +874,20 @@ export function CouchModeOverlay({
                 ))}
               </div>
 
+              {isGreenlitSaved && (
+                <div
+                  className="couch-greenlit-banner"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span>✓ Greenlit &amp; Saved to Vault</span>
+                </div>
+              )}
+
               <div className="couch-vote-bar">
                 <button
                   type="button"
-                  className="couch-vote-btn couch-vote-btn--greenlight"
+                  className={`couch-vote-btn couch-vote-btn--greenlight${isGreenlitSaved ? ' couch-vote-btn--saved' : ''}`}
                   onClick={() => addVote('greenlight')}
                 >
                   <ThumbsUp size={18} aria-hidden="true" />
