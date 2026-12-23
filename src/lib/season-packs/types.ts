@@ -65,6 +65,10 @@ export interface SeasonSeedTables {
   towns: TownSeed[];
   festivals: FestivalSeed[];
   titleTemplates: string[];
+  /** Optional crisis-matched title templates keyed by crisis option id */
+  titleTemplatesByCrisis?: Record<string, string[]>;
+  /** Optional pool of network presentation badges; falls back to pack.badgeText */
+  networkBadges?: string[];
   taglines: string[];
   castingBlurbs: string[];
   runtimes: string[];
