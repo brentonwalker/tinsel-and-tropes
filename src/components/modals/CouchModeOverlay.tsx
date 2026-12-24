@@ -96,6 +96,74 @@ function trimToSentences(
   return result;
 }
 
+function splitBeats(text: string): string[] {
+  const cleaned = text.trim().replace(/\s+/g, ' ');
+  if (!cleaned) return [];
+
+  const beats: string[] = [];
+  let current = '';
+  let inDoubleQuote = false;
+
+  for (let i = 0; i < cleaned.length; i += 1) {
+    const ch = cleaned[i];
+    if (ch === '"' || ch === '“' || ch === '”') {
+      inDoubleQuote = ch === '“' ? true : ch === '”' ? false : !inDoubleQuote;
+    }
+    current += ch;
+
+    const nextRest = cleaned.slice(i + 1).trimStart();
+    const nextStartsSentence =
+      nextRest.length === 0 || /^[A-Z“"‘'0-9]/.test(nextRest);
+
+    const endsSentenceOutsideQuote =
+      !inDoubleQuote &&
+      (ch === '.' || ch === '!' || ch === '?') &&
+      (i + 1 === cleaned.length || /\s/.test(cleaned[i + 1])) &&
+      nextStartsSentence;
+
+    const endsSentenceAtClosingQuote =
+      !inDoubleQuote &&
+      (ch === '"' || ch === '”') &&
+      current.length >= 2 &&
+      /[.!?]/.test(current[current.length - 2]) &&
+      (i + 1 === cleaned.length || /\s/.test(cleaned[i + 1])) &&
+      nextStartsSentence;
+
+    if (endsSentenceOutsideQuote || endsSentenceAtClosingQuote) {
+      beats.push(current.trim());
+      current = '';
+    }
+  }
+
+  if (current.trim()) {
+    beats.push(current.trim());
+  }
+
+  return beats.length > 0 ? beats : [cleaned];
+}
+
+function parseMisunderstanding(text: string): {
+  overheardQuote: string | null;
+  innocentTruth: string | null;
+} {
+  const sentences = splitBeats(text);
+  const quoteMatch = text.match(/["“]([^"”]{6,})["”]/);
+
+  if (!quoteMatch) {
+    return { overheardQuote: null, innocentTruth: null };
+  }
+
+  const overheardQuote = quoteMatch[1].trim().replace(/,\s*$/, '');
+  const quoteIdx = sentences.findIndex((s) => s.includes(quoteMatch[0]));
+  const afterSentences =
+    quoteIdx >= 0 ? sentences.slice(quoteIdx + 1).join(' ').trim() : '';
+
+  return {
+    overheardQuote,
+    innocentTruth: afterSentences || sentences[0] || null,
+  };
+}
+
 function isFamilyCastMatch(
   character: CharacterProfile,
   familyCast?: FamilyCast
@@ -344,6 +412,12 @@ export function CouchModeOverlay({
   const climaxScene =
     treatment.standoutScenes[2] ??
     treatment.standoutScenes[treatment.standoutScenes.length - 1];
+  const act1Beats = splitBeats(treatment.acts.act1);
+  const act2Beats = splitBeats(treatment.acts.act2);
+  const act3Beats = splitBeats(treatment.acts.act3);
+  const misunderstanding = parseMisunderstanding(
+    treatment.acts.misunderstanding78Min
+  );
   const script = treatment.coldReadScript;
   const speakerA = extractSpeakerName(script.roleA);
   const speakerB = extractSpeakerName(script.roleB);
@@ -581,11 +655,18 @@ export function CouchModeOverlay({
                       </h2>
                       {villainArc && (
                         <p className="couch-villain-crime">
-                          <strong>The Scheme:</strong> {villainArc.theCrime}
+                          <strong>The Dealbreaker:</strong>{' '}
+                          {trimToSentences(villainArc.theCrime, 1, 22)}
                         </p>
                       )}
                       <p className="couch-cast-anecdote">
-                        &ldquo;{character.quirkyAnecdote}&rdquo;
+                        &ldquo;
+                        {trimToSentences(
+                          character.quirkyAnecdote,
+                          1,
+                          villainArc ? 16 : 22
+                        )}
+                        &rdquo;
                       </p>
                     </article>
                   );
@@ -606,9 +687,13 @@ export function CouchModeOverlay({
                 <article className="couch-act-card couch-act-card--spacious">
                   <span className="couch-cast-role">00:00 – 24:00</span>
                   <h2 className="couch-act-title couch-act-title--lg">Act I</h2>
-                  <p className="couch-act-text couch-act-text--lg">
-                    {treatment.acts.act1}
-                  </p>
+                  <ul className="couch-beat-list">
+                    {act1Beats.map((beat, idx) => (
+                      <li className="couch-beat-item" key={idx}>
+                        {beat}
+                      </li>
+                    ))}
+                  </ul>
                 </article>
 
                 <article className="couch-act-card couch-act-card--spacious">
@@ -616,9 +701,13 @@ export function CouchModeOverlay({
                   <h2 className="couch-act-title couch-act-title--lg">
                     Act II
                   </h2>
-                  <p className="couch-act-text couch-act-text--lg">
-                    {treatment.acts.act2}
-                  </p>
+                  <ul className="couch-beat-list">
+                    {act2Beats.map((beat, idx) => (
+                      <li className="couch-beat-item" key={idx}>
+                        {beat}
+                      </li>
+                    ))}
+                  </ul>
                 </article>
               </div>
             </section>
@@ -636,15 +725,25 @@ export function CouchModeOverlay({
               </span>
               <aside className="couch-misunderstanding-spotlight">
                 <span className="couch-misunderstanding-label">
-                  EVERYTHING FALLS APART
+                  {misunderstanding.overheardQuote
+                    ? 'OVERHEARD OUT OF CONTEXT'
+                    : 'EVERYTHING FALLS APART'}
                 </span>
-                <p className="couch-misunderstanding-hero">
-                  {treatment.acts.misunderstanding78Min}
-                </p>
-                {treatment.fianceVillainArc && (
-                  <p className="couch-misunderstanding-villain-note">
-                    <strong>Karmic Exit:</strong>{' '}
-                    {treatment.fianceVillainArc.karmicExit}
+                {misunderstanding.overheardQuote ? (
+                  <>
+                    <blockquote className="couch-misunderstanding-quote">
+                      &ldquo;{misunderstanding.overheardQuote}&rdquo;
+                    </blockquote>
+                    {misunderstanding.innocentTruth && (
+                      <p className="couch-misunderstanding-truth">
+                        <strong>The Truth:</strong>{' '}
+                        {misunderstanding.innocentTruth}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p className="couch-misunderstanding-hero">
+                    {treatment.acts.misunderstanding78Min}
                   </p>
                 )}
               </aside>
@@ -667,15 +766,19 @@ export function CouchModeOverlay({
                   <h2 className="couch-act-title couch-act-title--lg">
                     Act III Finale
                   </h2>
-                  <p className="couch-act-text couch-act-text--lg">
-                    {treatment.acts.act3}
-                  </p>
+                  <ul className="couch-beat-list">
+                    {act3Beats.map((beat, idx) => (
+                      <li className="couch-beat-item" key={idx}>
+                        {beat}
+                      </li>
+                    ))}
+                  </ul>
                 </article>
 
                 {climaxScene && (
                   <article className="couch-act-card couch-act-card--spacious couch-climax-card">
                     <span className="couch-cast-role">
-                      SC. 03 • {climaxScene.label}
+                      SC. 03 · {climaxScene.label}
                     </span>
                     <h2 className="couch-act-title couch-act-title--lg">
                       {climaxScene.title}
@@ -686,6 +789,12 @@ export function CouchModeOverlay({
                     <span className="couch-trope-chip">
                       {climaxScene.tropeTag}
                     </span>
+                    {treatment.fianceVillainArc && (
+                      <p className="couch-climax-comeuppance">
+                        <strong>Good Riddance:</strong>{' '}
+                        {treatment.fianceVillainArc.karmicExit}
+                      </p>
+                    )}
                   </article>
                 )}
               </div>
@@ -882,14 +991,14 @@ export function CouchModeOverlay({
               aria-label="Slide 9: Exec Notes and Living-Room Greenlight Vote"
             >
               <span className="couch-eyebrow">
-                09 // EXEC NOTES &amp; LIVING-ROOM GREENLIGHT VOTE
+                09 // EXEC NOTES &amp; GREENLIGHT VOTE
               </span>
 
               <div className="couch-exec-list">
                 {treatment.execNotes.slice(0, 3).map((note, idx) => (
                   <div className="couch-exec-item" key={idx}>
                     <span className="couch-exec-num">0{idx + 1}</span>
-                    <span>{trimToSentences(note, 1, 24)}</span>
+                    <span>{trimToSentences(note, 1, 20)}</span>
                   </div>
                 ))}
               </div>
@@ -911,7 +1020,12 @@ export function CouchModeOverlay({
                   onClick={() => addVote('greenlight')}
                 >
                   <ThumbsUp size={18} aria-hidden="true" />
-                  Greenlight It! ({greenlightVotes})
+                  <span>Greenlight It! (Saves to Vault)</span>
+                  {greenlightVotes > 0 && (
+                    <span className="couch-vote-tally couch-vote-tally--dark">
+                      {greenlightVotes}
+                    </span>
+                  )}
                 </button>
 
                 <button
@@ -920,7 +1034,10 @@ export function CouchModeOverlay({
                   onClick={() => addVote('cocoa')}
                 >
                   <Coffee size={18} aria-hidden="true" />
-                  Needs More Cocoa ({cocoaVotes})
+                  <span>Needs More Cocoa</span>
+                  {cocoaVotes > 0 && (
+                    <span className="couch-vote-tally">{cocoaVotes}</span>
+                  )}
                 </button>
 
                 <button
@@ -934,7 +1051,9 @@ export function CouchModeOverlay({
                     aria-hidden="true"
                     className={isGenerating ? 'spin-icon-active' : undefined}
                   />
-                  {isGenerating ? 'Spinning Next Pitch…' : 'Spin Next Pitch'}
+                  <span>
+                    {isGenerating ? 'Spinning Next Pitch…' : 'Spin Next Pitch'}
+                  </span>
                 </button>
               </div>
             </section>

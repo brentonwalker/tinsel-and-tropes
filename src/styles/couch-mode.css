@@ -548,6 +548,30 @@
   line-height: 1.55;
 }
 
+.couch-beat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.couch-beat-item {
+  position: relative;
+  padding-left: 20px;
+  font-size: clamp(1rem, 1.48vw, 1.18rem);
+  line-height: 1.5;
+  color: rgba(250, 246, 240, 0.94);
+}
+
+.couch-beat-item::before {
+  content: "◆";
+  position: absolute;
+  left: 0;
+  top: 0.34em;
+  font-size: 0.62rem;
+  color: var(--accent-gold);
+}
+
 .couch-climax-card {
   border-color: rgba(196, 154, 69, 0.55);
   background: linear-gradient(
@@ -566,7 +590,6 @@
 
 .couch-trope-chip {
   align-self: flex-start;
-  margin-top: auto;
   padding: 5px 12px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(196, 154, 69, 0.5);
@@ -577,6 +600,25 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.couch-climax-comeuppance {
+  margin-top: auto;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(142, 30, 45, 0.28);
+  border-left: 3px solid var(--theater-accent-red);
+  font-size: clamp(0.88rem, 1.2vw, 0.98rem);
+  line-height: 1.45;
+  color: #ffd6dc;
+}
+
+.couch-climax-comeuppance strong {
+  font-family: var(--font-script);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f6a6b0;
 }
 
 /* Slide 6: Dedicated Crimson 78-Minute Misunderstanding Spotlight */
@@ -590,11 +632,11 @@
   );
   border: 2px solid var(--theater-accent-red);
   border-radius: 12px;
-  padding: 36px 40px;
+  padding: 36px 42px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
   box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
 }
 
@@ -607,6 +649,37 @@
   color: #f6a6b0;
 }
 
+.couch-misunderstanding-quote {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.65rem, 3.2vw, 2.55rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  color: var(--accent-gold-soft);
+  max-width: 30ch;
+}
+
+.couch-misunderstanding-truth {
+  margin: 0;
+  width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid rgba(217, 83, 99, 0.42);
+  font-size: clamp(1rem, 1.55vw, 1.22rem);
+  line-height: 1.5;
+  color: rgba(250, 246, 240, 0.94);
+  max-width: 54ch;
+}
+
+.couch-misunderstanding-truth strong {
+  font-family: var(--font-script);
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f6a6b0;
+}
+
 .couch-misunderstanding-hero {
   font-family: var(--font-serif);
   font-size: clamp(1.15rem, 2.1vw, 1.6rem);
@@ -614,24 +687,6 @@
   line-height: 1.45;
   color: var(--ink-inverse);
   max-width: 48ch;
-}
-
-.couch-misunderstanding-villain-note {
-  width: 100%;
-  padding-top: 14px;
-  border-top: 1px solid rgba(217, 83, 99, 0.42);
-  font-size: clamp(0.88rem, 1.25vw, 1.02rem);
-  line-height: 1.45;
-  color: #ffd6dc;
-  max-width: 60ch;
-}
-
-.couch-misunderstanding-villain-note strong {
-  font-family: var(--font-script);
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #f6a6b0;
 }
 
 /* Slide 8: Cold Read Challenge */
@@ -1052,18 +1107,39 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 54px;
+  min-height: 56px;
   padding: 0 24px;
   border-radius: var(--radius-md);
   font-size: 1rem;
   font-weight: 700;
   transition:
     background-color var(--dur-fast) ease,
-    transform 80ms ease;
+    border-color var(--dur-fast) ease,
+    transform var(--dur-fast) ease;
 }
 
 .couch-vote-btn:active {
   transform: translateY(1px);
+}
+
+.couch-vote-tally {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(250, 246, 240, 0.18);
+  color: var(--ink-inverse);
+  font-family: var(--font-script);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.couch-vote-tally--dark {
+  background-color: rgba(15, 37, 28, 0.18);
+  color: var(--ink-primary);
 }
 
 .couch-vote-btn--greenlight {
@@ -1094,7 +1170,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 54px;
+  min-height: 56px;
   padding: 0 22px;
   border-radius: var(--radius-md);
   background-color: var(--accent-secondary);

@@ -9,12 +9,82 @@ export interface BeatSheetSectionProps {
 }
 
 function splitBeats(text: string): string[] {
-  const sentences = text
-    .trim()
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  return sentences.length > 0 ? sentences : [text];
+  const cleaned = text.trim().replace(/\s+/g, ' ');
+  if (!cleaned) return [];
+
+  const beats: string[] = [];
+  let current = '';
+  let inDoubleQuote = false;
+
+  for (let i = 0; i < cleaned.length; i += 1) {
+    const ch = cleaned[i];
+    if (ch === '"' || ch === '“' || ch === '”') {
+      inDoubleQuote = ch === '“' ? true : ch === '”' ? false : !inDoubleQuote;
+    }
+    current += ch;
+
+    const nextRest = cleaned.slice(i + 1).trimStart();
+    const nextStartsSentence =
+      nextRest.length === 0 || /^[A-Z“"‘'0-9]/.test(nextRest);
+
+    const endsSentenceOutsideQuote =
+      !inDoubleQuote &&
+      (ch === '.' || ch === '!' || ch === '?') &&
+      (i + 1 === cleaned.length || /\s/.test(cleaned[i + 1])) &&
+      nextStartsSentence;
+
+    const endsSentenceAtClosingQuote =
+      !inDoubleQuote &&
+      (ch === '"' || ch === '”') &&
+      current.length >= 2 &&
+      /[.!?]/.test(current[current.length - 2]) &&
+      (i + 1 === cleaned.length || /\s/.test(cleaned[i + 1])) &&
+      nextStartsSentence;
+
+    if (endsSentenceOutsideQuote || endsSentenceAtClosingQuote) {
+      beats.push(current.trim());
+      current = '';
+    }
+  }
+
+  if (current.trim()) {
+    beats.push(current.trim());
+  }
+
+  return beats.length > 0 ? beats : [cleaned];
+}
+
+interface ParsedMisunderstanding {
+  overheardQuote: string | null;
+  innocentTruth: string | null;
+  fallbackLead: string;
+  fallbackRest: string;
+}
+
+function parseMisunderstanding(text: string): ParsedMisunderstanding {
+  const sentences = splitBeats(text);
+  const quoteMatch = text.match(/["“]([^"”]{6,})["”]/);
+
+  if (!quoteMatch) {
+    return {
+      overheardQuote: null,
+      innocentTruth: null,
+      fallbackLead: sentences[0] ?? text,
+      fallbackRest: sentences.slice(1).join(' '),
+    };
+  }
+
+  const overheardQuote = quoteMatch[1].trim().replace(/,\s*$/, '');
+  const quoteIdx = sentences.findIndex((s) => s.includes(quoteMatch[0]));
+  const afterSentences =
+    quoteIdx >= 0 ? sentences.slice(quoteIdx + 1).join(' ').trim() : '';
+
+  return {
+    overheardQuote,
+    innocentTruth: afterSentences || null,
+    fallbackLead: sentences[0] ?? text,
+    fallbackRest: sentences.slice(1).join(' '),
+  };
 }
 
 export function BeatSheetSection({ treatment }: BeatSheetSectionProps) {
@@ -39,11 +109,9 @@ export function BeatSheetSection({ treatment }: BeatSheetSectionProps) {
     },
   ];
 
-  const misunderstandingSentences = splitBeats(
+  const misunderstanding = parseMisunderstanding(
     treatment.acts.misunderstanding78Min
   );
-  const misunderstandingLead = misunderstandingSentences[0];
-  const misunderstandingRest = misunderstandingSentences.slice(1).join(' ');
 
   return (
     <section className="dossier-section" aria-labelledby="beat-sheet-heading">
@@ -75,12 +143,10 @@ export function BeatSheetSection({ treatment }: BeatSheetSectionProps) {
       {treatment.fianceVillainArc && (
         <aside
           className="villain-arc-strip"
-          aria-label="Antagonist's Unredeemable Arc"
+          aria-label="The Fiancé Dealbreaker"
         >
           <div className="villain-arc-header">
-            <span className="villain-arc-title">
-              Antagonist&rsquo;s Unredeemable Arc
-            </span>
+            <span className="villain-arc-title">The Fiancé Dealbreaker</span>
             <span className="villain-status-pill">
               {treatment.fianceVillainArc.statusLabel}
             </span>
@@ -88,21 +154,21 @@ export function BeatSheetSection({ treatment }: BeatSheetSectionProps) {
 
           <div className="villain-arc-grid">
             <div className="villain-arc-beat">
-              <span className="villain-arc-step">01 · THE SCHEME</span>
+              <span className="villain-arc-step">01 · THE DEALBREAKER</span>
               <p className="villain-arc-text">
                 {treatment.fianceVillainArc.theCrime}
               </p>
             </div>
 
             <div className="villain-arc-beat">
-              <span className="villain-arc-step">02 · CAUGHT RED-HANDED</span>
+              <span className="villain-arc-step">02 · EXPOSED</span>
               <p className="villain-arc-text">
                 {treatment.fianceVillainArc.caughtRedHanded}
               </p>
             </div>
 
             <div className="villain-arc-beat">
-              <span className="villain-arc-step">03 · KARMIC EXIT</span>
+              <span className="villain-arc-step">03 · GOOD RIDDANCE</span>
               <p className="villain-arc-text">
                 {treatment.fianceVillainArc.karmicExit}
               </p>
@@ -121,9 +187,28 @@ export function BeatSheetSection({ treatment }: BeatSheetSectionProps) {
             MINUTE 78:00 — THE MANDATORY MISUNDERSTANDING
           </span>
         </div>
-        <p className="misunderstanding-lead">{misunderstandingLead}</p>
-        {misunderstandingRest && (
-          <p className="misunderstanding-body">{misunderstandingRest}</p>
+
+        {misunderstanding.overheardQuote ? (
+          <>
+            <blockquote className="misunderstanding-quote">
+              &ldquo;{misunderstanding.overheardQuote}&rdquo;
+            </blockquote>
+            <p className="misunderstanding-truth">
+              <span className="misunderstanding-truth-label">The Truth:</span>{' '}
+              {misunderstanding.innocentTruth ?? misunderstanding.fallbackLead}
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="misunderstanding-lead">
+              {misunderstanding.fallbackLead}
+            </p>
+            {misunderstanding.fallbackRest && (
+              <p className="misunderstanding-body">
+                {misunderstanding.fallbackRest}
+              </p>
+            )}
+          </>
         )}
       </aside>
     </section>

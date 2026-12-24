@@ -120,12 +120,12 @@ const FIANCE_WARDROBE_BY_BAND: Record<FianceBand, string[]> = {
 
 const FIANCE_TALENT_BY_BAND: Record<FianceBand, string[]> = {
   mild: [
-    'Can secure a last-minute Friday dinner reservation in any major European capital',
-    'Remembers every airline lounge Wi-Fi password across four continents without checking his phone',
-    'Makes a genuinely impressive espresso martini and always packs an extra phone charger for both of them',
-    'Can navigate an international terminal transfer in under seven minutes flat without breaking a sweat',
-    'Speaks polite, passable French to sommeliers and gracefully concedes when he is outmatched by small-town charm',
-    'Curates impeccably organized shared Google Calendars with color-coded restaurant notes',
+    'Can book a solo Aspen ski chalet in ninety seconds flat without mentioning it to his fiancée',
+    'Turns every holiday family dinner into a networking pitch for his managing partners',
+    'Cancels heartfelt plans via calendar invite with a polite "let\'s circle back in Q1"',
+    'Can downgrade any sentimental heirloom into a "tax-deductible donation opportunity"',
+    'Remembers every private-club wine vintage while forgetting his fiancée\'s hometown name',
+    'Schedules romance in strict 20-minute blocks between airport lounge calls',
   ],
   smug: [
     'Can turn any heartfelt family heirloom into a 42-slide monetization deck in under ten minutes',
@@ -147,12 +147,12 @@ const FIANCE_TALENT_BY_BAND: Record<FianceBand, string[]> = {
 
 const FIANCE_ANECDOTE_BY_BAND: Record<FianceBand, string[]> = {
   mild: [
-    'Once flew back from Zurich a day early just to drop off her favorite macarons—then realized he missed his own connecting flight.',
-    'Genuinely tried to enjoy a rustic cabin weekend in 2023, until a polite squirrel intimidated him off the porch.',
-    'Still sends holiday cards to his college rowing coach and always tips 25% at small-town diners.',
-    'Quietly admits he prefers heated sidewalk pavers to fresh powder, and respects anyone who feels differently.',
-    'Once spent three hours assembling a Scandinavian flat-pack tree stand because he refused to admit defeat.',
-    'Keeps a neatly pressed backup blazer in the trunk just in case an impromptu black-tie gala breaks out.',
+    'Once canceled their anniversary trip to join a partner-track ski retreat in Aspen without asking.',
+    'Refused to drive through two inches of snow to pick her up because road salt ruins leased paint.',
+    'Openly told his country-club friends that her hometown is "quaint for twenty minutes tops."',
+    'Re-gifted a hand-knitted scarf from her grandmother to his doorman before New Year\'s.',
+    'Spent all of last Christmas Eve on mute during a hedge-fund call while everyone sang carols.',
+    'Insisted on choosing their wedding venue solely to impress his senior managing director.',
   ],
   smug: [
     'Once tried to expense a horse-drawn sleigh ride as "seasonal client hospitality" during a routine audit.',
@@ -286,8 +286,11 @@ function shortFestivalTitle(festivalName: string): string {
   const stripped = festivalName
     .replace(/^The\s+/i, '')
     .replace(/^\d+(st|nd|rd|th)\s+Annual\s+/i, '');
-  const words = stripped.split(/\s+/);
-  return words.slice(0, 3).join(' ');
+  const words = stripped.split(/\s+/).slice(0, 3);
+  while (words.length > 1 && /^(?:&|and|of|the)$/i.test(words[words.length - 1])) {
+    words.pop();
+  }
+  return words.join(' ');
 }
 
 function renderTitleTemplate(
@@ -374,7 +377,14 @@ export function buildStoryBible(
   const defaultLoveInterestName = `${pick(rng, tables.names.loveInterestFirst)} ${lLast}`;
   const defaultFianceName = `${pick(rng, tables.names.fianceFirst)} ${fLast}`;
   const defaultElderName = pick(rng, tables.names.elderNames);
-  const companionSeed = pick(rng, tables.names.companionNames);
+  const elderFirstLower = extractFirstName(defaultElderName).toLowerCase();
+  const eligibleCompanions = tables.names.companionNames.filter(
+    (c) => c.name.toLowerCase() !== elderFirstLower
+  );
+  const companionSeed = pick(
+    rng,
+    eligibleCompanions.length > 0 ? eligibleCompanions : tables.names.companionNames
+  );
 
   const family = levers.familyCast;
   const protagonistName = family?.protagonistName ?? defaultProtagonistName;

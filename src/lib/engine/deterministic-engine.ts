@@ -21,16 +21,19 @@ function firstName(fullName: string): string {
   return fullName.trim().split(/\s+/)[0] || fullName;
 }
 
+function shortElderName(fullName: string): string {
+  const cleaned = fullName.replace(/\s*\([^)]*\)\s*/g, '').trim();
+  const parts = cleaned.split(/\s+/);
+  if (parts.length >= 3 && /^(?:Mayor|Chief|Judge)$/i.test(parts[0])) {
+    return `${parts[0]} ${parts[parts.length - 1]}`;
+  }
+  return cleaned || fullName;
+}
+
 function lowerFirst(text: string): string {
   const trimmed = text.trim();
   if (!trimmed) return trimmed;
   return trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
-}
-
-function upperFirst(text: string): string {
-  const trimmed = text.trim();
-  if (!trimmed) return trimmed;
-  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
 }
 
 function trimPeriod(text: string): string {
@@ -38,13 +41,46 @@ function trimPeriod(text: string): string {
 }
 
 /**
- * Returns a natural, un-bracketed crisis phrase without mechanical
- * "(Crisis Label: ...)" formatting. Honors a user-locked crisis if set.
+ * Extracts a concise, readable primary garment phrase from a longer
+ * signatureWardrobe description so prose stays crisp and under word budgets.
+ */
+function shortWardrobe(wardrobe: string): string {
+  const trimmed = wardrobe.trim();
+  const cut = trimmed.split(
+    /(?:—|,\s*(?:paired|accented|complete|with)\b|\s+paired\s+|\s+accented\s+|\s+transitioning\s+|\s+that\s+|\s+worn\s+|\s+lined\s+|\s+so\s+dense|\s+with\s+(?:an\s+emergency|brass|zero|one|rolled)|\s+and\s+(?:stilettos|dark|patent|leather|snow|knit|bright|tiny|wool|matching|a\s+))/i
+  )[0];
+  return lowerFirst(trimPeriod(cut || trimmed));
+}
+
+/**
+ * Prepends "a " or "an " to a singular countable noun phrase when needed,
+ * skipping mass nouns (like "double-layered buffalo plaid") and already-articled phrases.
+ */
+function withArticle(phrase: string): string {
+  const clean = phrase.trim();
+  if (!clean) return clean;
+  if (/^(?:a|an|the|his|her|their|matching|full-throttle)\s+/i.test(clean)) {
+    return clean;
+  }
+  const hasCountableHead =
+    /\b(?:coat|overcoat|peacoat|jacket|blazer|sweater|turtleneck|vest|overshirt|shacket|henley|crewneck|thermal|ensemble|fortress|shirt|scarf|knit|parka|cape|poncho|cardigan|suit|hoodie|gilet|bow tie|bandana|beanie|collar|harness|cap|apron)\b/i.test(
+      clean
+    );
+  const isMassPlaid = /\b(?:plaid|armor|knitwear|flannel)\b/i.test(clean);
+  if (isMassPlaid && !hasCountableHead) {
+    return clean;
+  }
+  const needsAn =
+    /^(?:[aeiou]|heirloom\b|ER\b)/i.test(clean) && !/^(?:uni|use|eu)/i.test(clean);
+  return `${needsAn ? 'an' : 'a'} ${clean}`;
+}
+
+/**
+ * Returns a natural gerund crisis phrase without mechanical "Label: detail" formatting.
  */
 function resolveCrisisPhrase(bible: StoryBible): string {
   const lockedCrisis = bible.levers.lockedFields?.crisis?.trim();
   if (lockedCrisis) {
-    // Strip any legacy "Label: detail" prefix so it weaves cleanly into prose.
     const stripped = lockedCrisis.replace(/^[^:]{3,48}:\s+/, '').trim();
     return lowerFirst(trimPeriod(stripped || lockedCrisis));
   }
@@ -67,143 +103,119 @@ function pickIndex(rng: Rng, count: number): number {
 }
 
 // ---------------------------------------------------------------------------
-// Strict "No Cheating Unless Diabolical" Morality Helpers
+// Unredeemable Fiancé Dealbreaker Arc (ALWAYS Populated Across Levels 1–5)
 // ---------------------------------------------------------------------------
 
-type FianceMoralityTier = 'amicable' | 'ultimatum' | 'diabolical';
+const FIANCE_STATUS_LABELS: Record<1 | 2 | 3 | 4 | 5, string> = {
+  1: 'COLD-HEARTED DEALBREAKER',
+  2: 'SELFISH BETRAYAL',
+  3: 'ULTIMATUM VILLAIN',
+  4: 'HOLIDAY SABOTEUR',
+  5: 'UNREDEEMABLE VILLAIN',
+};
 
-function getFianceMoralityTier(fianceAwfulness: number): FianceMoralityTier {
-  if (fianceAwfulness <= 2) return 'amicable';
-  if (fianceAwfulness === 3) return 'ultimatum';
-  return 'diabolical';
+function clampFianceLevel(value: number): 1 | 2 | 3 | 4 | 5 {
+  return Math.max(1, Math.min(5, Math.round(value))) as 1 | 2 | 3 | 4 | 5;
 }
 
-function buildAct2FianceBeat(
-  bible: StoryBible,
-  satire: SatireTier
-): string {
+function buildAct2WarningBeat(bible: StoryBible, satire: SatireTier): string {
   const [protagonist, , fiance] = bible.characters;
   const pFirst = firstName(protagonist.name);
-  const tier = getFianceMoralityTier(bible.levers.fianceAwfulness);
+  const fFirst = firstName(fiance.name);
+  const level = clampFianceLevel(bible.levers.fianceAwfulness);
 
-  if (tier === 'amicable') {
+  if (level <= 2) {
     if (satire === 1) {
-      return `On an honest call, ${pFirst} and ${fiance.name} part ways amicably before feelings go further.`;
+      return `Meanwhile, ${fFirst}'s frosty calls reveal how little he respects ${pFirst}'s heart.`;
     }
     if (satire === 2) {
-      return `Obeying holiday-movie ethics, ${pFirst} and ${fiance.name} end their engagement politely on a mature video call.`;
+      return `Meanwhile, ${fFirst}'s dismissive texts make his true priorities painfully clear to ${pFirst}.`;
     }
-    return `To appease Standards & Practices, ${pFirst} and ${fiance.name} hold a healthy breakup call before mistletoe deploys.`;
+    return `Meanwhile, ${fFirst}'s tone-deaf speakerphone calls confirm he values Q4 optics over ${pFirst}.`;
   }
 
-  if (tier === 'ultimatum') {
+  if (level === 3) {
     if (satire === 1) {
-      return `Meanwhile, ${fiance.name} delivers a pompous ultimatum and ends their engagement by voicemail, freeing ${pFirst}.`;
+      return `Then ${fiance.name} arrives unannounced, treating ${bible.town.name} like an inconvenient detour.`;
     }
     if (satire === 2) {
-      return `Right on cue, ${fiance.name} fires off a condescending ultimatum voicemail ending their engagement first.`;
+      return `Right on cue, ${fiance.name} rolls into town criticizing the cider and checking his watch.`;
     }
-    return `Enter ${fiance.name}, who dumps ${pFirst} via a 47-second Bluetooth voice memo—officially clearing her conscience.`;
+    return `Enter ${fiance.name} in a leased SUV, loudly pitching a streamlined holiday pivot.`;
   }
 
-  // diabolical (fianceAwfulness >= 4)
   if (satire === 1) {
-    return `Behind ${pFirst}'s back, ${fiance.name} sets a heartless holiday sabotage scheme in motion.`;
+    return `Behind ${pFirst}'s back, ${fiance.name} quietly sets a heartless holiday scheme in motion.`;
   }
   if (satire === 2) {
-    return `Escalating to full villain, ${fiance.name} launches a secret holiday sabotage scheme behind ${pFirst}'s back.`;
+    return `Going full holiday villain, ${fiance.name} quietly launches a sabotage plot behind ${pFirst}'s back.`;
   }
-  return `Going full Christmas-Eve supervillain, ${fiance.name} launches a diabolical town-sabotage plot even the dog clocks.`;
-}
-
-function buildAct3FianceResolution(
-  bible: StoryBible,
-  satire: SatireTier
-): string {
-  const [, , fiance] = bible.characters;
-  const tier = getFianceMoralityTier(bible.levers.fianceAwfulness);
-
-  if (tier === 'amicable') {
-    return satire === 1
-      ? `having parted amicably with ${fiance.name}`
-      : `cleanly parted from ${fiance.name}`;
-  }
-  if (tier === 'ultimatum') {
-    return satire === 1
-      ? `freed by ${fiance.name}'s ultimatum`
-      : `unburdened by ${fiance.name}'s voicemail breakup`;
-  }
-  return satire === 1
-    ? `having handed back ${fiance.name}'s ring`
-    : `having returned ${fiance.name}'s ring on the spot`;
+  return `Going full Christmas-Eve supervillain, ${fiance.name} plots town sabotage while bragging on Bluetooth.`;
 }
 
 function buildFianceVillainArc(
   bible: StoryBible,
-  satire: SatireTier,
   rng: Rng
-): FianceVillainArc | undefined {
-  const tier = getFianceMoralityTier(bible.levers.fianceAwfulness);
-  if (tier === 'amicable') {
-    return undefined;
-  }
-
+): FianceVillainArc {
   const [protagonist, , fiance] = bible.characters;
   const pFirst = firstName(protagonist.name);
+  const level = clampFianceLevel(bible.levers.fianceAwfulness);
   const scheme = lowerFirst(trimPeriod(bible.fianceScheme));
 
-  if (tier === 'ultimatum') {
-    const theCrime =
-      satire === 1
-        ? `${fiance.name} ${scheme}, treating ${bible.town.name} like an inconvenient layover.`
-        : satire === 2
-          ? `${fiance.name} ${scheme} and demands ${pFirst} abandon ${bible.festival.name} before Friday.`
-          : `${fiance.name} ${scheme}, furious that ${bible.town.name} lacks valet parking and fiber Wi-Fi.`;
+  // 12–17 words: crisp single sentence stating the exact dealbreaker
+  const theCrime = `${fiance.name} ${scheme}.`;
 
-    const caughtRedHanded =
-      satire === 1
-        ? `He delivers a pompous ultimatum and ends the engagement by voicemail, cleanly freeing ${pFirst} before any kiss.`
-        : satire === 2
-          ? `He fires off a condescending ultimatum voice memo calling off the engagement first—conveniently clearing ${pFirst}'s conscience.`
-          : `He dumps ${pFirst} via a 47-second Bluetooth voice memo when she chooses ${bible.town.name}, officially releasing her for small-town romance.`;
+  const exposuresByLevel: Record<1 | 2 | 3 | 4 | 5, string[]> = {
+    1: [
+      `${pFirst} overhears his cold-hearted betrayal on speakerphone and returns the ring before midnight.`,
+      `His callous admission leaks mid-call, prompting ${pFirst} to end the engagement on the spot.`,
+    ],
+    2: [
+      `${pFirst} uncovers his selfish betrayal outside ${bible.town.landmark} and returns his ring immediately.`,
+      `Caught red-handed betraying ${bible.town.name}, he gets dumped by ${pFirst} before the bells ring.`,
+    ],
+    3: [
+      `When ${pFirst} refuses to abandon ${bible.town.name}, he ends the engagement by voicemail.`,
+      `${pFirst} rejects his cruel public ultimatum at the square and hands back his ring.`,
+    ],
+    4: [
+      `A hot mic outside ${bible.town.landmark} exposes his sabotage, and ${pFirst} returns his ring.`,
+      `His secret sabotage paperwork surfaces in town, prompting ${pFirst} to dump him immediately.`,
+    ],
+    5: [
+      `Exposed live on local cable outside ${bible.town.landmark}, he loses the ring on the spot.`,
+      `A hot mic broadcasts his Christmas Eve plot, and ${pFirst} hands back his ring.`,
+    ],
+  };
 
-    const karmicExit =
-      satire === 1
-        ? `${fiance.name} stomps back to the city muttering about valet parking and Q4 metrics.`
-        : satire === 2
-          ? `Refusing to learn a single lesson, ${fiance.name} stomps back to the city muttering about valet parking and Q4 metrics.`
-          : `${fiance.name} stomps back to the city in Italian loafers, muttering about valet parking, Q4 metrics, and the audacity of holiday cheer.`;
+  const exitsByLevel: Record<1 | 2 | 3 | 4 | 5, string[]> = {
+    1: [
+      `Unapologetic to the end, ${fiance.name} flies solo to Aspen complaining about poor cell service.`,
+      `${fiance.name} leaves town in silence, furious that his holiday networking dinner was ruined.`,
+    ],
+    2: [
+      `Refusing to apologize, ${fiance.name} storms back to his club muttering about small-town sentimentality.`,
+      `${fiance.name} speeds out of ${bible.town.name}, ranting on speakerphone about wasted billable hours.`,
+    ],
+    3: [
+      `${fiance.name} peels out in his leased Range Rover, blaming ${bible.town.name} for lacking valet.`,
+      `Fuming and unrepentant, ${fiance.name} stomps back to the city cursing cocoa and Q4 metrics.`,
+    ],
+    4: [
+      `The municipal snowplow tows ${fiance.name}'s luxury SUV out of ${bible.town.name} while neighbors cheer.`,
+      `His corporate deal implodes live on air as ${fiance.name} flees down the snowy interstate.`,
+    ],
+    5: [
+      `His bulldozers get snowed in, his app crashes, and the snowplow tows him out.`,
+      `Humiliated on Channel 4 News, ${fiance.name} flees town clutching his buzzing Bluetooth earpiece.`,
+    ],
+  };
 
-    return {
-      statusLabel: 'ULTIMATUM FIANCÉ',
-      theCrime,
-      caughtRedHanded,
-      karmicExit,
-    };
-  }
-
-  // diabolical (fianceAwfulness >= 4)
-  const theCrime =
-    satire === 1
-      ? `Behind ${pFirst}'s back, ${fiance.name} secretly ${scheme} right on the eve of ${bible.festival.name}.`
-      : satire === 2
-        ? `Going full holiday villain behind ${pFirst}'s back, ${fiance.name} secretly ${scheme} without an ounce of remorse.`
-        : `Achieving peak Christmas-Eve supervillainy behind ${pFirst}'s back, ${fiance.name} secretly ${scheme} while bragging into his Bluetooth earpiece.`;
-
-  const exposures = [
-    `A live hot-mic at the ${bible.town.name} gazebo broadcasts his entire scheme to the square, prompting ${pFirst} to hand back the ring on the spot.`,
-    `His leaked demolition contract lands on the inn lobby desk in front of the whole town, prompting ${pFirst} to hand back the ring on the spot.`,
-    `Caught red-handed bragging on local cable outside ${bible.town.landmark}, he is dumped immediately as ${pFirst} hands back the ring on the spot.`,
-  ];
-
-  const exits = [
-    `His luxury SUV gets towed straight out of town by the municipal snowplow while he threatens to sue the entire zip code.`,
-    `His prized corporate merger implodes live on air as the town cheers, leaving him fuming and completely unrepentant.`,
-    `He flees down the interstate refusing to apologize while furiously clutching his Bluetooth earpiece and cursing ${bible.town.name}.`,
-  ];
+  const exposures = exposuresByLevel[level];
+  const exits = exitsByLevel[level];
 
   return {
-    statusLabel: 'UNREDEEMABLE VILLAIN',
+    statusLabel: FIANCE_STATUS_LABELS[level],
     theCrime,
     caughtRedHanded: exposures[pickIndex(rng, exposures.length)],
     karmicExit: exits[pickIndex(rng, exits.length)],
@@ -211,7 +223,7 @@ function buildFianceVillainArc(
 }
 
 // ---------------------------------------------------------------------------
-// Logline Builders — 6 genuinely distinct narrative structures
+// Logline Builders — 6 distinct structures (22–34 words, 1 punchy sentence)
 // ---------------------------------------------------------------------------
 
 function buildLogline(
@@ -222,94 +234,91 @@ function buildLogline(
   const [protagonist, loveInterest, fiance] = bible.characters;
   const pWorld = getProtagonistWorld(bible.protagonistOption.id);
   const lWorld = getLoveInterestWorld(bible.loveInterestOption.id);
-  const pFirst = firstName(protagonist.name);
   const lFirst = firstName(loveInterest.name);
   const fFirst = firstName(fiance.name);
   const crisis = resolveCrisisPhrase(bible);
-  const townFull = `${bible.town.name}, ${bible.town.stateOrRegion}`;
   const town = bible.town.name;
-  const tier = getFianceMoralityTier(bible.levers.fianceAwfulness);
+  const townFull = `${bible.town.name}, ${bible.town.stateOrRegion}`;
+  const level = clampFianceLevel(bible.levers.fianceAwfulness);
 
-  const fianceDescriptor =
-    tier === 'amicable'
-      ? `well-meaning city fiancé ${fiance.name}`
-      : tier === 'ultimatum'
-        ? `pompous city fiancé ${fiance.name}`
-        : `diabolical city fiancé ${fiance.name}`;
+  const fianceTag =
+    level <= 2
+      ? `cold-hearted fiancé ${fFirst}`
+      : level === 3
+        ? `pompous fiancé ${fFirst}`
+        : `scheming fiancé ${fFirst}`;
 
-  const structureIndex = pickIndex(rng, 6);
-
-  switch (structureIndex) {
+  switch (pickIndex(rng, 6)) {
     // 0. Reluctant Homecoming
     case 0: {
       if (satire === 1) {
-        return `Returning to snow-dusted ${townFull} for the first time in years, ${pWorld.jobShort} ${protagonist.name} gets swept up in ${crisis}—and unexpectedly drawn to ${loveInterest.name}, the local ${lWorld.jobShort} who makes her rethink her ${pWorld.oldLife}.`;
+        return `Returning to snow-dusted ${townFull}, ${pWorld.jobShort} ${protagonist.name} gets swept up in ${crisis} alongside local ${lWorld.jobShort} ${loveInterest.name}, rethinking her ${pWorld.oldLife}.`;
       }
       if (satire === 2) {
-        return `${protagonist.name} swore she would only spend forty-eight hours back in ${town}, yet ${crisis} quickly derails her ${pWorld.oldLife}—testing her engagement to ${fianceDescriptor}—the moment ${lWorld.jobShort} ${lFirst} hands her a bottomless mug of cocoa.`;
+        return `${protagonist.name} planned forty-eight hours in ${town}, yet ${crisis} and ${lWorld.jobShort} ${loveInterest.name}'s endless cocoa derail her ${pWorld.oldLife} and expose ${fianceTag}.`;
       }
-      return `Dragged back to ${town} clutching her ${pWorld.prop} in heels unsuited for winter physics, ${protagonist.name} gets cornered into ${crisis}, forcing her to navigate ${fianceDescriptor} while resisting ${lFirst}'s coatless flannel.`;
+      return `Dragged to ${town} clutching her ${pWorld.prop}, ${protagonist.name} gets roped into ${crisis} while dodging ${fianceTag} and resisting ${lFirst}'s coatless winter flannel.`;
     }
 
     // 1. Ticking-Clock Crisis Open
     case 1: {
       if (satire === 1) {
-        return `With Christmas Eve fast approaching and ${crisis} hanging in the balance, ${pWorld.jobShort} ${protagonist.name} teams up with ${lWorld.jobShort} ${loveInterest.name} in ${townFull}, discovering that the holiday miracle she needs most might be right in front of her.`;
+        return `With Christmas Eve approaching, ${pWorld.jobShort} ${protagonist.name} teams up with ${lWorld.jobShort} ${loveInterest.name} in ${townFull}, focusing on ${crisis} and discovering love.`;
       }
       if (satire === 2) {
-        return `Nothing derails ${protagonist.name}'s ${pWorld.oldLife} like ${crisis}—especially when she's stuck in ${town} with zero cell bars, a distant fiancé named ${fFirst}, and ${loveInterest.name}, a devastatingly patient ${lWorld.jobShort} with opinions about slowing down.`;
+        return `Nothing wrecks ${protagonist.name}'s ${pWorld.oldLife} like ${crisis} in ${town} with zero signal, ${fianceTag}, and patient ${lWorld.jobShort} ${loveInterest.name}.`;
       }
-      return `The countdown is on: ${crisis} has ${town} in full tinsel panic, leaving ${pWorld.jobShort} ${protagonist.name} seventy-two hours to guard her ${pWorld.prop}, resolve things with ${fianceDescriptor}, and survive ${lFirst}'s aggressive small-town competence.`;
+      return `With ${town} panicking over ${crisis}, ${protagonist.name} has seventy-two hours to outsmart ${fianceTag}, guard her ${pWorld.prop}, and resist ${lFirst}'s charm.`;
     }
 
     // 2. Forced Co-Chairs
     case 2: {
       if (satire === 1) {
-        return `Drafted into an unlikely partnership over ${crisis}, ${protagonist.name} and ${loveInterest.name} clash over every detail in ${town}—until late nights at ${lFirst}'s ${lWorld.hangout} turn their rivalry into the warmest connection of the season.`;
+        return `Drafted into ${crisis} in ${townFull}, ${protagonist.name} and ${loveInterest.name} clash over every detail until late nights at his ${lWorld.hangout} spark holiday magic.`;
       }
       if (satire === 2) {
-        return `When ${town} drafts ${pWorld.jobShort} ${protagonist.name} and stubborn ${lWorld.jobShort} ${loveInterest.name} to tackle ${crisis} together, ${pFirst}'s ${pWorld.prop} collides with ${lFirst}'s folksy charm while ${fianceDescriptor} waits back in the city.`;
+        return `When ${town} drafts ${pWorld.jobShort} ${protagonist.name} and stubborn ${lWorld.jobShort} ${loveInterest.name} into ${crisis}, her ${pWorld.prop} collides with his small-town charm.`;
       }
-      return `Trapped as unwilling co-chairs in charge of ${crisis}, ${protagonist.name} and ${loveInterest.name} must survive synchronized wreath-hanging, a meddling village in ${town}, and ${fianceDescriptor}'s inability to survive without artisanal valet parking.`;
+      return `Trapped as co-chairs focused on ${crisis}, ${protagonist.name} and ${loveInterest.name} brave meddling locals in ${town} and ${fianceTag}'s allergy to snow.`;
     }
 
-    // 3. Blizzard Detour & City Fiancé
+    // 3. Blizzard Detour
     case 3: {
       if (satire === 1) {
-        return `A winter detour strands ${protagonist.name} in charming ${townFull} while her fiancé ${fiance.name} stays glued to the city, leaving her to pitch in on ${crisis} alongside ${loveInterest.name}—and rethink her ${pWorld.oldLife}.`;
+        return `A winter detour strands ${protagonist.name} in charming ${townFull}, where pitching in on ${crisis} beside ${loveInterest.name} makes her question her ${pWorld.oldLife}.`;
       }
       if (satire === 2) {
-        return `After a suspiciously localized storm traps ${protagonist.name} in ${town} while ${fianceDescriptor} stays put in the city, she gets roped into ${crisis} with ${lWorld.jobShort} ${loveInterest.name} and rapidly forgets her ${pWorld.oldLife}.`;
+        return `After a suspicious storm traps ${protagonist.name} in ${town} while ${fianceTag} stays away, ${crisis} with ${lWorld.jobShort} ${loveInterest.name} melts her ${pWorld.oldLife}.`;
       }
-      return `Two inches of ornamental snow strand ${protagonist.name} in ${town} while ${fianceDescriptor} schedules a Christmas Eve synergy call, leaving ${pFirst} to tackle ${crisis} at ${lFirst}'s ${lWorld.hangout} and discover that flannel beats everything.`;
+      return `Two inches of snow strand ${protagonist.name} in ${town}, stuck ${crisis} at ${lFirst}'s ${lWorld.hangout} while ${fianceTag} plots from afar.`;
     }
 
     // 4. Town-Eye View
     case 4: {
       if (satire === 1) {
-        return `In ${townFull}, everyone knows ${crisis} will take a little holiday magic—and the whole town is quietly rooting for ${pWorld.jobShort} ${protagonist.name} and local ${lWorld.jobShort} ${loveInterest.name} to find more than a solution before Christmas Eve.`;
+        return `In ${townFull}, everyone knows ${crisis} takes holiday magic—and the whole village quietly roots for ${protagonist.name} and local ${lWorld.jobShort} ${loveInterest.name}.`;
       }
       if (satire === 2) {
-        return `The tight-knit citizens of ${town} have two holiday goals: pulling off ${crisis} and subtly ensuring ${pWorld.jobShort} ${protagonist.name} finds her true match in ${loveInterest.name} once things wrap up cleanly with ${fiance.name}.`;
+        return `The meddling citizens of ${town} have two Christmas goals: pulling off ${crisis} and matching ${pWorld.jobShort} ${protagonist.name} with charming ${lWorld.jobShort} ${loveInterest.name}.`;
       }
-      return `In ${town}, a village with suspiciously zero traffic and infinite fairy lights, ${crisis} becomes the locals' excuse to trap ${protagonist.name} in a gazebo with ${lFirst} until she resolves things with ${fiance.name} and ${pWorld.pivot}.`;
+      return `In ${town}, a village with zero traffic and infinite fairy lights, ${crisis} becomes the locals' excuse to trap ${protagonist.name} with ${loveInterest.name}.`;
     }
 
-    // 5. Undercover / Secret Agenda
+    // 5. Secret Agenda
     default: {
       if (satire === 1) {
-        return `${protagonist.name} arrives in ${townFull} determined to handle ${crisis} quietly and return to ${fiance.name} by Monday, never expecting ${lWorld.jobShort} ${loveInterest.name} to thaw her guarded heart.`;
+        return `${protagonist.name} arrives in ${townFull} determined to handle ${crisis} quietly by Monday, never expecting ${lWorld.jobShort} ${loveInterest.name} to thaw her guarded heart.`;
       }
       if (satire === 2) {
-        return `Sent to ${town} with her ${pWorld.prop} and a strict deadline around ${crisis}, ${protagonist.name} tries to keep things strictly professional—until ${loveInterest.name} wrecks her exit strategy and makes her question her future with ${fFirst}.`;
+        return `Sent to ${town} with her ${pWorld.prop}, ${protagonist.name} focuses on ${crisis} until ${loveInterest.name} wrecks her exit plan and exposes ${fianceTag}.`;
       }
-      return `${protagonist.name} sneaks into ${town} with her ${pWorld.prop} to resolve ${crisis} on her own terms, only to get outmaneuvered by a possibly supernatural elder, ${lFirst}'s rugged jawline, and ${fianceDescriptor}'s terrible timing.`;
+      return `${protagonist.name} sneaks into ${town} focused on ${crisis}, only to get outmaneuvered by a possibly magical elder, ${lFirst}'s jawline, and ${fianceTag}.`;
     }
   }
 }
 
 // ---------------------------------------------------------------------------
-// Act I Builders — 4 distinct structures (2 crisp sentences max)
+// Act I Builders — 4 distinct structures (22–36 words, 2 crisp sentences)
 // ---------------------------------------------------------------------------
 
 function buildAct1(bible: StoryBible, satire: SatireTier, rng: Rng): string {
@@ -318,65 +327,64 @@ function buildAct1(bible: StoryBible, satire: SatireTier, rng: Rng): string {
   const lWorld = getLoveInterestWorld(bible.loveInterestOption.id);
   const pFirst = firstName(protagonist.name);
   const lFirst = firstName(loveInterest.name);
+  const eFirst = shortElderName(elder.name);
   const crisis = resolveCrisisPhrase(bible);
   const magicTag =
     bible.levers.magicalRealism === 3
-      ? ` as ${elder.name} smiles knowingly`
+      ? ` as ${eFirst} winks knowingly`
       : bible.levers.magicalRealism === 2
-        ? ` as the clock chimes thirteen`
+        ? ` as clocks chime thirteen`
         : '';
 
-  const pattern = pickIndex(rng, 4);
-
-  switch (pattern) {
-    // 0. Cell-Signal Arrival & Landmark Collision
+  switch (pickIndex(rng, 4)) {
+    // 0. Arrival & Landmark Collision
     case 0: {
       if (satire === 1) {
-        return `${protagonist.name} arrives in ${bible.town.name}, hoping to wrap up ${crisis} in forty-eight hours. Outside ${bible.town.landmark}, ${companion.name} tumbles her straight into ${loveInterest.name}'s steady arms${magicTag}.`;
+        return `${protagonist.name} arrives in ${bible.town.name}, focused on ${crisis} in forty-eight hours. Outside ${bible.town.landmark}, ${companion.name} tumbles her into ${loveInterest.name}'s arms${magicTag}.`;
       }
       if (satire === 2) {
-        return `${protagonist.name} enters ${bible.town.name} with zero cell bars, vowing to finish ${crisis} by Friday. At ${bible.town.landmark}, ${companion.name}'s leash-tangle drops her and her ${pWorld.prop} into ${loveInterest.name}'s arms${magicTag}.`;
+        return `${protagonist.name} enters ${bible.town.name} with zero bars, focused on ${crisis} by Friday. At ${bible.town.landmark}, ${companion.name} tangles her leash into ${loveInterest.name}'s arms${magicTag}.`;
       }
-      return `${protagonist.name} skids into ${bible.town.name} on two inches of ornamental snow en route to ${crisis}. Outside ${bible.town.landmark}, ${companion.name} swipes her glove and herds her into flannel-clad ${loveInterest.name}${magicTag}.`;
+      return `${protagonist.name} skids into ${bible.town.name} on two inches of snow, stuck ${crisis}. Outside ${bible.town.landmark}, ${companion.name} swipes her glove and herds her into ${lFirst}${magicTag}.`;
     }
 
-    // 1. Storm-Trapped & Guarded First Impression
+    // 1. Storm-Trapped First Impression
     case 1: {
       if (satire === 1) {
-        return `A sudden flurry traps ${protagonist.name} in ${bible.town.name} to tackle ${crisis}. When ${loveInterest.name} offers warm cocoa at his ${lWorld.hangout}, ${pFirst} insists she needs no help—while ${companion.name} refuses to leave${magicTag}.`;
+        return `A sudden flurry strands ${protagonist.name} in ${bible.town.name}, swept up in ${crisis}. At his ${lWorld.hangout}, ${loveInterest.name} offers cocoa while ${companion.name} refuses to leave${magicTag}.`;
       }
       if (satire === 2) {
-        return `Stranded in ${bible.town.name} with zero bars over ${crisis}, ${protagonist.name} clashes instantly with small-town pace. Enter ${loveInterest.name}, rescuing her from a snowbank with a polite lecture about slowing down${magicTag}.`;
+        return `Stranded in ${bible.town.name} with zero signal while ${crisis}, ${protagonist.name} clashes with local pace. ${loveInterest.name} rescues her from a drift with a lecture on slowing down${magicTag}.`;
       }
-      return `Before ${protagonist.name} can unpack her ${pWorld.prop} for ${crisis}, ${elder.name} quietly cancels ${bible.town.name}'s lone tow truck. Stranded in city heels, ${pFirst} collides with coatless ${loveInterest.name} while ${companion.name} steals her keys${magicTag}.`;
+      return `Before ${pFirst} starts ${crisis}, ${elder.name} quietly cancels ${bible.town.name}'s lone tow truck. Stranded in heels, she collides with coatless ${lFirst} while ${companion.name} steals her keys${magicTag}.`;
     }
 
-    // 2. Town-Square Spectacle Open
+    // 2. Town-Square Spectacle
     case 2: {
       if (satire === 1) {
-        return `${bible.town.landmark} is abuzz over ${crisis} when ${protagonist.name} arrives in ${bible.town.name}. One stray wreath and a nudge from ${companion.name} leave her face-to-face with guarded ${lWorld.jobShort} ${loveInterest.name}${magicTag}.`;
+        return `${bible.town.landmark} bustles with neighbors focused on ${crisis} when ${protagonist.name} arrives. One stray wreath leaves her face-to-face with guarded ${lWorld.jobShort} ${loveInterest.name}${magicTag}.`;
       }
       if (satire === 2) {
-        return `${protagonist.name} marches into ${bible.town.name}'s hubbub over ${crisis}, clutching her ${pWorld.prop}. Within minutes, ${companion.name} triggers a black-ice collision with ${loveInterest.name} over spiced cider${magicTag}.`;
+        return `${protagonist.name} marches into ${bible.town.name} clutching her ${pWorld.prop}, determined to pull off ${crisis}. Minutes later, ${companion.name} triggers a black-ice collision with ${loveInterest.name}${magicTag}.`;
       }
-      return `The second ${protagonist.name} hits ${bible.town.name} to manage ${crisis}, the square watches her battle slush in designer heels. ${loveInterest.name} catches her one-handed while balancing his ${lWorld.craftProp}${magicTag}.`;
+      return `The second ${protagonist.name} hits ${bible.town.name} focused on ${crisis}, she battles slush in heels. ${loveInterest.name} catches her one-handed while balancing his ${lWorld.craftProp}${magicTag}.`;
     }
 
     // 3. Deadline Clash
     default: {
       if (satire === 1) {
-        return `Determined to resolve ${crisis} and get back to her ${pWorld.oldLife}, ${protagonist.name} arrives strictly on business. Outside ${bible.town.landmark}, ${loveInterest.name} and ${companion.name} spark an unforgettable meet-cute${magicTag}.`;
+        return `Determined to pull off ${crisis} and return to her ${pWorld.oldLife}, ${protagonist.name} arrives strictly on business. Outside ${bible.town.landmark}, ${loveInterest.name} sparks an instant meet-cute${magicTag}.`;
       }
       if (satire === 2) {
-        return `${protagonist.name} arrives in ${bible.town.name} swearing ${crisis} won't cost her weekend. One frosty run-in with ${loveInterest.name} and ${companion.name} at ${bible.town.landmark} wrecks her forty-eight-hour exit plan${magicTag}.`;
+        return `${protagonist.name} reaches ${bible.town.name} swearing ${crisis} won't steal her weekend. One frosty collision with ${loveInterest.name} at ${bible.town.landmark} wrecks her exit plan${magicTag}.`;
       }
-      return `${protagonist.name} storms into ${bible.town.name} bringing full ${pWorld.oldLife} energy to ${crisis}, unaware ${elder.name} booked her all week. When ${companion.name} trips her into ${lFirst}'s chest, her ${pWorld.prop} hits the snow${magicTag}.`;
+      return `${protagonist.name} storms into ${bible.town.name} focused on ${crisis}, unaware ${eFirst} booked her all week. When ${companion.name} trips her into ${lFirst}, she drops her ${pWorld.prop}${magicTag}.`;
     }
   }
 }
 
 // ---------------------------------------------------------------------------
-// Act II Builders — 4 distinct structures (2 crisp sentences max)
+// Act II Builders — 4 distinct structures (22–36 words, rising romance + warning)
 // ---------------------------------------------------------------------------
 
 function buildAct2(bible: StoryBible, satire: SatireTier, rng: Rng): string {
@@ -385,93 +393,86 @@ function buildAct2(bible: StoryBible, satire: SatireTier, rng: Rng): string {
   const lWorld = getLoveInterestWorld(bible.loveInterestOption.id);
   const pFirst = firstName(protagonist.name);
   const lFirst = firstName(loveInterest.name);
+  const eFirst = shortElderName(elder.name);
   const lFlaw = lowerFirst(trimPeriod(loveInterest.fatalFlaw));
-  const fianceBeat = buildAct2FianceBeat(bible, satire);
+  const warningBeat = buildAct2WarningBeat(bible, satire);
 
   const flannelTouch =
     bible.levers.flannelDensity >= 4
-      ? 'matching buffalo plaid'
+      ? 'buffalo plaid'
       : bible.levers.flannelDensity >= 2
-        ? 'borrowed cozy knitwear'
-        : 'softened city cashmere';
+        ? 'borrowed knitwear'
+        : 'softened cashmere';
 
-  const pattern = pickIndex(rng, 4);
-
-  switch (pattern) {
-    // 0. Festival Prep Montage & Fiancé Beat
+  switch (pickIndex(rng, 4)) {
+    // 0. Festival Prep Montage
     case 0: {
       if (satire === 1) {
-        return `Co-chairing ${bible.festival.name}, ${pFirst} and ${lFirst} trade her ${pWorld.oldLife} for ${bible.festival.signatureActivity} and ${flannelTouch}. ${fianceBeat}`;
+        return `Co-chairing ${bible.festival.name}, ${pFirst} and ${lFirst} trade city stress for ${bible.festival.signatureActivity} in ${flannelTouch}. ${warningBeat}`;
       }
       if (satire === 2) {
-        return `Forced to co-chair ${bible.festival.name}, ${pFirst} and ${lFirst} survive ${bible.festival.signatureActivity}, a playful flour smudge, and ${flannelTouch}. ${fianceBeat}`;
+        return `Co-chairing ${bible.festival.name}, ${pFirst} and ${lFirst} bond over ${bible.festival.signatureActivity}, a flour smudge, and ${flannelTouch}. ${warningBeat}`;
       }
-      return `Drafted into ${bible.festival.name}, ${pFirst} and ${lFirst} crush ${bible.festival.signatureActivity} in ${flannelTouch} while ${companion.name} locks the ornament shed. ${fianceBeat}`;
+      return `Drafted for the festival, ${pFirst} and ${lFirst} ace ${bible.festival.signatureActivity} in ${flannelTouch} while ${companion.name} locks the shed. ${warningBeat}`;
     }
 
     // 1. Late-Night Hangout Confessional
     case 1: {
       if (satire === 1) {
-        return `At ${lFirst}'s ${lWorld.hangout} after ${bible.festival.signatureActivity} in ${flannelTouch}, ${lFirst} opens his guarded heart and confesses why he ${lFlaw}. ${fianceBeat}`;
+        return `At ${lFirst}'s ${lWorld.hangout} in ${flannelTouch}, ${lFirst} opens his heart and admits he ${lFlaw}. ${warningBeat}`;
       }
       if (satire === 2) {
-        return `Between ${bible.festival.signatureActivity} and empty coffee cups at ${lFirst}'s ${lWorld.hangout}, ${pFirst} adopts ${flannelTouch} and gets ${lFirst} to admit he ${lFlaw}. ${fianceBeat}`;
+        return `Over empty mugs at ${lFirst}'s ${lWorld.hangout}, ${pFirst} adopts ${flannelTouch} as ${lFirst} admits he ${lFlaw}. ${warningBeat}`;
       }
-      return `Over weightless cocoa mugs at ${lFirst}'s ${lWorld.hangout}, ${pFirst} yields to ${flannelTouch} while ${lFirst} confesses he ${lFlaw}. ${fianceBeat}`;
+      return `Over weightless cocoa mugs at ${lFirst}'s ${lWorld.hangout}, ${pFirst} yields to ${flannelTouch} while ${lFirst} admits he ${lFlaw}. ${warningBeat}`;
     }
 
     // 2. Meddling Town Conspiracy
     case 2: {
       if (satire === 1) {
-        return `Nudged by ${elder.name} and ${companion.name}, ${pFirst} and ${lFirst} dive into ${bible.festival.signatureActivity} in ${flannelTouch} and easy laughter. ${fianceBeat}`;
+        return `Nudged by ${eFirst} and ${companion.name}, ${pFirst} and ${lFirst} share ${bible.festival.signatureActivity} and easy laughter in ${flannelTouch}. ${warningBeat}`;
       }
       if (satire === 2) {
-        return `${elder.name} and ${companion.name} transparently rig ${bible.festival.name} errands until ${pFirst} wears ${flannelTouch} and enjoys ${bible.festival.signatureActivity} with ${lFirst}. ${fianceBeat}`;
+        return `${eFirst} and ${companion.name} rig festival errands until ${pFirst} wears ${flannelTouch} and enjoys ${bible.festival.signatureActivity} with ${lFirst}. ${warningBeat}`;
       }
-      return `${elder.name} commits light municipal fraud to trap ${pFirst} and ${lFirst} in ${bible.festival.signatureActivity}, achieving full ${flannelTouch} conversion by Thursday. ${fianceBeat}`;
+      return `${eFirst} commits light municipal fraud trapping ${pFirst} and ${lFirst} in ${bible.festival.signatureActivity}, achieving full ${flannelTouch} conversion. ${warningBeat}`;
     }
 
     // 3. Rivals-to-Allies Montage
     default: {
       if (satire === 1) {
-        return `Their tug-of-war over ${bible.festival.name} softens into effortless teamwork during ${bible.festival.signatureActivity} wrapped in ${flannelTouch}. ${fianceBeat}`;
+        return `Their rivalry over ${bible.festival.name} softens into effortless teamwork during ${bible.festival.signatureActivity} wrapped in ${flannelTouch}. ${warningBeat}`;
       }
       if (satire === 2) {
-        return `Trading her ${pWorld.prop} for ${bible.festival.signatureActivity}, ${pFirst} melts into ${flannelTouch} beside ${lFirst} while ${companion.name} photobombs every glance. ${fianceBeat}`;
+        return `Trading her ${pWorld.prop} for ${bible.festival.signatureActivity}, ${pFirst} melts into ${flannelTouch} beside ${lFirst} as ${companion.name} photobombs. ${warningBeat}`;
       }
-      return `A sleigh-bell montage turns ${pFirst} and ${lFirst} into ${flannelTouch}-clad masters of ${bible.festival.signatureActivity} around his ${lWorld.craftProp} as ${elder.name} nods. ${fianceBeat}`;
+      return `A sleigh-bell montage turns ${pFirst} and ${lFirst} into ${flannelTouch}-clad pros at ${bible.festival.signatureActivity} while ${eFirst} nods. ${warningBeat}`;
     }
   }
 }
 
 // ---------------------------------------------------------------------------
-// 78-Minute Misunderstanding Builder (2 crisp sentences max)
+// 78-Minute Misunderstanding Builder (26–42 words, purely between the 2 leads)
 // ---------------------------------------------------------------------------
 
 function buildMisunderstanding(bible: StoryBible, satire: SatireTier): string {
-  const [protagonist, loveInterest, fiance] = bible.characters;
+  const [protagonist, loveInterest] = bible.characters;
   const pFirst = firstName(protagonist.name);
   const lFirst = firstName(loveInterest.name);
   const { overheardFragment, innocentTruth } = bible.misunderstanding;
-  const tier = getFianceMoralityTier(bible.levers.fianceAwfulness);
   const truth = lowerFirst(trimPeriod(innocentTruth));
 
-  const ringTag =
-    tier === 'diabolical'
-      ? ` right after exposing ${fiance.name}'s scheme and handing back his ring`
-      : '';
-
   if (satire === 1) {
-    return `Overhearing only ${overheardFragment}, ${pFirst} packs her bags heartbroken${ringTag}. She leaves before ${lFirst} can explain ${truth}.`;
+    return `${pFirst} overhears ${lFirst}: ${overheardFragment}—and packs her bags heartbroken. She leaves before he explains that ${truth}.`;
   }
   if (satire === 2) {
-    return `Catching only ${overheardFragment} and refusing a single follow-up question, ${pFirst} bolts into the snow${ringTag}. She completely misses that ${truth}.`;
+    return `Catching ${lFirst} say ${overheardFragment}—and asking zero questions—${pFirst} bolts into snow. She misses that ${truth}.`;
   }
-  return `At minute 78:00, ${pFirst} overhears ${overheardFragment} and flees on cue${ringTag}. Neither lead utters the 10-second truth: ${truth}.`;
+  return `At minute 78:00, ${pFirst} overhears ${lFirst}: ${overheardFragment}—and flees on cue. Neither utters the ten-second truth: ${truth}.`;
 }
 
 // ---------------------------------------------------------------------------
-// Act III Builders — 4 distinct structures (2 crisp sentences max, smooth prose)
+// Act III Builders — 4 distinct structures (22–36 words, festival save & kiss)
 // ---------------------------------------------------------------------------
 
 function buildAct3(bible: StoryBible, satire: SatireTier, rng: Rng): string {
@@ -479,66 +480,64 @@ function buildAct3(bible: StoryBible, satire: SatireTier, rng: Rng): string {
   const pWorld = getProtagonistWorld(bible.protagonistOption.id);
   const pFirst = firstName(protagonist.name);
   const lFirst = firstName(loveInterest.name);
+  const eFirst = shortElderName(elder.name);
   const talent = lowerFirst(trimPeriod(protagonist.secretTalent));
-  const fianceResCap = upperFirst(buildAct3FianceResolution(bible, satire));
   const magicSuffix =
     bible.levers.magicalRealism === 3
-      ? ` beneath a suspiciously Santa-approved snowfall`
+      ? ` beneath Santa-approved snowfall`
       : bible.levers.magicalRealism === 2
-        ? ` as snow begins falling right on cue`
+        ? ` as snow falls on cue`
         : '';
 
-  const pattern = pickIndex(rng, 4);
-
-  switch (pattern) {
+  switch (pickIndex(rng, 4)) {
     // 0. Roadside Interception & Talent Payoff
     case 0: {
       if (satire === 1) {
-        return `${elder.name} reveals the truth, and ${companion.name} guides ${pFirst} back to save ${bible.festival.name} with ${talent}. ${fianceResCap}, she ${pWorld.pivot} and kisses ${lFirst}${magicSuffix}.`;
+        return `${eFirst} reveals the truth, and ${companion.name} guides ${pFirst} back to save ${bible.festival.name} with ${talent}. She ${pWorld.pivot} and kisses ${lFirst}${magicSuffix}.`;
       }
       if (satire === 2) {
-        return `${companion.name} intercepts ${pFirst}'s rental while ${elder.name} clears the mix-up, sending her back to rescue ${bible.festival.name} via ${talent}. ${fianceResCap}, she kisses ${lFirst} and ${pWorld.pivot}${magicSuffix}.`;
+        return `${companion.name} intercepts ${pFirst}'s car while ${eFirst} clears the mix-up, sending her back with ${talent}. Rescuing the finale, she kisses ${lFirst} and ${pWorld.pivot}${magicSuffix}.`;
       }
-      return `${companion.name} blocks the highway while ${elder.name} sends ${pFirst} roaring back to save ${bible.festival.name} via ${talent}. ${fianceResCap}, she ${pWorld.pivot} and kisses ${lFirst}${magicSuffix}.`;
+      return `${companion.name} blocks the highway while ${eFirst} sends ${pFirst} roaring back to save the festival via ${talent}. She ${pWorld.pivot} and kisses ${lFirst}${magicSuffix}.`;
     }
 
     // 1. Ninety-Second Festival Save
     case 1: {
       if (satire === 1) {
-        return `Tipped off by ${elder.name}, ${pFirst} races into ${bible.town.landmark} and saves ${bible.festival.highStakesTradition} using ${talent}. ${fianceResCap}, she kisses ${lFirst} and chooses ${bible.town.name}${magicSuffix}.`;
+        return `Tipped off by ${eFirst}, ${pFirst} races into ${bible.town.landmark} and saves ${bible.festival.highStakesTradition} using ${talent}. Under glowing garland, she kisses ${lFirst} and chooses ${bible.town.name}${magicSuffix}.`;
       }
       if (satire === 2) {
-        return `With ninety seconds before ${bible.festival.highStakesTradition} implodes, ${pFirst} deploys ${talent} to save the square. ${fianceResCap}, she kisses ${lFirst} to spontaneous four-part harmony${magicSuffix}.`;
+        return `With ninety seconds before ${bible.festival.highStakesTradition} implodes, ${pFirst} deploys ${talent} to save the square. She kisses ${lFirst} to spontaneous four-part harmony${magicSuffix}.`;
       }
-      return `Seconds before ${bible.festival.highStakesTradition} collapses, ${pFirst} storms ${bible.town.landmark} and unleashes ${talent} to save the town. ${fianceResCap}, she ${pWorld.pivot} and kisses ${lFirst}${magicSuffix}.`;
+      return `Seconds before ${bible.festival.highStakesTradition} collapses, ${pFirst} storms ${bible.town.landmark} and unleashes ${talent}. She ${pWorld.pivot} and kisses ${lFirst}${magicSuffix}.`;
     }
 
     // 2. Grand Gesture at the Gazebo
     case 2: {
       if (satire === 1) {
-        return `${lFirst} catches ${pFirst} before the highway, and together her ${talent} turns ${bible.festival.name} into a triumph. ${fianceResCap}, they share a Christmas Eve kiss beneath glowing garland${magicSuffix}.`;
+        return `${lFirst} catches ${pFirst} before the highway, and her ${talent} turns ${bible.festival.name} into a triumph. They share a Christmas Eve kiss beneath glowing lights${magicSuffix}.`;
       }
       if (satire === 2) {
-        return `After ${companion.name} herds them together to fix the mix-up, ${pFirst} rescues ${bible.festival.name} with ${talent}. ${fianceResCap}, they kiss beneath a single theatrical snowflake${magicSuffix}.`;
+        return `After ${companion.name} herds them together to fix the mix-up, ${pFirst} rescues ${bible.festival.name} using ${talent}. They kiss beneath a single theatrical snowflake${magicSuffix}.`;
       }
-      return `Once ${elder.name} forces one clarifying sentence, ${pFirst} sprints back to ${bible.town.landmark} and saves the town with ${talent}. ${fianceResCap}, she kisses ${lFirst} as caroling erupts${magicSuffix}.`;
+      return `Once ${eFirst} forces one clarifying sentence, ${pFirst} sprints to ${bible.town.landmark} and saves the finale with ${talent}. She kisses ${lFirst} as caroling erupts${magicSuffix}.`;
     }
 
     // 3. Christmas Eve Miracle Finale
     default: {
       if (satire === 1) {
-        return `Choosing her heart over her ${pWorld.oldLife}, ${pFirst} hurries back and saves ${bible.festival.highStakesTradition} with ${talent}. ${fianceResCap}, she and ${lFirst} kiss surrounded by cheering neighbors${magicSuffix}.`;
+        return `Choosing ${bible.town.name} over her ${pWorld.oldLife}, ${pFirst} hurries back and saves ${bible.festival.highStakesTradition} with ${talent}. She and ${lFirst} kiss beside cheering neighbors${magicSuffix}.`;
       }
       if (satire === 2) {
-        return `Ditching her suitcase at ${companion.name}'s nudge, ${pFirst} charges back and rescues ${bible.festival.highStakesTradition} via ${talent}. ${fianceResCap}, she kisses ${lFirst} beneath ${bible.town.landmark}'s glow${magicSuffix}.`;
+        return `Ditching her suitcase at ${companion.name}'s nudge, ${pFirst} charges back and rescues ${bible.festival.highStakesTradition} via ${talent}. She kisses ${lFirst} beneath ${bible.town.landmark}'s glow${magicSuffix}.`;
       }
-      return `Abandoning her ${pWorld.prop} mid-turn, ${pFirst} rides ${companion.name}'s chaos back to save ${bible.festival.highStakesTradition} via ${talent}. ${fianceResCap}, she kisses ${lFirst} in full flannel enlightenment${magicSuffix}.`;
+      return `Abandoning her ${pWorld.prop}, ${pFirst} rides ${companion.name}'s chaos back to save ${bible.festival.highStakesTradition} via ${talent}. She kisses ${lFirst} in full flannel enlightenment${magicSuffix}.`;
     }
   }
 }
 
 // ---------------------------------------------------------------------------
-// Standout Scenes — 5 Distinct Templates per Scene Slot (125 combos!)
+// Standout Scenes — 5 Distinct Templates per Scene Slot (24–38 words each)
 // ---------------------------------------------------------------------------
 
 function buildMeetCuteScene(
@@ -551,8 +550,8 @@ function buildMeetCuteScene(
   const lWorld = getLoveInterestWorld(bible.loveInterestOption.id);
   const pFirst = firstName(protagonist.name);
   const lFirst = firstName(loveInterest.name);
-  const pWardrobe = protagonist.signatureWardrobe.toLowerCase();
-  const lWardrobe = loveInterest.signatureWardrobe.toLowerCase();
+  const pLook = withArticle(shortWardrobe(protagonist.signatureWardrobe));
+  const lLook = withArticle(shortWardrobe(loveInterest.signatureWardrobe));
 
   switch (pickIndex(rng, 5)) {
     // 0. Black Ice & Landmark Collision
@@ -560,43 +559,43 @@ function buildMeetCuteScene(
       return {
         label: 'The Meet-Cute',
         title: `Black Ice & ${bible.town.landmark}`,
-        setting: `EXT. ${bible.town.landmark.toUpperCase()} - LATE AFTERNOON. Golden-hour snow, zero slush, suspiciously pristine town square.`,
+        setting: `EXT. ${bible.town.landmark.toUpperCase()} - LATE AFTERNOON. Golden-hour snow, zero slush, pristine town square.`,
         description:
           satire === 1
-            ? `${pFirst} steps out in ${pWardrobe}, juggling her ${pWorld.prop}, when ${companion.name} bounds over with a stolen mitten. She slips on a patch of frost and is caught mid-fall by ${lFirst}, whose dry wit immediately disarms her.`
+            ? `${pFirst} steps out in ${pLook}, juggling her ${pWorld.prop}, when ${companion.name} bounds over with a stolen mitten. She slips on frost and lands in ${lFirst}'s steady arms.`
             : satire === 2
-              ? `${pFirst} tries to wrangle her ${pWorld.prop} while crossing an icy square in ${pWardrobe}. ${companion.name} executes a textbook leash-tangle, launching her into ${lFirst}'s steadying arms as he asks if she brought a real coat.`
-              : `${pFirst}'s phone drops to zero bars the exact second her heel snaps outside ${bible.town.landmark}. ${companion.name} confiscates her ${pWorld.prop} and herds her into ${lFirst}, who catches her one-handed while carrying his ${lWorld.craftProp} in ${lWardrobe}.`,
+              ? `${pFirst} wrangles her ${pWorld.prop} across an icy square in ${pLook}. ${companion.name} executes a textbook leash-tangle, launching her into ${lFirst}'s arms as he teases her shoes.`
+              : `${pFirst} loses all signal the second her heel snaps outside ${bible.town.landmark}. ${companion.name} steals her ${pWorld.prop} and herds her into ${lFirst}, wearing ${lLook}.`,
         tropeTag: 'Heels on Black Ice',
       };
 
-    // 1. The Last Parking Spot / Rental Car Standoff
+    // 1. The Last Parking Spot
     case 1:
       return {
         label: 'The Meet-Cute',
         title: `The Last Spot on Main Street`,
-        setting: `EXT. ${bible.town.name.toUpperCase()} MAIN STREET - DUSK. Twinkling garlands, freshly plowed curbs, one coveted parking space.`,
+        setting: `EXT. ${bible.town.name.toUpperCase()} MAIN STREET - DUSK. Twinkling garlands, plowed curbs, one open space.`,
         description:
           satire === 1
-            ? `${pFirst} eases her rental into the lone open curb space outside ${bible.town.landmark} at the exact moment ${lFirst} signals from the other side with his ${lWorld.craftProp}. A brisk tug-of-war over small-town etiquette melts into grudging amusement when ${companion.name} hops straight into ${pFirst}'s passenger seat.`
+            ? `${pFirst} eases her rental into the lone curb space outside ${bible.town.landmark} just as ${lFirst} signals from across the street. Their standoff melts when ${companion.name} hops inside her car.`
             : satire === 2
-              ? `Fresh off her ${pWorld.oldLife}, ${pFirst} claims the last Main Street spot with ruthless parallel-parking precision, blocking ${lFirst} mid-errand. Their frosty bumper-to-bumper standoff gets hijacked when ${companion.name} mediates from the hood in festive knitwear.`
-              : `${pFirst} executes an aggressive big-city merge into ${bible.town.name}'s single open parking spot while clutching her ${pWorld.prop}, cutting off ${lFirst} in ${lWardrobe}. Before she can lecture him on right-of-way, ${companion.name} locks her keys inside the car.`,
+              ? `Fresh off her ${pWorld.oldLife}, ${pFirst} snags the last Main Street spot with ruthless precision, blocking ${lFirst} mid-errand. Their bumper standoff ends when ${companion.name} mediates from the hood.`
+              : `${pFirst} executes a ruthless city merge into ${bible.town.name}'s lone open spot, cutting off ${lFirst} in ${lLook}. Before she can lecture him, ${companion.name} locks her keys inside.`,
         tropeTag: 'Small-Town Standoff',
       };
 
-    // 2. The Spilled Cocoa / Counter Mix-Up
+    // 2. The Spilled Cocoa Counter Mix-Up
     case 2:
       return {
         label: 'The Meet-Cute',
         title: `The Cocoa Counter Mix-Up`,
-        setting: `INT. ${lWorld.hangout.toUpperCase()} - MORNING. Warm Edison bulbs, cinnamon steam, brass door bell jingling.`,
+        setting: `INT. ${lWorld.hangout.toUpperCase()} - MORNING. Warm Edison bulbs, cinnamon steam, brass door bell.`,
         description:
           satire === 1
-            ? `Ducking into ${lFirst}'s ${lWorld.hangout} to escape the wind, ${pFirst} reaches for the last mug of spiced cocoa at the same instant he does. A splash barely misses her ${pWorld.prop}, sparking warm banter as ${lFirst} insists on pouring her a fresh cup.`
+            ? `Ducking into ${lFirst}'s ${lWorld.hangout} from the wind, ${pFirst} reaches for the last spiced cocoa as he does. A splash misses her ${pWorld.prop}, sparking instant warm banter.`
             : satire === 2
-              ? `Distracted by her ${pWorld.prop} inside ${lFirst}'s ${lWorld.hangout}, ${pFirst} accidentally grabs his bespoke peppermint cocoa and critiques the cinnamon ratio to his face. ${lFirst} raises an amused eyebrow in ${lWardrobe} while ${companion.name} nudges them elbow-to-elbow.`
-              : `Charging into ${lFirst}'s ${lWorld.hangout} in ${pWardrobe}, ${pFirst} collides with ${lFirst} in a slow-motion cocoa splash that somehow misses both outfits entirely. While ${pFirst} frantically rescues her ${pWorld.prop}, ${lFirst} hands her an unmistakably weightless replacement cup.`,
+              ? `Distracted by her ${pWorld.prop} inside ${lFirst}'s ${lWorld.hangout}, ${pFirst} grabs his peppermint cocoa and critiques the cinnamon to his face. ${lFirst} smirks in ${lLook}.`
+              : `Charging into ${lFirst}'s ${lWorld.hangout} in ${pLook}, ${pFirst} collides with ${lFirst} in a slow-motion splash that misses both outfits. He hands her a suspiciously weightless cup.`,
         tropeTag: 'Spilled Cocoa Meet-Cute',
       };
 
@@ -605,13 +604,13 @@ function buildMeetCuteScene(
       return {
         label: 'The Meet-Cute',
         title: `Mistaken Identity at ${lFirst}'s Place`,
-        setting: `INT. ${lWorld.hangout.toUpperCase()} - AFTERNOON. Pine boughs, warm timber beams, and ${lFirst} elbow-deep in holiday prep.`,
+        setting: `INT. ${lWorld.hangout.toUpperCase()} - AFTERNOON. Pine boughs, timber beams, and holiday prep.`,
         description:
           satire === 1
-            ? `Tipped off by ${elder.name}, ${pFirst} arrives at ${lFirst}'s ${lWorld.hangout} expecting a stuffy committee liaison—and mistakes ${lFirst} for a hired hand until he reveals he runs the whole place. Her flustered apology earns a quiet, unmistakable smile.`
+            ? `Sent by ${elder.name}, ${pFirst} arrives at ${lFirst}'s ${lWorld.hangout} and mistakes him for a hired hand until he reveals he runs the place. Her flustered apology earns a warm smile.`
             : satire === 2
-              ? `Storming into ${lFirst}'s ${lWorld.hangout} with her ${pWorld.prop}, ${pFirst} delivers a brisk speech about ${bible.festival.name} to the guy polishing his ${lWorld.craftProp}—only to learn he's ${lFirst}, the ${lWorld.jobShort} she has to impress. ${elder.name} watches from the doorway, thrilled.`
-              : `Mistaking ${lFirst} for a temporary seasonal helper at his own ${lWorld.hangout}, ${pFirst} assigns him three urgent tasks before realizing he is ${bible.town.name}'s beloved ${lWorld.jobShort}. Unbothered in ${lWardrobe}, ${lFirst} hands her his ${lWorld.craftProp} and welcomes her to town.`,
+              ? `Storming into ${lFirst}'s ${lWorld.hangout} with her ${pWorld.prop}, ${pFirst} lectures the guy holding his ${lWorld.craftProp}—before learning he's ${lFirst}, the ${lWorld.jobShort}. ${elder.name} beams nearby.`
+              : `Mistaking ${lFirst} for a seasonal helper at his own ${lWorld.hangout}, ${pFirst} assigns him three urgent tasks. Unbothered in ${lLook}, ${lFirst} hands her his ${lWorld.craftProp}.`,
         tropeTag: 'Mistaken Identity',
       };
 
@@ -620,13 +619,13 @@ function buildMeetCuteScene(
       return {
         label: 'The Meet-Cute',
         title: `Snowbank Rescue on County Road 9`,
-        setting: `EXT. ${bible.town.name.toUpperCase()} APPROACH ROAD - TWILIGHT. Cinematic flurries, zero cell bars, headlights glowing in the pines.`,
+        setting: `EXT. ${bible.town.name.toUpperCase()} APPROACH ROAD - TWILIGHT. Cinematic flurries, zero bars, glowing headlights.`,
         description:
           satire === 1
-            ? `When a sudden drift slides ${pFirst}'s sedan off the road outside ${bible.town.name}, ${lFirst} pulls up with a tow chain and his ${lWorld.craftProp} in the back. Even though ${pFirst} insists she can handle it herself, his steady kindness thaws her guard.`
+            ? `When a drift slides ${pFirst}'s sedan off the road outside ${bible.town.name}, ${lFirst} pulls up with a tow chain and his ${lWorld.craftProp}. His steady kindness thaws her guard.`
             : satire === 2
-              ? `Two miles from ${bible.town.name}, ${pFirst} loses both traction and cell service while fretting over her ${pWorld.oldLife}. ${lFirst} materializes out of the flurries in ${lWardrobe} with ${companion.name} riding shotgun, offering a ride and a gentle tease about city tires.`
-              : `Defeated by a decorative two-inch snowbank, ${pFirst} stands in ${pWardrobe} waving her ${pWorld.prop} at the sky for signal. ${lFirst} arrives like a flannel-clad lighthouse, towing her out while ${companion.name} claims the front seat for the ride into ${bible.town.name}.`,
+              ? `Two miles from ${bible.town.name}, ${pFirst} loses traction and cell bars at once. ${lFirst} emerges from the flurries in ${lLook} with ${companion.name} shotgun, teasing her city tires.`
+              : `Defeated by two inches of snow, ${pFirst} stands in ${pLook} waving her ${pWorld.prop} for signal. ${lFirst} tows her out while ${companion.name} claims the front seat.`,
         tropeTag: 'Blizzard Rescue',
       };
   }
@@ -642,7 +641,7 @@ function buildMontageScene(
   const lWorld = getLoveInterestWorld(bible.loveInterestOption.id);
   const pFirst = firstName(protagonist.name);
   const lFirst = firstName(loveInterest.name);
-  const pWardrobe = protagonist.signatureWardrobe.toLowerCase();
+  const pLook = withArticle(shortWardrobe(protagonist.signatureWardrobe));
   const lFlaw = lowerFirst(trimPeriod(loveInterest.fatalFlaw));
 
   switch (pickIndex(rng, 5)) {
@@ -651,13 +650,13 @@ function buildMontageScene(
       return {
         label: 'The Montage',
         title: `40,000 Lights Before Dusk`,
-        setting: `EXT. ${bible.town.name.toUpperCase()} TOWN SQUARE & ${bible.town.landmark.toUpperCase()} - DAY. Upbeat acoustic jingle-bell folk score.`,
+        setting: `EXT. ${bible.town.name.toUpperCase()} SQUARE - DAY. Upbeat acoustic jingle-bell folk score.`,
         description:
           satire === 1
-            ? `Over a lively afternoon of ${bible.festival.signatureActivity}, ${pFirst} and ${lFirst} untangle miles of warm fairy lights around ${bible.town.landmark}. With her ${pWorld.prop} forgotten on a bench, ${pFirst} laughs harder than she has all year.`
+            ? `During a lively afternoon of ${bible.festival.signatureActivity}, ${pFirst} and ${lFirst} string warm fairy lights around ${bible.town.landmark}. With her ${pWorld.prop} forgotten, ${pFirst} laughs freely.`
             : satire === 2
-              ? `Set to royalty-free sleigh bells, ${pFirst} and ${lFirst} blitz through ${bible.festival.signatureActivity} and wrap every lamppost in ${bible.town.name} with industrial-grade sparkle. ${elder.name} nods from behind a wreath while ${companion.name} tangles them together in garland.`
-              : `In a dizzying 90-second montage of ${bible.festival.signatureActivity}, ${pFirst} and ${lFirst} deploy 40,000 fairy lights across ${bible.town.landmark} with zero visible extension cords. ${elder.name} dims the square on cue while ${companion.name} herds them beneath three separate mistletoe sprigs.`,
+              ? `Set to royalty-free sleigh bells, ${pFirst} and ${lFirst} blitz through ${bible.festival.signatureActivity} and wrap every lamppost in sparkle. ${companion.name} gleefully tangles them both in garland.`
+              : `In a dizzying montage of ${bible.festival.signatureActivity}, ${pFirst} and ${lFirst} hang 40,000 fairy lights with zero extension cords. ${companion.name} herds them under three mistletoe sprigs.`,
         tropeTag: '40,000 Fairy Lights',
       };
 
@@ -666,13 +665,13 @@ function buildMontageScene(
       return {
         label: 'The Montage',
         title: `The ${bible.festival.name} Showdown`,
-        setting: `INT. ${lWorld.hangout.toUpperCase()} - AFTERNOON. Warm hearth glow, flying powdered sugar, playful rivalry in full swing.`,
+        setting: `INT. ${lWorld.hangout.toUpperCase()} - AFTERNOON. Warm hearth glow, flying powdered sugar, playful rivalry.`,
         description:
           satire === 1
-            ? `Inside ${lFirst}'s ${lWorld.hangout}, friendly competition over ${bible.festival.signatureActivity} turns into an afternoon of laughter, flour-dusted aprons, and shared stories. Working alongside ${lFirst} and his ${lWorld.craftProp}, ${pFirst} realizes how much she missed creating without a deadline.`
+            ? `Inside ${lFirst}'s ${lWorld.hangout}, friendly competition over ${bible.festival.signatureActivity} turns into flour-dusted aprons and shared stories. Beside ${lFirst}, ${pFirst} remembers creating without a deadline.`
             : satire === 2
-              ? `A heated ${bible.festival.signatureActivity} contest at ${lFirst}'s ${lWorld.hangout} escalates rapidly into an obligatory playful flour smudge across ${pFirst}'s nose. Even as a driven ${pWorld.jobShort}, she can't stay competitive once ${companion.name} steals a gingerbread roof.`
-              : `Determined to out-craft a ${lWorld.jobShort} on his home turf at ${lFirst}'s ${lWorld.hangout}, ${pFirst} approaches ${bible.festival.signatureActivity} with terrifying focus—until ${lFirst} lands a cinematic flour smudge and ${elder.name} declares them co-champions on vibes alone.`,
+              ? `A heated ${bible.festival.signatureActivity} contest at ${lFirst}'s ${lWorld.hangout} escalates into an obligatory flour smudge across ${pFirst}'s nose. Even a driven ${pWorld.jobShort} melts when ${companion.name} steals frosting.`
+              : `Determined to out-craft a ${lWorld.jobShort} at his ${lWorld.hangout}, ${pFirst} attacks ${bible.festival.signatureActivity} fiercely—until ${lFirst} lands a flour smudge and ${elder.name} declares a tie.`,
         tropeTag: 'Playful Flour Smudge',
       };
 
@@ -681,13 +680,13 @@ function buildMontageScene(
       return {
         label: 'The Montage',
         title: `Operation: Structural Buffalo Plaid`,
-        setting: `INT./EXT. ${bible.town.name.toUpperCase()} GENERAL STORE & ${lWorld.hangout.toUpperCase()} - DAY. Bouncy winter-folk montage.`,
+        setting: `INT./EXT. ${bible.town.name.toUpperCase()} GENERAL STORE - DAY. Bouncy winter-folk montage.`,
         description:
           satire === 1
-            ? `Seeing ${pFirst} shiver during ${bible.festival.signatureActivity}, ${lFirst} drags her into town for real winter boots and a soft plaid coat. By sunset, she has swapped the armor of her ${pWorld.oldLife} for ${pWardrobe} and effortless warmth.`
+            ? `Seeing ${pFirst} shiver during ${bible.festival.signatureActivity}, ${lFirst} drags her into town for real boots. By sunset, she swaps city armor for ${pLook} and effortless warmth.`
             : satire === 2
-              ? `Cut by cut during ${bible.festival.signatureActivity}, ${pFirst}'s sharp city silhouette softens into ${pWardrobe} while ${lFirst} approves every knit scarf. Her ${pWorld.prop} stays zipped inside her tote as ${companion.name} models a matching plaid bandana.`
-              : `In a rapid-fire makeover between rounds of ${bible.festival.signatureActivity}, ${bible.town.name} systematically converts ${pFirst} from her ${pWorld.oldLife} into peak ${pWardrobe}. By beat four, she is gesturing passionately with a weightless cocoa cup like a lifelong local.`,
+              ? `Cut by cut during ${bible.festival.signatureActivity}, ${pFirst}'s sharp silhouette softens into ${pLook} while ${lFirst} approves every scarf. Her ${pWorld.prop} stays zipped away as ${companion.name} models plaid.`
+              : `Between rounds of ${bible.festival.signatureActivity}, ${bible.town.name} converts ${pFirst} from her ${pWorld.oldLife} into ${pLook}. By beat four, she gestures passionately with a weightless cocoa cup.`,
         tropeTag: 'Peak Flannel Conversion',
       };
 
@@ -696,13 +695,13 @@ function buildMontageScene(
       return {
         label: 'The Montage',
         title: `Candlelit Power Outage`,
-        setting: `INT. ${lWorld.hangout.toUpperCase()} - NIGHT. Flickering beeswax candles, snow pressed against frosted panes, crackling hearth.`,
+        setting: `INT. ${lWorld.hangout.toUpperCase()} - NIGHT. Flickering beeswax candles, frosted panes, crackling hearth.`,
         description:
           satire === 1
-            ? `When a brief winter squall flickers the lights at ${lFirst}'s ${lWorld.hangout}, ${pFirst} and ${lFirst} pause ${bible.festival.signatureActivity} beside the fire. In the quiet glow, he admits why he ${lFlaw}, and she confesses how lonely her ${pWorld.oldLife} has become.`
+            ? `When a squall dims the lights at ${lFirst}'s ${lWorld.hangout}, they pause ${bible.festival.signatureActivity} by the fire. He admits he ${lFlaw}, and she confesses her loneliness.`
             : satire === 2
-              ? `A suspiciously localized power outage traps ${pFirst} and ${lFirst} in his ${lWorld.hangout} with nothing but candles, his ${lWorld.craftProp}, and emotional honesty. Between sips of cider, ${lFirst} admits he ${lFlaw} while ${companion.name} blocks the door.`
-              : `With the town transformer conveniently failing right on cue, ${pFirst} and ${lFirst} are stranded in his ${lWorld.hangout} under gallery-grade candlelight. Her ${pWorld.prop} forgotten, ${pFirst} listens as ${lFirst} confesses he ${lFlaw}—while ${elder.name} stands suspiciously near the breaker box.`,
+              ? `A suspiciously local outage traps ${pFirst} and ${lFirst} in his ${lWorld.hangout} with candles and cider. ${lFirst} admits he ${lFlaw} while ${companion.name} blocks the door.`
+              : `With the transformer failing on cue, ${pFirst} and ${lFirst} sit under gallery-grade candlelight. ${lFirst} confesses he ${lFlaw} while ${elder.name} lingers suspiciously near the breaker box.`,
         tropeTag: 'Candlelit Confessional',
       };
 
@@ -711,13 +710,13 @@ function buildMontageScene(
       return {
         label: 'The Montage',
         title: `All Hands for ${bible.festival.name}`,
-        setting: `INT./EXT. ${bible.town.name.toUpperCase()} SQUARE & ${lWorld.hangout.toUpperCase()} - LATE AFTERNOON. Sweeping holiday brass score.`,
+        setting: `INT./EXT. ${bible.town.name.toUpperCase()} SQUARE - LATE AFTERNOON. Sweeping holiday brass score.`,
         description:
           satire === 1
-            ? `When a key delivery for ${bible.festival.name} stalls in the snow, ${pFirst} and ${lFirst} rally neighbors from his ${lWorld.hangout} to ${bible.town.landmark}. Pairing her ${pWorld.jobShort} instincts with his ${lWorld.jobShort} know-how, they turn chaos into pure holiday joy.`
+            ? `When a key delivery stalls in the snow, ${pFirst} and ${lFirst} rally neighbors from his ${lWorld.hangout} to ${bible.town.landmark}. Pairing their strengths turns chaos into pure joy.`
             : satire === 2
-              ? `With ${bible.festival.signatureActivity} on the brink of disaster, ${pFirst} puts her ${pWorld.jobShort} skills to work beside ${lFirst} and his ${lWorld.craftProp}. Half of ${bible.town.name} pitches in at record speed while ${companion.name} supervises from a snowbank.`
-              : `Facing a catastrophic tinsel shortage, ${pFirst} and ${lFirst} mobilize the entire zip code of ${bible.town.name} in a choreographed ${bible.festival.signatureActivity} rescue. Even ${elder.name} sprints past carrying garlands as ${pFirst} realizes this town beats her ${pWorld.oldLife} by miles.`,
+              ? `With ${bible.festival.signatureActivity} near disaster, ${pFirst} pairs her ${pWorld.jobShort} instincts with ${lFirst} and his ${lWorld.craftProp}. Half of ${bible.town.name} pitches in while ${companion.name} supervises.`
+              : `Facing a catastrophic tinsel shortage, ${pFirst} and ${lFirst} mobilize the entire zip code for ${bible.festival.signatureActivity}. ${pFirst} realizes this chaotic town beats her ${pWorld.oldLife}.`,
         tropeTag: 'Small-Town Teamwork',
       };
   }
@@ -728,21 +727,12 @@ function buildClimaxScene(
   satire: SatireTier,
   rng: Rng
 ): StandoutScene {
-  const [protagonist, loveInterest, fiance, elder, companion] = bible.characters;
+  const [protagonist, loveInterest, , elder, companion] = bible.characters;
   const pWorld = getProtagonistWorld(bible.protagonistOption.id);
   const lWorld = getLoveInterestWorld(bible.loveInterestOption.id);
   const pFirst = firstName(protagonist.name);
   const lFirst = firstName(loveInterest.name);
-  const tier = getFianceMoralityTier(bible.levers.fianceAwfulness);
   const talent = lowerFirst(trimPeriod(protagonist.secretTalent));
-  const magicBeat = lowerFirst(trimPeriod(bible.magicalBeat));
-
-  const climaxFianceClause =
-    tier === 'amicable'
-      ? `with ${fiance.name} already having wished her well after their mature mutual breakup`
-      : tier === 'ultimatum'
-        ? `already freed by ${fiance.name}'s pompous voicemail breakup`
-        : `with ${fiance.name}'s ring already handed back on the spot after his Christmas Eve sabotage was exposed`;
 
   switch (pickIndex(rng, 5)) {
     // 0. Midnight Gazebo Countdown
@@ -750,13 +740,13 @@ function buildClimaxScene(
       return {
         label: 'The Festival Climax',
         title: `Midnight at ${bible.festival.name}`,
-        setting: `EXT. ${bible.town.landmark.toUpperCase()} - CHRISTMAS EVE NIGHT. 40,000 fairy lights blazing against a velvet sky.`,
+        setting: `EXT. ${bible.town.landmark.toUpperCase()} - CHRISTMAS EVE NIGHT. 40,000 fairy lights against a velvet sky.`,
         description:
           satire === 1
-            ? `As the clock ticks toward ${bible.festival.highStakesTradition}, ${pFirst} steps into the gazebo and uses ${talent} to unite the entire town. ${upperFirst(climaxFianceClause)}, ${pFirst} ${pWorld.pivot} and takes ${lFirst}'s hands at the stroke of midnight.`
+            ? `As the clock ticks toward ${bible.festival.highStakesTradition}, ${pFirst} steps forward using ${talent} to unite ${bible.town.name}. At midnight, she ${pWorld.pivot} and kisses ${lFirst}.`
             : satire === 2
-              ? `With ninety seconds left on the countdown to ${bible.festival.highStakesTradition}, ${pFirst} deploys ${talent} to save the square. A single theatrical snowflake lands right on cue—${climaxFianceClause}—as ${pFirst} and ${lFirst} seal the deal.`
-              : `Seconds before midnight implodes ${bible.festival.highStakesTradition}, ${pFirst} saves the municipality with ${talent} while ${elder.name} pulls off ${magicBeat}. Completely guilt-free—${climaxFianceClause}—she ${pWorld.pivot} and kisses ${lFirst} to four-part harmony.`,
+              ? `With ninety seconds left before ${bible.festival.highStakesTradition}, ${pFirst} deploys ${talent} to save the square. A single theatrical snowflake lands right on cue as she kisses ${lFirst}.`
+              : `Seconds before chaos wrecks ${bible.festival.highStakesTradition}, ${pFirst} rescues ${bible.town.name} with ${talent} while ${shortElderName(elder.name)} winks skyward. She ${pWorld.pivot} and kisses ${lFirst}.`,
         tropeTag: 'Midnight Countdown',
       };
 
@@ -765,28 +755,28 @@ function buildClimaxScene(
       return {
         label: 'The Festival Climax',
         title: `The Ninety-Second Showstopper`,
-        setting: `EXT. ${bible.town.name.toUpperCase()} FESTIVAL STAGE - CHRISTMAS EVE. Hushed crowd, glowing evergreen archway, spotlights on ${pFirst}.`,
+        setting: `EXT. ${bible.town.name.toUpperCase()} FESTIVAL STAGE - CHRISTMAS EVE. Hushed crowd, glowing evergreen archway.`,
         description:
           satire === 1
-            ? `When ${bible.festival.highStakesTradition} hits a last-minute snag, ${lFirst} hands ${pFirst} his ${lWorld.craftProp} and urges her to trust herself. Stepping forward with ${talent}, she brings ${bible.town.name} to its feet—and, ${climaxFianceClause}, pulls ${lFirst} into a joyful kiss.`
+            ? `When ${bible.festival.highStakesTradition} hits a snag, ${lFirst} hands ${pFirst} his ${lWorld.craftProp} and smiles. Unleashing ${talent}, she brings ${bible.town.name} to its feet and kisses ${lFirst}.`
             : satire === 2
-              ? `Just as ${bible.festival.highStakesTradition} threatens to unravel, ${pFirst} unveils the Chekhov's gun of ${talent} to thunderous applause from ${bible.town.name}. ${upperFirst(climaxFianceClause)}, she drops her ${pWorld.prop} for good and kisses ${lFirst} onstage.`
-              : `With zero rehearsal and maximum holiday adrenaline, ${pFirst} hijacks ${bible.festival.highStakesTradition} with ${talent}, causing ${elder.name} to wipe away a single peppermint-scented tear. ${upperFirst(climaxFianceClause)}, the entire town bursts into applause as she kisses ${lFirst}.`,
+              ? `Just as ${bible.festival.highStakesTradition} unravels, ${pFirst} unveils the Chekhov's gun of ${talent} to thunderous applause. Dropping her ${pWorld.prop} for good, she kisses ${lFirst} onstage.`
+              : `With zero rehearsal and pure adrenaline, ${pFirst} hijacks ${bible.festival.highStakesTradition} using ${talent}, moving ${shortElderName(elder.name)} to peppermint tears. The whole square erupts as she kisses ${lFirst}.`,
         tropeTag: 'Hidden Talent Payoff',
       };
 
-    // 2. The Highway / Airport Turnaround
+    // 2. The Highway Turnaround
     case 2:
       return {
         label: 'The Festival Climax',
         title: `U-Turn at the ${bible.town.name} Sign`,
-        setting: `EXT. ${bible.town.name.toUpperCase()} TOWN LINE TO ${bible.town.landmark.toUpperCase()} - CHRISTMAS EVE. Headlights slicing fresh snowfall.`,
+        setting: `EXT. ${bible.town.name.toUpperCase()} TOWN LINE - CHRISTMAS EVE. Headlights slicing fresh snowfall.`,
         description:
           satire === 1
-            ? `Halfway back toward her ${pWorld.oldLife}, ${pFirst} realizes her heart never left ${bible.town.name} and spins the car around. Racing into ${bible.town.landmark} just in time to save ${bible.festival.highStakesTradition} with ${talent}, she kisses ${lFirst}, ${climaxFianceClause}.`
+            ? `Halfway back to her ${pWorld.oldLife}, ${pFirst} spins the car around for ${bible.town.name}. Racing in, she saves ${bible.festival.highStakesTradition} with ${talent} and kisses ${lFirst}.`
             : satire === 2
-              ? `Blocked from the interstate by ${companion.name} and a timely speech from ${elder.name}, ${pFirst} ditches her escape to her ${pWorld.oldLife} and charges back to ${bible.town.landmark}. After rescuing ${bible.festival.name} via ${talent}—${climaxFianceClause}—she ${pWorld.pivot} and kisses ${lFirst}.`
-              : `Executing a dramatic snowy U-turn that defies rental-car insurance, ${pFirst} leaves her ${pWorld.prop} on the passenger seat and barrels back into ${bible.festival.name}. Deploying ${talent} at full sprint—${climaxFianceClause}—she kisses ${lFirst} while ${companion.name} takes a victory lap.`,
+              ? `Blocked from the highway by ${companion.name}, ${pFirst} charges back to ${bible.town.landmark}. Saving the finale via ${talent}, she ${pWorld.pivot} and kisses ${lFirst}.`
+              : `Executing a snowy U-turn defying rental insurance, ${pFirst} barrels back into ${bible.town.name}. Deploying ${talent} at full sprint, she kisses ${lFirst} while ${companion.name} takes a victory lap.`,
         tropeTag: 'Grand Turnaround',
       };
 
@@ -795,13 +785,13 @@ function buildClimaxScene(
       return {
         label: 'The Festival Climax',
         title: `Live From ${bible.town.landmark}`,
-        setting: `EXT. ${bible.town.landmark.toUpperCase()} - CHRISTMAS EVE NIGHT. Local Channel 4 camera glowing beside the towering town tree.`,
+        setting: `EXT. ${bible.town.landmark.toUpperCase()} - CHRISTMAS EVE NIGHT. Channel 4 camera beside the town tree.`,
         description:
           satire === 1
-            ? `With local television cameras rolling on ${bible.festival.name}, ${pFirst} steps beside ${lFirst} and saves ${bible.festival.highStakesTradition} using ${talent}. As the whole county watches—${climaxFianceClause}—${pFirst} speaks from the heart and kisses her favorite ${lWorld.jobShort}.`
+            ? `With local cameras rolling on ${bible.festival.name}, ${pFirst} joins ${lFirst} and saves ${bible.festival.highStakesTradition} using ${talent}. Speaking from the heart, she kisses her favorite ${lWorld.jobShort}.`
             : satire === 2
-              ? `Live on ${bible.town.name}'s beloved Channel 4 holiday special, ${pFirst} rescues ${bible.festival.highStakesTradition} with ${talent} while ${elder.name} triggers ${magicBeat}. ${upperFirst(climaxFianceClause)}, ${pFirst} and ${lFirst} kiss as the news anchor politely pans to the snow.`
-              : `Broadcast across three counties in glorious local-cable resolution, ${pFirst} salvages ${bible.festival.highStakesTradition} via ${talent} and delivers a speech so heartfelt it crashes the station's switchboard. ${upperFirst(climaxFianceClause)}, she ${pWorld.pivot} and kisses ${lFirst} live on air.`,
+              ? `Live on ${bible.town.name}'s Channel 4 special, ${pFirst} rescues ${bible.festival.highStakesTradition} with ${talent} as snow starts on cue. She kisses ${lFirst} while the anchor pans away.`
+              : `Broadcast on local cable, ${pFirst} salvages ${bible.festival.highStakesTradition} via ${talent} and crashes the station switchboard. She ${pWorld.pivot} and kisses ${lFirst} live on air.`,
         tropeTag: 'Small-Town Broadcast',
       };
 
@@ -810,13 +800,13 @@ function buildClimaxScene(
       return {
         label: 'The Festival Climax',
         title: `Snowfall Over ${bible.town.name}`,
-        setting: `EXT. ${bible.town.name.toUpperCase()} TOWN SQUARE - CHRISTMAS EVE. Hundreds of paper lanterns swaying beneath fresh snow.`,
+        setting: `EXT. ${bible.town.name.toUpperCase()} TOWN SQUARE - CHRISTMAS EVE. Paper lanterns swaying beneath fresh snow.`,
         description:
           satire === 1
-            ? `Under a canopy of glowing lanterns stretching from ${lFirst}'s ${lWorld.hangout} to ${bible.town.landmark}, ${pFirst} saves ${bible.festival.highStakesTradition} with ${talent}. As gentle snow begins to fall—${climaxFianceClause}—she ${pWorld.pivot} and kisses ${lFirst}.`
+            ? `Under glowing lanterns outside ${bible.town.landmark}, ${pFirst} saves ${bible.festival.highStakesTradition} with ${talent}. As gentle snow falls, she ${pWorld.pivot} and kisses ${lFirst}.`
             : satire === 2
-              ? `Surrounded by every neighbor in ${bible.town.name} holding candles, ${pFirst} pulls off ${bible.festival.highStakesTradition} via ${talent} right as snow materializes from a clear sky. ${upperFirst(climaxFianceClause)}, she and ${lFirst} share a picture-perfect kiss.`
-              : `As ${bible.town.name} gathers in lantern-lit formation around ${bible.town.landmark}, ${pFirst} clinches ${bible.festival.highStakesTradition} with ${talent} and ${elder.name} subtly orchestrates ${magicBeat}. ${upperFirst(climaxFianceClause)}, ${pFirst} kisses ${lFirst} beneath legally deniable Christmas Eve snowfall.`,
+              ? `Surrounded by candlelit neighbors in ${bible.town.name}, ${pFirst} pulls off ${bible.festival.highStakesTradition} via ${talent} as snow falls from clear skies. She and ${lFirst} share a picture-perfect kiss.`
+              : `As ${bible.town.name} gathers around ${bible.town.landmark}, ${pFirst} clinches ${bible.festival.highStakesTradition} with ${talent} while ${shortElderName(elder.name)} nods knowingly. She kisses ${lFirst} beneath legally deniable Christmas snowfall.`,
         tropeTag: 'Miraculous Snowfall Kiss',
       };
   }
@@ -852,7 +842,7 @@ function buildColdReadScript(
     fiance: fFirst,
     elder: elder.name,
     companion: companion.name,
-    wardrobe: protagonist.signatureWardrobe.toLowerCase(),
+    wardrobe: withArticle(shortWardrobe(protagonist.signatureWardrobe)),
     landmark: bible.town.landmark,
   };
 
@@ -881,7 +871,7 @@ export function assembleDeterministicTreatment(
 ): MovieTreatment {
   const satire = Math.max(1, Math.min(3, bible.levers.satireLevel)) as SatireTier;
   const rng = createRng(`${bible.seed}:narrative`);
-  const fianceVillainArc = buildFianceVillainArc(bible, satire, rng);
+  const fianceVillainArc = buildFianceVillainArc(bible, rng);
   const networkBadge =
     (bible as { networkBadge?: string }).networkBadge ?? bible.pack.badgeText;
 
@@ -905,7 +895,7 @@ export function assembleDeterministicTreatment(
       misunderstanding78Min: buildMisunderstanding(bible, satire),
       act3: buildAct3(bible, satire, rng),
     },
-    ...(fianceVillainArc ? { fianceVillainArc } : {}),
+    fianceVillainArc,
     characters: [...bible.characters],
     standoutScenes: buildStandoutScenes(bible, satire, rng),
     coldReadScript: buildColdReadScript(bible, satire),

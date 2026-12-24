@@ -237,19 +237,19 @@ export function PosterHeroCard({
 
       {/* Right Pitch Header & Actions */}
       <div className="poster-content">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div className="poster-header-stack">
           <div className="poster-meta-strip">
             <span className="poster-rating-badge">{treatment.rating}</span>
             <span className="poster-meta-sep" aria-hidden="true">
-              •
+              ·
             </span>
             <span>{treatment.runtime}</span>
             <span className="poster-meta-sep" aria-hidden="true">
-              •
+              ·
             </span>
             <span>{treatment.townName}</span>
             <span className="poster-meta-sep" aria-hidden="true">
-              •
+              ·
             </span>
             <span>{satireLabel}</span>
           </div>
@@ -265,11 +265,11 @@ export function PosterHeroCard({
           </div>
 
           <p className="poster-tagline">&ldquo;{treatment.tagline}&rdquo;</p>
-          <p className="poster-casting-blurb">{treatment.castingBlurb}</p>
           <p className="poster-logline">{treatment.logline}</p>
+          <p className="poster-casting-blurb">{treatment.castingBlurb}</p>
         </div>
 
-        <div>
+        <div className="poster-footer-stack">
           <div className="poster-actions">
             <button
               type="button"
@@ -295,42 +295,35 @@ export function PosterHeroCard({
               onClick={onOpenShare}
             >
               <Share2 size={15} aria-hidden="true" />
-              Share / Copy Pitch
+              Share
             </button>
 
-            {canGeneratePoster && onGeneratePoster && (
+            {onSavePitch && (
               <button
                 type="button"
-                className="poster-btn poster-btn--ghost"
-                onClick={onGeneratePoster}
-                disabled={isGeneratingPoster}
+                className={`poster-btn poster-btn--ghost${isSaved ? ' poster-btn--copied' : ''}`}
+                onClick={onSavePitch}
               >
-                {isGeneratingPoster ? (
-                  <Loader2
-                    size={15}
-                    aria-hidden="true"
-                    className="spin-icon-active"
-                  />
-                ) : (
-                  <Sparkles size={15} aria-hidden="true" />
-                )}
-                {isGeneratingPoster ? 'Generating…' : 'Custom Poster'}
+                <Bookmark size={15} aria-hidden="true" />
+                {isSaved ? 'Saved' : 'Save Pitch'}
               </button>
             )}
           </div>
 
-          {/* Subtle Poster Artwork & Local Vault Utility Bar */}
-          <div className="poster-art-bar" aria-label="Poster artwork and save tools">
+          {/* Quiet Single-Line Poster Art Utility Strip */}
+          <div className="poster-art-bar" aria-label="Poster artwork tools">
+            <span className="poster-art-label">Poster Art</span>
+
             <button
               type="button"
               className={`poster-art-btn${promptCopied ? ' poster-art-btn--active' : ''}`}
               onClick={handleCopyPosterPrompt}
             >
               {promptCopied ? (
-                <span>✓ Prompt Copied (Paste in Gemini)</span>
+                <span>✓ Prompt Copied</span>
               ) : (
                 <>
-                  <Copy size={13} aria-hidden="true" />
+                  <Copy size={12} aria-hidden="true" />
                   <span>Copy Poster Prompt</span>
                 </>
               )}
@@ -352,22 +345,10 @@ export function PosterHeroCard({
                   onClick={() => fileInputRef.current?.click()}
                   title="Upload or press Cmd/Ctrl+V to paste a generated poster"
                 >
-                  <ImagePlus size={13} aria-hidden="true" />
+                  <ImagePlus size={12} aria-hidden="true" />
                   <span>{customPosterUrl ? 'Replace Poster' : 'Upload Poster'}</span>
                 </button>
               </>
-            )}
-
-            {customPosterUrl && onResetPoster && (
-              <button
-                type="button"
-                className="poster-art-btn poster-art-btn--subtle"
-                onClick={onResetPoster}
-                title="Revert to matched built-in artwork"
-              >
-                <RotateCcw size={12} aria-hidden="true" />
-                <span>Reset Art</span>
-              </button>
             )}
 
             {artworkSrc && (
@@ -379,31 +360,46 @@ export function PosterHeroCard({
               >
                 {isExportingPng ? (
                   <Loader2
-                    size={13}
+                    size={12}
                     aria-hidden="true"
                     className="spin-icon-active"
                   />
                 ) : (
-                  <Download size={13} aria-hidden="true" />
+                  <Download size={12} aria-hidden="true" />
                 )}
                 <span>{isExportingPng ? 'Exporting…' : 'Download PNG'}</span>
               </button>
             )}
 
-            {onSavePitch && (
+            {canGeneratePoster && onGeneratePoster && (
               <button
                 type="button"
-                className={`poster-art-btn${isSaved ? ' poster-art-btn--saved' : ''}`}
-                onClick={onSavePitch}
+                className="poster-art-btn"
+                onClick={onGeneratePoster}
+                disabled={isGeneratingPoster}
               >
-                {isSaved ? (
-                  <span>✓ Saved</span>
+                {isGeneratingPoster ? (
+                  <Loader2
+                    size={12}
+                    aria-hidden="true"
+                    className="spin-icon-active"
+                  />
                 ) : (
-                  <>
-                    <Bookmark size={13} aria-hidden="true" />
-                    <span>Save Pitch</span>
-                  </>
+                  <Sparkles size={12} aria-hidden="true" />
                 )}
+                <span>{isGeneratingPoster ? 'Generating…' : 'Custom Poster'}</span>
+              </button>
+            )}
+
+            {customPosterUrl && onResetPoster && (
+              <button
+                type="button"
+                className="poster-art-btn poster-art-btn--subtle"
+                onClick={onResetPoster}
+                title="Revert to matched built-in artwork"
+              >
+                <RotateCcw size={12} aria-hidden="true" />
+                <span>Reset</span>
               </button>
             )}
           </div>

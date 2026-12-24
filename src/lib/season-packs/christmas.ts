@@ -192,24 +192,21 @@ export const CHRISTMAS_PACK: SeasonPack = {
         shortTag: 'Foreclosure Clock',
         description:
           'A soulless developer wants to turn the 1892 lodge into a boutique parking spa.',
-        flavorHint:
-          'raising $50,000 by Christmas Eve to save the historic inn from demolition',
+        flavorHint: 'saving the historic inn before Christmas Eve',
       },
       {
         id: 'festival-disaster',
         label: 'Rescue the Town Festival',
         shortTag: 'Gala in Peril',
         description: 'The headliner snowed out, the gazebo collapsed, and the mayor is panicking.',
-        flavorHint:
-          "rebuilding the town's 75th Annual Winter Jubilee in 72 hours flat",
+        flavorHint: "rebuilding the town's Winter Jubilee in 72 hours",
       },
       {
         id: 'bakeoff-showdown',
         label: 'Win the Holiday Bake-Off',
         shortTag: 'Sugar-Glass Stakes',
         description: 'First prize pays off the mortgage—if the frosting survives sabotage.',
-        flavorHint:
-          'winning the regional Gingerbread & Kringle Championship against a smug rival',
+        flavorHint: 'winning the regional Gingerbread Championship',
       },
       {
         id: 'snowed-in-deadline',
@@ -217,56 +214,49 @@ export const CHRISTMAS_PACK: SeasonPack = {
         shortTag: 'Blizzard Detour',
         description:
           'One freak storm traps her in town with zero cell bars and a ticking partner vote.',
-        flavorHint:
-          'surviving a 4-day freak blizzard that derails a career-defining pitch in Chicago',
+        flavorHint: 'surviving a blizzard before her career-making pitch',
       },
       {
         id: 'royal-coronation',
         label: 'The Christmas Eve Coronation Clause',
         shortTag: 'Crown vs. Cocoa',
         description: 'An archaic 1742 treaty requires a heartfelt holiday miracle before midnight.',
-        flavorHint:
-          'fulfilling an absurdly specific royal holiday decree before the midnight bells',
+        flavorHint: 'fulfilling a quirky 1742 royal holiday decree',
       },
       {
         id: 'save-the-bookshop',
         label: 'Rescue the Family Bookshop',
         shortTag: 'Chapter on the Line',
         description: 'A mega-chain wants to replace the creaky 1910 bookshop with an unmanned smoothie kiosk.',
-        flavorHint:
-          'saving the town\'s beloved independent bookshop from a ruthless Christmas Eve lease buyout',
+        flavorHint: 'saving the historic bookshop from a buyout',
       },
       {
         id: 'missing-heirloom',
         label: 'Find the Lost 1898 Star Topper',
         shortTag: 'Holiday Sleuth',
         description: 'The legendary hand-blown glass star vanished before the centennial tree lighting.',
-        flavorHint:
-          'following century-old holiday clues to recover the town\'s missing 1898 heirloom star topper',
+        flavorHint: "recovering the town's missing 1898 star topper",
       },
       {
         id: 'fake-dating-holidays',
         label: 'The Fake-Fiancé Holiday Pact',
         shortTag: 'Pretend Romance',
         description: 'One harmless white lie to survive family dinner snowballs into a town-wide engagement parade.',
-        flavorHint:
-          'pulling off a strictly platonic fake-dating pact through four days of relentless family matchmaking',
+        flavorHint: 'faking a holiday engagement through family Christmas',
       },
       {
         id: 'stranded-airport-roadtrip',
         label: 'The 600-Mile Blizzard Detour',
         shortTag: 'Last Rental Car',
         description: 'Every flight is grounded, one grumpy stranger snagged the last SUV, and they have to split the drive.',
-        flavorHint:
-          'surviving a 600-mile blizzard road trip in the last available rental SUV to make Christmas Eve dinner',
+        flavorHint: 'surviving a 600-mile blizzard road trip home',
       },
       {
         id: 'save-the-toy-factory',
         label: 'Keep the Heritage Toy Workshop Open',
         shortTag: 'Wooden-Train Stakes',
         description: 'Private equity wants to outsource the 100-year-old wooden toy workshop by New Year\'s.',
-        flavorHint:
-          'delivering a miraculous Christmas Eve order to keep the town\'s heritage wooden toy workshop open',
+        flavorHint: 'saving the century-old wooden toy workshop',
       },
     ],
   },
@@ -360,33 +350,63 @@ export const CHRISTMAS_PACK: SeasonPack = {
     festivals: [
       {
         name: 'The 68th Annual Kringle & Lantern Jubilee',
-        signatureActivity: 'synchronized snow-lantern floating on the frozen pond',
-        highStakesTradition: 'the lighting of the 40-foot hand-carved wooden star',
+        signatureActivity: 'floating snow-lanterns on the frozen pond',
+        highStakesTradition: 'lighting the 40-foot hand-carved wooden star',
       },
       {
         name: 'The Great Peppermint & Wreath Gala',
         signatureActivity: 'speed wreath-weaving under fairy lights',
-        highStakesTradition: 'crowning the Honorary Keeper of the Town Hearth',
+        highStakesTradition: 'crowning the Keeper of the Town Hearth',
       },
       {
         name: 'The Winter Sleigh & Cider Pageant',
-        signatureActivity: 'a suspiciously competitive horse-drawn sleigh parade',
-        highStakesTradition: 'ringing the 1898 brass snow-bell at exactly 8:00 PM',
+        signatureActivity: 'a fiercely competitive horse-drawn sleigh parade',
+        highStakesTradition: 'ringing the 1898 brass snow-bell at 8:00 PM',
       },
       {
         name: 'The Midnight Cocoa & Caroling Showcase',
-        signatureActivity: 'an amateur handbell choir that takes itself far too seriously',
-        highStakesTradition: "unveiling the town's secret heirloom spice blend",
+        signatureActivity: 'an overly serious amateur handbell choir',
+        highStakesTradition: "unveiling the town's heirloom spice blend",
       },
       {
-        name: 'The Frostbite Gingerbread Architectural Expo',
+        name: 'The Frostbite Gingerbread Expo',
         signatureActivity: 'load-bearing gingerbread bridge engineering',
-        highStakesTradition: "the Mayor's ceremonial first bite on live local cable",
+        highStakesTradition: "the Mayor's ceremonial first bite on live cable",
       },
       {
         name: 'The Solstice Tinsel & Toboggan Ball',
-        signatureActivity: 'a candlelit waltz on freshly Zamboni-buffed ice',
-        highStakesTradition: 'releasing 200 biodegradable wish-ribbons from the bell tower',
+        signatureActivity: 'a candlelit waltz on freshly buffed ice',
+        highStakesTradition: 'releasing 200 wish-ribbons from the bell tower',
+      },
+      {
+        name: 'The Evergreen Candlelight Market',
+        signatureActivity: 'hand-dipping beeswax tapers in the town square',
+        highStakesTradition: 'igniting the century-old copper archway',
+      },
+      {
+        name: 'The Maple Snow & Sleighbell Fair',
+        signatureActivity: 'pouring hot maple taffy onto fresh powder',
+        highStakesTradition: 'judging the Grand County Pie & Taffy Trophy',
+      },
+      {
+        name: 'The Starlight Ice-Carving Classic',
+        signatureActivity: 'chainsaw-sculpting swans beside the gazebo',
+        highStakesTradition: 'unveiling the illuminated ice Nativity centerpiece',
+      },
+      {
+        name: 'The Heritage Quilt & Nutcracker Ball',
+        signatureActivity: 'stitching the town charity patchwork banner',
+        highStakesTradition: 'auctioning the 1902 hand-painted nutcracker',
+      },
+      {
+        name: 'The Pinehaven Toy-Train Jamboree',
+        signatureActivity: 'wiring a 90-foot miniature alpine railway',
+        highStakesTradition: 'launching the midnight express around the tree',
+      },
+      {
+        name: 'The Hearthfire Wassail & Bonfire Night',
+        signatureActivity: 'brewing spiced cider in a copper kettle',
+        highStakesTradition: 'lighting the lakeside Yule bonfire',
       },
     ],
     networkBadges: [
@@ -718,62 +738,79 @@ export const CHRISTMAS_PACK: SeasonPack = {
     },
     fianceSchemesByAwfulness: {
       1: [
-        'Politely realizes over a respectful FaceTime call that he genuinely prefers Aspen ski condos to cozy small-town mornings, wishing her well.',
-        'Sends a thoughtful fruit basket and admits he has been secretly interviewing for a transfer to Zurich anyway.',
+        'Secretly books a solo Aspen ski trip for Christmas Eve and calls her hometown a "quaint waste of time."',
+        'Admits he only wants the engagement to impress his managing partners at the firm holiday gala.',
+        'Cancels her family\'s Christmas Eve dinner at the last minute to host a rival hedge-fund client.',
+        'Leaves her stranded in a snowstorm because he refuses to get road salt on his leased SUV.',
+        'Re-gifts her late grandmother\'s heirloom ornament to his boss\'s wife to lock in a Q1 bonus.',
       ],
       2: [
-        'Books a non-refundable holiday spa retreat in Scottsdale without asking and calls her town "adorably rustic."',
-        'Shows up with a color-coded itinerary and insists on rating the local diner on an app during pie.',
+        'Orders her to choose his country-club gala over the struggling town before midnight.',
+        'Secretly lists her late grandmother\'s heirloom property with a broker behind her back.',
+        'Mocks the locals and their holiday traditions on an open speakerphone call at the inn.',
+        'Cancels the town\'s charity catering order to steal the chef for his own yacht party.',
+        'Tells her to abandon the festival because small-town sentimentality hurts his personal brand.',
       ],
       3: [
-        'Shows up unannounced in a leased Range Rover, criticizes the local cider, and loudly pitches a "streamlined holiday pivot."',
-        'Hijacks the town hall mic to offer everyone a 15% promo code for his disruptor-coffee brand.',
+        'Delivers a cruel public ultimatum at the square and dumps her by voicemail when she stays.',
+        'Hijacks the town hall mic to demand she leave immediately or consider the engagement over.',
+        'Hands her a one-way boarding pass mid-rehearsal and calls off the wedding when she refuses.',
+        'Gives her ten minutes to ditch the festival or lose his ring, then storms off.',
+        'Ends the engagement in a smug 47-second voice memo after she refuses to abandon the town.',
       ],
       4: [
-        "Secretly leaks the town's foreclosure deadline to a rival developer while wearing a Bluetooth earpiece during caroling.",
-        'Attempts to bribe the festival committee with sleek matte-black LEDs to replace the historic hand-carved star.',
+        'Secretly files Christmas Eve demolition permits for the historic landmark behind her back.',
+        'Bribes the regional festival judge to disqualify the town right before the finale.',
+        'Leaks the town\'s foreclosure deadline to a ruthless rival developer during caroling.',
+        'Pays off a regional contractor to cut power to the town square lights at midnight.',
+        'Quietly buys up main street leases to evict every family shop by New Year\'s.',
       ],
       5: [
-        'Arrives with bulldozers on Christmas Eve to replace the historic orphanage-adjacent inn with a "frictionless luxury parking cube."',
-        'Files an emergency zoning injunction during the children\'s choir solo to rebrand the town square as "Synergy Plaza™."',
+        'Arrives with bulldozers on Christmas Eve to replace the historic inn with a luxury parking cube.',
+        'Launches a surge-priced snow subscription tier called "Flake+" and patents the town\'s carols.',
+        'Files an emergency injunction during the choir solo to rebrand the square "Synergy Plaza™."',
+        'Shows up on Christmas Eve with wrecking crews to pave the children\'s sledding hill.',
+        'Hijacks the midnight countdown to announce he bought the town bell for a crypto billboard.',
       ],
     },
     fatalFlaws: {
       protagonist: [
-        'Has not taken an unscheduled breath since 2019 and treats hot cocoa like a KPI',
-        'Refuses to admit she secretly loves handmade ornaments more than quarterly bonuses',
-        'Carries two smartphones and still insists she is "totally unplugged"',
-        'Color-codes her holiday spontaneity in 12-minute increments',
+        'Treats hot cocoa like a quarterly KPI',
+        'Schedules holiday spontaneity in 12-minute calendar blocks',
+        'Carries two smartphones while insisting she is unplugged',
+        'Hides her love of handmade ornaments behind corporate polish',
       ],
       loveInterest: [
-        'Closed off his heart after one bad winter in 2018 and expresses vulnerability exclusively via woodworking',
-        'Stubbornly refuses to ask for help even when the barn roof is literally sagging',
-        'Gives cryptic, poetic speeches about cedar grain instead of just texting back',
-        'Insists he is "not a holiday guy" while maintaining 14,000 impeccably untangled fairy lights',
+        'Guarded his heart since one bad winter in 2018',
+        'Refuses to ask for help even when the barn leaks',
+        'Hides behind cedar-grain metaphors instead of texting back',
+        'Pretends to hate Christmas while hanging 14,000 fairy lights',
       ],
       fiance: [
-        'Cannot go 90 seconds without mentioning his "Q1 liquidity window"',
-        'Visibly recoils from pine needles, dogs, and unbilled leisure time',
-        'Calls every handmade craft "unscalable inventory"',
+        'Cannot go 90 seconds without mentioning his Q1 liquidity window',
+        'Visibly recoils from pine needles, dogs, and unbilled leisure',
+        'Calls every handmade family heirloom "unscalable inventory"',
       ],
       elder: [
-        'Routinely commits light municipal fraud to trap two attractive people in the same gazebo',
+        'Commits light municipal fraud to trap leads in gazebos',
         'Speaks exclusively in ominous yet heartwarming baking metaphors',
-        'Has never met a stranded motorist whose car transmission couldn\'t be "delayed until Tuesday"',
+        'Mysteriously delays every stranded visitor\'s tow truck until Tuesday',
       ],
       companion: [
-        'Steals mittens solely to force awkward hand-holding between leads',
-        'Has an uncanny 100% success rate at locking couples inside supply closets',
-        'Refuses to obey any command unless the speaker admits they have feelings',
+        'Steals mittens solely to force awkward hand-holding',
+        'Has a 100% success rate locking leads in supply closets',
+        'Refuses to obey commands until two adults admit feelings',
       ],
     },
     secretTalents: [
-      'Competitive 1990s figure-skating footwork they swore was retired for good',
-      'Encyclopedic knowledge of heirloom sourdough fermentation and structural icing',
-      'Classical cello mastery that saves the festival orchestra in the final 10 minutes',
-      'Fluent wood-lathe restoration learned from a beloved late grandfather',
-      'Unbeatable small-town trivia recall and emergency sleigh-harness repair',
-      'Secret conservatory-level handbell choreography capable of rallying an entire town square',
+      'Retired competitive figure-skating footwork',
+      'Heirloom sourdough and structural icing mastery',
+      'Conservatory-trained classical cello chops',
+      'Grandfather-taught antique wood-lathe restoration',
+      'Small-town trivia and emergency sleigh repair',
+      'Secret conservatory-level handbell choreography',
+      'Award-winning architectural gingerbread engineering',
+      'Lightning-fast holiday gift-wrapping and ribbon mastery',
     ],
     quirkyAnecdotes: [
       'Once won a regional gift-wrapping tournament using only twine and sheer Type-A willpower.',
@@ -789,80 +826,134 @@ export const CHRISTMAS_PACK: SeasonPack = {
     ],
     misunderstandings: [
       {
-        setup: 'At the 78-minute mark, she overhears a fragmented phone call outside the bakery.',
+        setup: 'Outside the bakery at minute 78, she overhears half of his phone call.',
         overheardFragment:
-          '"Once she signs the transfer tomorrow, we can finally clear out the old inn and move on."',
+          '"Once she leaves tomorrow, we can clear out the old place."',
         innocentTruth:
-          'He was actually talking about clearing out the storage attic to build her a surprise workshop studio.',
-      },
-      {
-        setup: 'Right before the tree lighting, he spots an outdated draft slide deck open on her laptop.',
-        overheardFragment:
-          'Slide 1 reads: "PHASE 1: LIQUIDATE TOWN ASSETS & EXIT BY DEC 26."',
-        innocentTruth:
-          "It was her boss's original brief—she had already emailed her resignation and written a full preservation plan.",
+          'He was actually clearing the attic to build her a surprise workshop studio.',
       },
       {
         setup: 'During the rehearsal gala, she sees him hugging a glamorous woman by the sleighs.',
         overheardFragment:
-          '"I can\'t believe we kept this secret from her all week—she\'s going to lose it!"',
+          '"I can\'t believe we kept this secret from her all week!"',
         innocentTruth:
-          "The woman is his sister, a celebrity pastry judge he secretly flew in to save the town's festival.",
+          'He was actually hugging his sister, a pastry judge flown in to save the festival.',
       },
       {
-        setup: 'Outside the gazebo during a snow squall, he catches only the tail end of her call with her assistant.',
+        setup: 'In the back room at minute 78, she spots a folded contract bearing his signature.',
         overheardFragment:
-          '"Book the 6 AM flight—there is nothing left for me to fix in this town."',
+          '"BUYOUT AGREEMENT — EFFECTIVE DECEMBER 25."',
         innocentTruth:
-          'She was flying back to Manhattan solely to pack up her apartment and ship her furniture up north for good.',
+          'He was actually buying out the corporate landlord himself to keep the shop local.',
       },
       {
-        setup: 'In the bookshop back room at minute 78, she spots a folded contract bearing his signature and a corporate logo.',
+        setup: 'Backstage before the finale, she overhears him whispering to the mayor.',
         overheardFragment:
-          'The top line reads: "BUYOUT AGREEMENT — EFFECTIVE DECEMBER 25."',
+          '"This whole arrangement was only meant to last until Christmas Eve."',
         innocentTruth:
-          'He was buying out the corporate landlord\'s lease himself so the historic storefront could stay in town hands forever.',
+          'He was actually talking about his barn lease—right before asking where to buy a ring.',
       },
       {
-        setup: 'Through the frosted diner window, he watches her hand an envelope to a sharply dressed stranger.',
+        setup: 'Outside the workshop, she catches him handing a thick envelope to a suited stranger.',
         overheardFragment:
-          '"Take the key and make sure nobody in town hears about this before midnight."',
+          '"Take the key and make sure she hears nothing before midnight."',
         innocentTruth:
-          'The stranger was a master clockmaker she hired to secretly restore his late grandfather\'s broken bell tower.',
+          'He was actually paying a clockmaker to restore her grandmother\'s broken heirloom chime.',
       },
       {
-        setup: 'Backstage before the handbell finale, she overhears him whispering to the mayor.',
+        setup: 'Through the frosted diner window, she overhears his voice over the kitchen pass.',
         overheardFragment:
-          '"This whole holiday arrangement was only ever supposed to last until Christmas Eve."',
+          '"She\'s just passing through—I\'m not letting her stay."',
         innocentTruth:
-          'He was talking about his temporary lease on the storage barn—right before asking the mayor where to buy a real engagement ring.',
+          'He was actually talking about a stray barn cat he was secretly adopting for her.',
       },
       {
-        setup: 'At the ski lodge porch, he catches a glimpse of her unsent text glowing on the counter.',
+        setup: 'Near the sleigh barn, she catches the tail end of his call with a realtor.',
         overheardFragment:
-          '"I never should have pretended I belonged here—tell them I\'m coming back."',
+          '"Pull the listing—I\'m done pretending this place has a future."',
         innocentTruth:
-          'The next sentence—cut off by the lock screen—was "...only to pack my boxes, because I\'m moving to town permanently."',
+          'He was actually canceling the workshop sale because she inspired him to stay.',
+      },
+      {
+        setup: 'By the town tree, she spots a half-read text glowing on his workbench.',
+        overheardFragment:
+          '"I never should have dragged her here—book the ticket tonight."',
+        innocentTruth:
+          'He was actually booking a surprise flight for her parents to attend the festival.',
+      },
+      {
+        setup: 'Outside the inn porch, she overhears him laughing with the festival coordinator.',
+        overheardFragment:
+          '"The whole romance angle was just to keep the council happy."',
+        innocentTruth:
+          'He was actually joking about the Victorian love-letter display he curated for the gazebo.',
+      },
+      {
+        setup: 'At the hardware counter, she catches only the last line of his call.',
+        overheardFragment:
+          '"By midnight tomorrow, her name comes off the door for good."',
+        innocentTruth:
+          'He was actually replacing her guest plaque with a hand-carved co-owner sign.',
+      },
+      {
+        setup: 'Behind the cocoa stand, she overhears him speaking urgently to the sheriff.',
+        overheardFragment:
+          '"If she learns who I really am, the whole deal collapses."',
+        innocentTruth:
+          'He was actually hiding that he anonymously funded the town\'s children\'s toy drive.',
+      },
+      {
+        setup: 'In the gazebo hallway, she sees him tucking a velvet box into a stranger\'s coat.',
+        overheardFragment:
+          '"Keep this hidden—she cannot see it before the midnight bells."',
+        innocentTruth:
+          'He was actually hiding the restored 1898 star topper so she could unveil it.',
+      },
+      {
+        setup: 'Outside the post office, she overhears him talking to a courier.',
+        overheardFragment:
+          '"Ship her things back to the city—nothing\'s left for her here."',
+        innocentTruth:
+          'He was actually returning her corporate loaner gear so she could start fresh in town.',
+      },
+      {
+        setup: 'At the skating rink, she catches him whispering to the innkeeper.',
+        overheardFragment:
+          '"Give me two days and I\'ll have her out of my hair."',
+        innocentTruth:
+          'He was actually talking about shipping his ice sculpture to the county fair.',
       },
     ],
     execNotesBySatire: {
       1: [
-        'Love the warmth here—can we add one more twinkly-light walk across the covered bridge before Act III?',
-        'Make sure the cocoa mugs look visibly steaming in every exterior shot.',
-        'The matchmaking companion tested at 99% approval in focus groups; give them two extra reaction shots.',
-        'Can we soften the snowstorm lighting by 10% so the wool coats really pop on HD televisions?',
+        'Love the warmth—add one more twinkly-light walk across the covered bridge before Act III.',
+        'Make sure every outdoor cocoa mug looks visibly steaming in golden-hour closeups.',
+        'The matchmaking companion tested at 99% approval; give them two extra reaction shots.',
+        'Soften the blizzard lighting by 10% so the crimson wool coats pop on HD screens.',
+        'Hold the almost-kiss for two extra beats before the town clock chimes on cue.',
+        'Ensure the vintage red pickup truck stays completely spotless despite the snowstorm.',
+        'Bump up the acoustic guitar swell when she finally puts away her city phone.',
+        'Add one heartfelt lantern-lighting shot of the whole town smiling in unison.',
       ],
       2: [
-        'Please confirm the coffee cups remain unmistakably empty when the leads gesture dramatically with them.',
-        'The love interest is wearing a coat in Scene 2—lose it, we need him inexplicably warm in a thin flannel.',
-        'Can the 78-minute misunderstanding be solved by a single 8-second clarifying sentence that nobody thinks to say?',
-        'Make sure her blowout stays 100% salon-fresh even during the "catastrophic" Act I blizzard.',
+        'Confirm the paper coffee cups remain unmistakably empty when leads gesture with them.',
+        'The love interest is wearing a coat in Scene 2—lose it, keep him in thin flannel.',
+        'Ensure the 78-minute misunderstanding stays solvable by one 8-second sentence nobody says.',
+        'Keep her blowout 100% salon-fresh even during the "catastrophic" Act I blizzard.',
+        'Make sure the town square has 40,000 fairy lights on a 1,200-person tax base.',
+        'Have the protagonist abandon a six-figure career without checking health-insurance logistics.',
+        'Verify zero slush appears on Main Street despite three days of continuous snowfall.',
+        'Add one dramatic flour smudge to her nose during the Act II baking montage.',
       ],
       3: [
-        'Legal says we cannot explicitly confirm the bearded handyman is Santa, only heavily imply he violates FAA airspace.',
-        "Increase the fiancé's villainy by 40%—have him kick a snowman while on speakerphone with Davos.",
-        'Budget note: we only have three bags of fake snow, so keep the blizzard strictly within a 6-foot radius of the leads.',
-        'Standards & Practices flagged the gazebo collapse as "too realistic"—replace it with an emotionally symbolic wreath drop.',
+        'Legal says we cannot confirm the handyman is Santa, only imply he violates FAA airspace.',
+        'Increase fiancé villainy by 40%—have him kick a snowman on speakerphone with Davos.',
+        'Budget note: we only have three bags of fake snow, so keep the blizzard 6 feet wide.',
+        'Standards & Practices flagged the gazebo collapse—swap in an emotionally symbolic wreath drop.',
+        'Make sure the matchmaking dog holds 51% voting shares in the historic inn by Act III.',
+        'Have the solo cello cue start audibly from behind a snowbank at exactly minute 78:00.',
+        'Confirm the love interest\'s open henley defies windchill and basic thermodynamics.',
+        'Cut the fiancé\'s apology—test audiences cheered loudest when his SUV got towed by a plow.',
       ],
     },
     bingoTropes: [
@@ -1198,6 +1289,240 @@ export const CHRISTMAS_PACK: SeasonPack = {
             cozy: 'After you, counselor. Merry Christmas.',
             winking: 'After you. Try not to slip on the single ornamental patch of black ice.',
             unhinged: 'Too late—{{companion}} already called the quorum. Merry Christmas, Madam Chairwoman!',
+          },
+        ],
+      },
+      {
+        id: 'fake-fiance-dinner',
+        sceneTitle: 'The Fake-Fiancé Family Dinner',
+        settingTemplate:
+          'INT. CANDLELIT DINING ROOM IN {{town}} - NIGHT. Gravy boats steam beneath twinkling garland. {{protagonist}} (in {{wardrobe}}) and {{loveInterest}} whisper furiously while {{elder}} rings a crystal glass for a toast.',
+        lines: [
+          {
+            speaker: 'A',
+            direction: 'smiling stiffly at the table, whispering through clenched teeth',
+            cozy: 'Thank you for playing along, {{loveInterest}}. Just nod when they ask how we met and keep it simple.',
+            winking: 'Remember the backstory: we met at an artisan bakery, NOT in a snowdrift ten minutes ago. Stop grinning.',
+            unhinged: 'Do NOT improvise! If my aunt finds out we met four hours ago over a rogue sled, she will summon the town notary!',
+          },
+          {
+            speaker: 'B',
+            direction: 'calmly passing the mashed potatoes, completely enjoying himself',
+            cozy: 'Relax, sweetheart. You dropped your scarf at {{landmark}}, I picked it up, and I was a goner.',
+            winking: 'Relax, darling. Nobody at this table questions a two-day engagement when the mashed potatoes are this good.',
+            unhinged: 'Too late—I just told your uncle we bonded over rescuing a three-legged reindeer and investing in {{town}} maple futures.',
+          },
+          {
+            speaker: 'A',
+            direction: 'kick-tapping his boot under the tablecloth',
+            cozy: 'You are weirdly good at this. Have you pretended to be someone\'s fiancé before?',
+            winking: 'Whoa, dial back the eye contact—you are selling this fake romance way too convincingly for Act I.',
+            unhinged: 'Maple futures?! Why is {{elder}} already engraving our monogram onto the holiday gravy boat?!',
+          },
+          {
+            speaker: 'B',
+            direction: 'resting an arm casually across the back of her chair',
+            cozy: 'Never. Turns out it\'s pretty easy to pretend I\'m lucky to be sitting next to you.',
+            winking: 'Just committing to the bit. Also, {{companion}} is sitting on my foot until I hold your hand.',
+            unhinged: 'Because under {{town}} hospitality law, sharing two helpings of stuffing legally binds us as co-chairs of {{festival}}.',
+          },
+          {
+            speaker: 'A',
+            direction: 'blushing slightly, reaching for her water glass',
+            cozy: 'Wait—did you actually mean that, or are we still performing for {{elder}}?',
+            winking: 'Careful. Keep talking like that and we\'ll accidentally trigger a third-act realization before dessert.',
+            unhinged: 'Hold everything—{{elder}} just asked to see the ring! What do I show them?!',
+          },
+          {
+            speaker: 'B',
+            direction: 'slipping a braided twine napkin ring onto her finger with a grin',
+            cozy: 'Tell them the real ring is being sized in the city. For tonight, this suits you better anyway.',
+            winking: 'Tell them it\'s minimalist sustainable twine. In {{town}}, nobody argues with rustic craftsmanship.',
+            unhinged: 'Tell them it\'s an heirloom 1847 moose-charter band. Meanwhile {{fiance}} is texting me legal cease-and-desists from the driveway.',
+          },
+          {
+            speaker: 'A',
+            direction: 'staring at the twine ring, smiling despite herself',
+            cozy: 'Honestly? It already feels warmer than anything {{fiance}} ever gave me.',
+            winking: 'Okay, fine—points for quick thinking. And zero points to {{fiance}} for skipping dinner for Aspen.',
+            unhinged: 'Wait—it actually fits?! Did {{companion}} size my ring finger while I was asleep in the sleigh?!',
+          },
+          {
+            speaker: 'B',
+            direction: 'clinking his cider glass softly against hers',
+            cozy: 'To surviving family dinner—and maybe staying for {{festival}}.',
+            winking: 'To the most legally dubious fake engagement in holiday-television history.',
+            unhinged: 'Don\'t ask questions you can\'t handle. Cheers to tax-advantaged small-town romance!',
+          },
+          {
+            speaker: 'A',
+            direction: 'clinking back as the table erupts in applause',
+            cozy: 'I think we might have fooled everyone, {{loveInterest}}.',
+            winking: 'We definitely fooled everyone—except maybe ourselves.',
+            unhinged: 'Great, now my cousin wants us to kiss under the chandelier or she forfeits her pie bet!',
+          },
+          {
+            speaker: 'B',
+            direction: 'leaning in with a teasing smile as a bell chimes outside',
+            cozy: 'Good thing I\'m a terrible liar when it comes to you.',
+            winking: 'Save it for minute 84—we still have to survive the 78-minute misunderstanding first.',
+            unhinged: 'Relax, the chandelier just flickered—that means the bearded handyman on the roof officially approves this merger.',
+          },
+        ],
+      },
+      {
+        id: 'last-rental-car',
+        sceneTitle: 'The Last Rental Car at the Airport',
+        settingTemplate:
+          'INT. REGIONAL AIRPORT RENTAL COUNTER - SNOWY NIGHT. Every flight board flashes CANCELED. {{protagonist}} (in {{wardrobe}}) and {{loveInterest}} both slam their hands onto the last set of SUV keys at the exact same second.',
+        lines: [
+          {
+            speaker: 'A',
+            direction: 'gripping the key fob like a championship trophy',
+            cozy: 'Excuse me—I reserved this compact sedan three weeks ago, and I have to reach {{town}} by morning.',
+            winking: 'Back off, flannel. I have Platinum status, zero patience, and a carry-on full of emergency heels.',
+            unhinged: 'Release the key fob! Every flight is grounded, {{fiance}} just ditched me for Aspen, and I am one canceled shuttle away from screaming!',
+          },
+          {
+            speaker: 'B',
+            direction: 'holding the other end of the keychain, completely unfazed',
+            cozy: 'Funny—I\'m headed straight to {{town}} too. And trust me, you do not want to drive that pass alone.',
+            winking: 'Hate to break it to you, city girl, but my hand hit the counter first—and you\'re wearing leather soles in a blizzard.',
+            unhinged: 'First of all, this is a 2019 hatchback with summer tires. Second, {{town}} is six hundred miles away and I packed emergency shortbread.',
+          },
+          {
+            speaker: 'A',
+            direction: 'squinting at the blizzard howling outside the sliding doors',
+            cozy: 'Wait... you\'re really going to {{town}}? For {{festival}}?',
+            winking: 'Let me guess: we split the drive, argue for three hundred miles, and end up snowed in at a charming inn?',
+            unhinged: 'Hold on—you brought shortbread to an airport standoff? Who ARE you, a flannel-clad wizard?!',
+          },
+          {
+            speaker: 'B',
+            direction: 'tossing her the keys with an easy grin',
+            cozy: 'I\'ll split the gas and load your bags—on one condition: I pick the holiday playlist.',
+            winking: 'Only if you promise not to take a single work call once we cross the county line.',
+            unhinged: 'I\'m the only guy in Terminal B who owns an ice scraper. Split the rental, and I won\'t mention your absurdly empty coffee cup.',
+          },
+          {
+            speaker: 'A',
+            direction: 'catching the keys, eyeing him warily',
+            cozy: 'Deal. Strictly two strangers sharing a ride. No small talk, no detours.',
+            winking: 'Fine. Strictly platonic carpool. And if you start talking about "slowing down," I\'m pulling over.',
+            unhinged: 'Fine! Strictly tactical road trip! If we hit a two-inch snowdrift and end up at a single-room B&B, I am suing Hertz!',
+          },
+          {
+            speaker: 'B',
+            direction: 'hoisting her designer suitcase effortlessly with one hand',
+            cozy: 'You pack heavy for a forty-eight-hour trip. Let\'s beat the plows out of here.',
+            winking: 'Relax—we\'re definitely hitting a snowdrift by mile ninety, and the innkeeper is going to be suspiciously cheerful.',
+            unhinged: 'Bad news: the clerk just winked at me and handed over a complimentary sprig of mistletoe. We are already doomed.',
+          },
+          {
+            speaker: 'A',
+            direction: 'hurrying after him toward the snowy parking deck',
+            cozy: 'Wait—are you seriously walking into a blizzard without a real winter coat?',
+            winking: 'Excuse me, where is your jacket? How are you immune to windchill in that shirt?',
+            unhinged: 'Are you wearing an open henley in twelve-degree wind?! What kind of small-town reactor is powering your torso?!',
+          },
+          {
+            speaker: 'B',
+            direction: 'opening the passenger door and brushing snow off the roof',
+            cozy: 'Years of {{town}} winters. Hop in—I already turned the seat warmers on for you.',
+            winking: 'Trade secret. Now hop in before the narrator starts playing upbeat acoustic guitar.',
+            unhinged: 'Pure Vermont flannel thermodynamics. Buckle up—{{companion}} somehow stowed away in the backseat with a thermos of cider.',
+          },
+          {
+            speaker: 'A',
+            direction: 'climbing in, softening as warm air hits her face',
+            cozy: 'Okay... maybe splitting this car wasn\'t the worst idea after all.',
+            winking: 'Seat warmers AND cider? Great. I\'m going to fall in love by exit 42.',
+            unhinged: 'A stowaway dog with hot cider?! Fine, drive—just keep us out of any suspiciously magical covered bridges!',
+          },
+          {
+            speaker: 'B',
+            direction: 'shifting into drive as sleigh bells jingle on the radio',
+            cozy: 'Buckle up, {{protagonist}}. Welcome to the scenic route.',
+            winking: 'No promises. Next stop: {{landmark}}—assuming the blizzard cooperates.',
+            unhinged: 'Too late—the GPS just rerouted us straight to {{landmark}} and locked the doors. Merry Christmas!',
+          },
+        ],
+      },
+      {
+        id: 'hot-mic-exposure',
+        sceneTitle: 'The Hot-Mic Fiancé Exposure',
+        settingTemplate:
+          'EXT. {{landmark}} STAGE - CHRISTMAS EVE NIGHT. The whole town gathers for {{festival}}. {{fiance}}\'s booming voice echoes across the square from a forgotten hot mic while {{protagonist}} (in {{wardrobe}}) and {{loveInterest}} listen in disbelief.',
+        lines: [
+          {
+            speaker: 'A',
+            direction: 'freezing mid-step as the PA speakers crackle to life',
+            cozy: 'Wait... is that {{fiance}} on the loudspeaker? Did he just say he never cared about {{town}}?',
+            winking: 'Oh, brilliant—{{fiance}} left his lapel mic on while monologuing his entire villain plan to the whole zip code.',
+            unhinged: 'HOLD EVERYTHING! Did {{fiance}} just brag over the gazebo PA about launching a surge-priced snow app called Flake+?!',
+          },
+          {
+            speaker: 'B',
+            direction: 'folding his arms beside the soundboard, eyebrows raised',
+            cozy: 'He didn\'t know the switch was live. Listen—he\'s telling his partner to pull the plug on {{festival}}.',
+            winking: 'Classic third-act hot mic. And look—{{companion}} is literally sitting on the mute button so nobody can turn it off.',
+            unhinged: 'Not only is the mic live, {{elder}} just patched it into Channel 4 News and the municipal tornado siren!',
+          },
+          {
+            speaker: 'A',
+            direction: 'slipping the engagement ring cleanly off her finger',
+            cozy: 'I can\'t believe I almost built a life with him. He was willing to ruin everything these people love.',
+            winking: 'Well, that solves our morality dilemma cleanly! Zero guilt—I am returning this ring in record time.',
+            unhinged: 'That is IT! He mocked the handbells, insulted the cider, and tried to bulldoze {{landmark}}! Hold my cocoa!',
+          },
+          {
+            speaker: 'B',
+            direction: 'taking her mug with a proud, steady smile',
+            cozy: 'You don\'t have to face him alone, {{protagonist}}. I\'m right behind you.',
+            winking: 'Go get him. The whole town is already booing in crisp four-part harmony.',
+            unhinged: 'Go finish him! The snowplow driver is already backing up to tow his leased SUV straight to the county line!',
+          },
+          {
+            speaker: 'A',
+            direction: 'marching back from the stage wing, dusting off her mittens',
+            cozy: 'Done. I handed him the ring, told him to leave {{town}}, and meant every word.',
+            winking: 'Ring returned, speech delivered, and he slipped on the single patch of black ice on his way out.',
+            unhinged: 'Done! I dropped the ring straight into his titanium bone-broth flask and watched {{companion}} chase him off the gazebo!',
+          },
+          {
+            speaker: 'B',
+            direction: 'handing her back the warm mug, eyes shining',
+            cozy: 'How do you feel, {{protagonist}}?',
+            winking: 'Not gonna lie—that was the cleanest breakup in Countdown to Christmas history.',
+            unhinged: 'Incredible work. You just achieved a 100% audience approval rating and cleared Standards & Practices in one move.',
+          },
+          {
+            speaker: 'A',
+            direction: 'taking a deep breath of crisp night air, smiling wide',
+            cozy: 'Lighter than I\'ve felt in years. Now—how many minutes do we have to save {{festival}}?',
+            winking: 'Surprisingly great. Now let\'s rescue {{festival}} before the 90-second countdown clock hits zero.',
+            unhinged: 'Unstoppable! Now give me ninety seconds, a spool of garland, and zero corporate synergy!',
+          },
+          {
+            speaker: 'B',
+            direction: 'gesturing toward the cheering crowd beneath the fairy lights',
+            cozy: 'Just enough time for a Christmas Eve miracle—if you\'ll stay beside me.',
+            winking: 'Ninety seconds flat—and right on schedule, the single theatrical snowflake just dropped.',
+            unhinged: 'Ninety seconds! Plus the bearded handyman on the roof just paused time for us, so take your bow!',
+          },
+          {
+            speaker: 'A',
+            direction: 'stepping close, taking both his hands in hers',
+            cozy: 'I\'m not going back to the city, {{loveInterest}}. I\'m right where I belong.',
+            winking: 'Forget the corner office. Tell me this town has room for one more stubborn resident.',
+            unhinged: 'Cancel my Monday merger! I\'m staying in {{town}} to co-chair every festival with you and a legally empowered dog!',
+          },
+          {
+            speaker: 'B',
+            direction: 'pulling her close as snow drifts over the glowing square',
+            cozy: 'Welcome home, {{protagonist}}. Merry Christmas.',
+            winking: 'Welcome home. Now let\'s wrap this up before the credits roll.',
+            unhinged: 'Welcome home, partner! Cue the four-part choir and roll the closing credits!',
           },
         ],
       },

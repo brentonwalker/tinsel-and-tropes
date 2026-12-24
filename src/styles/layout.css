@@ -173,6 +173,31 @@
   visibility: visible;
 }
 
+@media (max-width: 1279px) {
+  .masthead-inner {
+    padding: 10px 16px;
+    gap: 10px;
+  }
+
+  .brand-subtitle {
+    display: none;
+  }
+
+  .season-switcher {
+    gap: 3px;
+    padding: 3px;
+  }
+
+  .season-pill {
+    padding: 5px 9px;
+    font-size: 0.78rem;
+  }
+
+  .season-soon-badge {
+    display: none;
+  }
+}
+
 /* --- Masthead Right Utilities --- */
 .masthead-utilities {
   display: inline-flex;

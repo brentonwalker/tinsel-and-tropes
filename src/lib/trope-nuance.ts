@@ -412,22 +412,22 @@ function getFianceNuance(levers: MovieLevers): TropeSliderNuance {
     crisis === 'save-the-toy-factory'
   ) {
     const tiers: Record<number, string> = {
-      1: '1 · Amicable City Match',
-      2: '2 · Polite Mutual Split',
-      3: '3 · Pompous Ultimatum',
-      4: '4 · Secret Demolition Filing',
+      1: '1 · Cold-Hearted Dealbreaker',
+      2: '2 · Selfish Betrayal',
+      3: '3 · Ultimatum Villain',
+      4: '4 · Holiday Saboteur',
       5: '5 · Christmas Eve Bulldozer',
     };
     const hints: Record<number, string> = {
-      1: 'Decent finance partner—an honest, mature mutual breakup before any romance.',
-      2: 'Well-meaning but mismatched; they part kindly on a heart-to-heart call.',
-      3: 'Issues a smug city ultimatum and ends the engagement first via voicemail.',
-      4: 'Secretly files demolition permits—exposed at Minute 78, ring returned on the spot.',
-      5: 'Brings bulldozers on Christmas Eve—exposed at Minute 78 for an instant ring return.',
+      1: 'Admits the engagement is purely for managing-partner optics—ring returned immediately.',
+      2: 'Secretly lists her late grandmother’s heirloom property with a broker behind her back.',
+      3: 'Delivers a cruel public ultimatum at the square and dumps her by voicemail.',
+      4: 'Secretly files Christmas Eve demolition permits—exposed on a hot mic, ring returned.',
+      5: 'Arrives with bulldozers on Christmas Eve to build a luxury parking cube.',
     };
     return {
       label: 'Corporate Villainy',
-      leftLabel: 'Amicable Split',
+      leftLabel: 'Cold-Hearted',
       rightLabel: 'Christmas Eve Bulldozer',
       valueLabel: tiers[fianceAwfulness] ?? String(fianceAwfulness),
       effectHint: hints[fianceAwfulness] ?? hints[3],
@@ -442,22 +442,22 @@ function getFianceNuance(levers: MovieLevers): TropeSliderNuance {
     crisis === 'fake-dating-holidays'
   ) {
     const tiers: Record<number, string> = {
-      1: '1 · Amicable PR Split',
-      2: '2 · Respectful Parting',
-      3: '3 · Smug Text Breakup',
-      4: '4 · Leaks the Secret Story',
+      1: '1 · Cold-Hearted Dealbreaker',
+      2: '2 · Selfish Betrayal',
+      3: '3 · Ultimatum Villain',
+      4: '4 · Holiday Saboteur',
       5: '5 · Paparazzi Ambush',
     };
     const hints: Record<number, string> = {
-      1: 'Polite city partner—mature mutual breakup before any small-town sparks.',
-      2: 'Realizes over a kind call that they want totally different chapters.',
-      3: 'Calls off the engagement first via a pompous text about "brand alignment."',
-      4: 'Secretly leaks her draft/identity to tabloids—exposed at Minute 78, ring returned.',
-      5: 'Stages a Christmas Eve paparazzi ambush—ring handed back on the spot.',
+      1: 'Secretly books a solo Aspen ski trip and calls her hometown a "quaint waste of time."',
+      2: 'Mocks the locals on an open speakerphone call because "sentimentality hurts our brand."',
+      3: 'Hijacks the town mic with a cruel ultimatum and ends it by voicemail.',
+      4: 'Leaks her secret story and bribes the festival judge behind her back.',
+      5: 'Stages a Christmas Eve paparazzi ambush and launches surge-priced snow app "Flake+."',
     };
     return {
       label: 'Publicity & Ego Villainy',
-      leftLabel: 'Amicable Split',
+      leftLabel: 'Cold-Hearted',
       rightLabel: 'Paparazzi Ambush',
       valueLabel: tiers[fianceAwfulness] ?? String(fianceAwfulness),
       effectHint: hints[fianceAwfulness] ?? hints[3],
@@ -471,22 +471,22 @@ function getFianceNuance(levers: MovieLevers): TropeSliderNuance {
     crisis === 'bakeoff-showdown'
   ) {
     const tiers: Record<number, string> = {
-      1: '1 · Polite Food Critic',
-      2: '2 · Mutual Kitchen Split',
-      3: '3 · Voicemail Ultimatum',
-      4: '4 · Franchises Grandma’s Pie',
+      1: '1 · Cold-Hearted Dealbreaker',
+      2: '2 · Selfish Betrayal',
+      3: '3 · Ultimatum Villain',
+      4: '4 · Holiday Saboteur',
       5: '5 · Proofing-Oven Saboteur',
     };
     const hints: Record<number, string> = {
-      1: 'Polite partner who prefers minimalist dining; amicable mutual breakup first.',
-      2: 'Honest heart-to-heart call reveals they want different worlds—zero cheating.',
-      3: 'Delivers a pompous ultimatum over homemade pie and breaks it off first.',
-      4: 'Secretly sells Grandma’s recipe—exposed at Minute 78, ring returned on the spot.',
-      5: 'Unplugs the proofing oven on Christmas Eve—exposed at Minute 78, instant ring return.',
+      1: 'Cancels her family’s Christmas Eve dinner to host a rival hedge-fund client.',
+      2: 'Cancels the town’s charity catering order to steal the chef for his yacht party.',
+      3: 'Delivers a cruel public ultimatum at the bake-off and dumps her by voicemail.',
+      4: 'Bribes the regional bake-off judge to disqualify the town right before the finale.',
+      5: 'Unplugs the proofing oven on Christmas Eve and tries to trademark Grandma’s recipe.',
     };
     return {
       label: 'Culinary Snobbery & Sabotage',
-      leftLabel: 'Amicable Split',
+      leftLabel: 'Cold-Hearted',
       rightLabel: 'Oven Saboteur',
       valueLabel: tiers[fianceAwfulness] ?? String(fianceAwfulness),
       effectHint: hints[fianceAwfulness] ?? hints[3],
@@ -499,47 +499,47 @@ function getFianceNuance(levers: MovieLevers): TropeSliderNuance {
     crisis === 'royal-coronation'
   ) {
     const tiers: Record<number, string> = {
-      1: '1 · Courteous Diplomat',
-      2: '2 · Amicable Farewell',
-      3: '3 · Snobbish Ultimatum',
-      4: '4 · Scheming Viscount',
+      1: '1 · Cold-Hearted Dealbreaker',
+      2: '2 · Selfish Betrayal',
+      3: '3 · Ultimatum Villain',
+      4: '4 · Holiday Saboteur',
       5: '5 · Christmas Eve Coup',
     };
     const hints: Record<number, string> = {
-      1: 'Courteous city match—honest, amicable mutual breakup before any royal kiss.',
-      2: 'Polite farewell call wishing her happiness before the coronation ball.',
-      3: 'Breaks off the engagement first via a pompous message mocking village life.',
-      4: 'Conspires to rig the 1742 treaty—exposed at Minute 78, ring handed back on the spot.',
-      5: 'Attempts a Christmas Eve palace sabotage—exposed at Minute 78 for instant justice.',
+      1: 'Admits he only wants the engagement to impress his country-club peers.',
+      2: 'Orders her to choose his gala over the struggling village before midnight.',
+      3: 'Issues a cruel public ultimatum mocking village life and ends it by voicemail.',
+      4: 'Conspires behind her back to sabotage the 1742 holiday treaty before midnight.',
+      5: 'Stages a Christmas Eve coup to rebrand the royal square "Synergy Plaza™."',
     };
     return {
       label: 'Aristocratic Scheming',
-      leftLabel: 'Courteous Split',
+      leftLabel: 'Cold-Hearted',
       rightLabel: 'Palace Coup Energy',
       valueLabel: tiers[fianceAwfulness] ?? String(fianceAwfulness),
       effectHint: hints[fianceAwfulness] ?? hints[3],
     };
   }
 
-  // Default Fiancé Awfulness (covers ER Doctor, Appraiser, Roadtrip, Missing Heirloom, Firefighter, Ski Patrol, etc.)
+  // Default Fiancé Awfulness
   const defaultTiers: Record<number, string> = {
-    1: '1 · Amicable Mutual Split',
-    2: '2 · Kind Heart-to-Heart',
-    3: '3 · Pompous Ultimatum',
-    4: '4 · Secret Festival Sabotage',
-    5: '5 · Christmas Eve Bulldozer',
+    1: '1 · Cold-Hearted Dealbreaker',
+    2: '2 · Selfish Betrayal',
+    3: '3 · Ultimatum Villain',
+    4: '4 · Holiday Saboteur',
+    5: '5 · Peak Supervillain',
   };
   const defaultHints: Record<number, string> = {
-    1: 'Zero cheating: an amicable, grown-up mutual breakup before any romance.',
-    2: 'Honest heart-to-heart call where both wish each other well before Act III.',
-    3: 'Delivers a pompous ultimatum or ends it first via text/voicemail.',
-    4: 'Commits secret holiday sabotage—exposed at Minute 78, ring returned on the spot.',
-    5: 'Diabolical Christmas Eve demolition plot exposed at Minute 78—instant ring return.',
+    1: 'Grounded real-world cruelty—solo Aspen trip or calling her hometown a waste of time.',
+    2: 'Selfish betrayal—chooses his country-club gala or mocks locals on speakerphone.',
+    3: 'Delivers a cruel public ultimatum at the square and dumps her by voicemail.',
+    4: 'Secretly files demolition permits or bribes the festival judge behind her back.',
+    5: 'Christmas Eve bulldozers, "Flake+" snow subscriptions, and "Synergy Plaza™" chaos.',
   };
   return {
     label: 'Fiancé Awfulness',
-    leftLabel: 'Amicable Split',
-    rightLabel: 'Diabolical Villain',
+    leftLabel: 'Cold-Hearted',
+    rightLabel: 'Peak Supervillain',
     valueLabel: defaultTiers[fianceAwfulness] ?? String(fianceAwfulness),
     effectHint: defaultHints[fianceAwfulness] ?? defaultHints[3],
   };

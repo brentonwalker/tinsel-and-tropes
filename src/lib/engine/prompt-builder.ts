@@ -20,34 +20,47 @@ const MAGIC_LABELS: Record<number, string> = {
 };
 
 const FIANCE_LABELS: Record<number, string> = {
-  1: '1/5 (Polite & Mutually Incompatible)',
-  2: '2/5 (Mildly Dismissive & Over-Scheduled)',
-  3: '3/5 (Condescending Corporate Pivoter)',
-  4: '4/5 (Actively Sabotaging the Town)',
-  5: '5/5 (Full Christmas-Eve Bulldozer Villain)',
+  1: '1/5 (Cold-Hearted Dealbreaker — grounded real-world cruelty)',
+  2: '2/5 (Selfish Betrayal — puts ego/status over her and the town)',
+  3: '3/5 (Ultimatum Villain — public ultimatum & voicemail breakup)',
+  4: '4/5 (Holiday Saboteur — secret demolition permits or bribes)',
+  5: '5/5 (Peak Supervillain — Christmas-Eve bulldozers & Flake+)',
+};
+
+const FIANCE_STATUS_BY_LEVEL: Record<number, string> = {
+  1: 'COLD-HEARTED DEALBREAKER',
+  2: 'SELFISH BETRAYAL',
+  3: 'ULTIMATUM VILLAIN',
+  4: 'HOLIDAY SABOTEUR',
+  5: 'UNREDEEMABLE VILLAIN',
 };
 
 function getFianceMoralityDirective(
   fianceAwfulness: number,
   fianceName: string
 ): string {
-  if (fianceAwfulness <= 2) {
-    return `MANDATORY BREAKUP RULE (Fiancé Awfulness ${fianceAwfulness}/5 — Decent Partner): The protagonist NEVER cheats on ${fianceName}. Act II or early Act III MUST include an amicable, mature mutual breakup (e.g., an honest heart-to-heart call where both realize they want different lives and wish each other well) BEFORE any romantic commitment or snowfall kiss with the love interest. OMIT \`fianceVillainArc\` (leave it undefined).`;
+  const level = Math.max(1, Math.min(5, Math.round(fianceAwfulness)));
+  const statusLabel = FIANCE_STATUS_BY_LEVEL[level] ?? 'ULTIMATUM VILLAIN';
+
+  if (level <= 2) {
+    return `MANDATORY UNREDEEMABLE DEALBREAKER (Fiancé Awfulness ${level}/5 — ${statusLabel}): The protagonist NEVER cheats, and there are NO polite/amicable breakups. ${fianceName} MUST commit a grounded, believable, unredeemable betrayal (e.g., secretly booking a solo Aspen ski trip, admitting he only wants the engagement for managing-partner optics, or secretly listing her grandmother's heirloom property) so the protagonist is 100% justified in returning the ring before any snowfall kiss. ALWAYS populate \`fianceVillainArc\` with \`statusLabel: "${statusLabel}"\` and ultra-crisp 10–18 word beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`;
   }
-  if (fianceAwfulness === 3) {
-    return `MANDATORY BREAKUP RULE (Fiancé Awfulness 3/5 — Pompous Ultimatum): The protagonist NEVER cheats on ${fianceName}. In Act II, ${fianceName} MUST deliver a pompous ultimatum or break off the engagement first via text/voicemail BEFORE the protagonist and love interest get together or kiss. You MUST populate \`fianceVillainArc\` with \`statusLabel: "ULTIMATUM FIANCÉ"\` and a crisp 1-sentence unredeemable 3-beat arc (\`theCrime\`, \`caughtRedHanded\`, \`karmicExit\`).`;
+  if (level === 3) {
+    return `MANDATORY UNREDEEMABLE DEALBREAKER (Fiancé Awfulness 3/5 — ${statusLabel}): The protagonist NEVER cheats. ${fianceName} MUST deliver a cruel public ultimatum at the town square and dump her by voicemail when she refuses to abandon the town. ALWAYS populate \`fianceVillainArc\` with \`statusLabel: "${statusLabel}"\` and ultra-crisp 10–18 word beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`;
   }
-  return `MANDATORY BREAKUP RULE (Fiancé Awfulness ${fianceAwfulness}/5 — Diabolical Holiday Crime): The protagonist NEVER cheats. ${fianceName} MUST commit an explicitly diabolical holiday crime (secretly filing demolition permits, sabotaging the festival/oven, or trying to bulldoze the historic inn/bookshop on Christmas Eve) which is exposed at Minute 78, prompting the protagonist to hand back the engagement ring on the spot BEFORE any snowfall kiss with the love interest. You MUST populate \`fianceVillainArc\` with \`statusLabel: "UNREDEEMABLE VILLAIN"\` and a crisp 1-sentence unredeemable 3-beat arc (\`theCrime\`, \`caughtRedHanded\`, \`karmicExit\`).`;
+  return `MANDATORY UNREDEEMABLE DEALBREAKER (Fiancé Awfulness ${level}/5 — ${statusLabel}): The protagonist NEVER cheats. ${fianceName} MUST commit an unmistakable holiday sabotage or peak supervillain scheme (secretly filing demolition permits, bribing the judge, arriving with Christmas Eve bulldozers, or launching "Flake+" surge-priced snow) exposed before the finale so she hands back the ring on the spot. ALWAYS populate \`fianceVillainArc\` with \`statusLabel: "${statusLabel}"\` and ultra-crisp 10–18 word beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`;
 }
 
 /**
  * Compiles the system and user prompts for the Vercel AI SDK structured output call.
- * Enforces anti-cliché rules, familyCast names, strict holiday-romance morality,
- * and LOCKED CANON verbatim preservation.
+ * Enforces anti-cliché rules, familyCast names, strict unredeemable-fiancé morality,
+ * tight party-game word budgets, and LOCKED CANON verbatim preservation.
  */
 export function buildTreatmentPrompts(bible: StoryBible): CompiledPrompt {
   const { pack, levers } = bible;
   const satireTier = Math.max(1, Math.min(3, levers.satireLevel)) as 1 | 2 | 3;
+  const level = Math.max(1, Math.min(5, Math.round(levers.fianceAwfulness)));
+  const statusLabel = FIANCE_STATUS_BY_LEVEL[level] ?? 'ULTIMATUM VILLAIN';
   const [protagonist, loveInterest, fiance, elder, companion] = bible.characters;
   const moralityDirective = getFianceMoralityDirective(
     levers.fianceAwfulness,
@@ -60,21 +73,26 @@ export function buildTreatmentPrompts(bible: StoryBible): CompiledPrompt {
     '## TONE CALIBRATION',
     pack.promptGuidance.toneBySatireLevel[satireTier],
     '',
-    '## STRICT MORALITY RULE: NO CHEATING UNLESS DIABOLICAL',
-    '- The protagonist NEVER cheats on a decent fiancé.',
-    '- When Fiancé Awfulness <= 2: Act II / Act III MUST include an amicable, mature mutual breakup (an honest heart-to-heart call where both realize they want different lives and wish each other well) BEFORE any romantic commitment or snowfall kiss with the love interest. OMIT `fianceVillainArc`.',
-    '- When Fiancé Awfulness === 3: The fiancé MUST deliver a pompous ultimatum or break off the engagement first via text/voicemail BEFORE the protagonist and love interest get together. Populate `fianceVillainArc` with `statusLabel: "ULTIMATUM FIANCÉ"` and a crisp, unredeemable 3-beat arc (`theCrime`, `caughtRedHanded`, `karmicExit`).',
-    '- When Fiancé Awfulness >= 4: The fiancé MUST commit an explicitly diabolical holiday crime (secretly filing demolition permits, sabotaging the festival/oven, trying to bulldoze the historic inn/bookshop on Christmas Eve) exposed at Minute 78, prompting the protagonist to hand back the ring on the spot BEFORE the snowfall kiss. Populate `fianceVillainArc` with `statusLabel: "UNREDEEMABLE VILLAIN"` and a crisp, unmistakable, unredeemable 3-beat arc (`theCrime`, `caughtRedHanded`, `karmicExit`).',
+    '## STRICT MORALITY RULE: UNREDEEMABLE FIANCÉ DEALBREAKER (ALL LEVELS 1–5)',
+    '- The protagonist NEVER cheats, and NEVER breaks up with a sweet/polite partner.',
+    '- At EVERY Fiancé Awfulness level (1 through 5), the fiancé MUST commit an unmistakable, unredeemable dealbreaker (scaled from grounded cozy cruelty at 1–2, to cruel ultimatum at 3, to holiday sabotage/supervillainy at 4–5) that justifies returning the ring before any snowfall kiss.',
+    `- ALWAYS populate \`fianceVillainArc\` with \`statusLabel: "${statusLabel}"\` and ultra-crisp 10–18 word beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`,
+    '- ZERO REPETITION: Do NOT repeat the breakup or ring-return across Act II, Minute 78, Act III, and the Climax Scene. Let Act II show rising romance + subtle warning signs; let `fianceVillainArc` own the 3-beat dealbreaker & breakup; let Minute 78 focus purely on the overheard misunderstanding between the two leads; and let Act III & Climax focus cleanly on the festival save and snowfall kiss.',
     '',
-    '## HARD RULES',
+    '## HARD RULES & PARTY-GAME WORD BUDGETS',
     `- NEVER use any banned cliché town names: ${pack.promptGuidance.bannedCliches.join(', ')}.`,
-    `- Keep the rating strictly "TV-G" and the networkBadge "${pack.badgeText}".`,
+    `- Keep the rating strictly "TV-G" and the networkBadge "${bible.networkBadge}".`,
+    '- Every word on screen is expensive—hit these exact readability budgets:',
+    '  * `logline`: 22–34 words (1 punchy, vivid sentence — NO run-ons).',
+    '  * `acts.act1`, `acts.act2`, `acts.act3`: 22–36 words each (2 crisp sentences max).',
+    '  * `acts.misunderstanding78Min`: 26–42 words (Sentence 1: overheard quote by the love interest + her dramatic exit. Sentence 2: the 1-line innocent truth).',
+    '  * `standoutScenes[].description`: 24–38 words each (vivid, visual, zero bloated clauses).',
+    '  * `fianceVillainArc` fields (`theCrime`, `caughtRedHanded`, `karmicExit`): 10–18 words each.',
     '- Maintain razor-sharp continuity across the entire treatment:',
-    '  * Keep each act (`act1`, `act2`, `misunderstanding78Min`, `act3`) punchy and readable in full: ~28–45 words each, 2 crisp sentences max.',
     '  * The protagonist\'s `secretTalent` MUST pay off to save the festival in Act III.',
     '  * The matchmaking companion MUST actively interfere in Act II or Act III.',
-    '  * The 78-minute misunderstanding MUST feel hilariously solvable in 10 seconds.',
-    '  * The 10-line Cold Read Script MUST be punchy, alternating A/B dialogue built to be read aloud at a family table (and when satireLevel is 3, make it truly laugh-out-loud, deadpan, unhinged Hallmark-logic gold).',
+    '  * The 78-minute misunderstanding MUST be spoken/written by the love interest, overheard by the protagonist, and solvable in 10 seconds.',
+    '  * The 10-line Cold Read Script MUST be punchy, alternating A/B dialogue built to be read aloud at a family table.',
     '  * The bingoCard MUST contain exactly 9 tiles (ids "bingo-0" through "bingo-8") where index 4 ("bingo-4") has `isFreeSpace: true`.',
     `- Weave in visual motifs naturally: ${pack.promptGuidance.visualMotifs.join('; ')}.`,
   ].join('\n');
@@ -127,7 +145,7 @@ export function buildTreatmentPrompts(bible: StoryBible): CompiledPrompt {
     `- Central Crisis: ${bible.crisisSummary}`,
     `- Flannel Density: ${FLANNEL_LABELS[levers.flannelDensity] ?? levers.flannelDensity}`,
     `- Magical Realism: ${MAGIC_LABELS[levers.magicalRealism] ?? levers.magicalRealism} — Beat: ${bible.magicalBeat}`,
-    `- Fiancé Awfulness: ${FIANCE_LABELS[levers.fianceAwfulness] ?? levers.fianceAwfulness} — Scheme: ${bible.fianceScheme}`,
+    `- Fiancé Awfulness: ${FIANCE_LABELS[levers.fianceAwfulness] ?? levers.fianceAwfulness} — Dealbreaker: ${bible.fianceScheme}`,
     `- ${moralityDirective}`,
     `- 78-Minute Misunderstanding Seed: ${bible.misunderstanding.setup} Overheard: ${bible.misunderstanding.overheardFragment} Truth: ${bible.misunderstanding.innocentTruth}`,
     '',
@@ -147,19 +165,15 @@ export function buildTreatmentPrompts(bible: StoryBible): CompiledPrompt {
     promptSections.push('', '## LOCKED CANON (DO NOT MODIFY)', ...lockedLines);
   }
 
-  const villainArcRequirement =
-    levers.fianceAwfulness >= 3
-      ? `- Populate \`fianceVillainArc\` with \`statusLabel: "${levers.fianceAwfulness === 3 ? 'ULTIMATUM FIANCÉ' : 'UNREDEEMABLE VILLAIN'}"\` and 1-sentence beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`
-      : '- Omit `fianceVillainArc` (fiancé is amicable at Fiancé Awfulness <= 2).';
-
   promptSections.push(
     '',
     '## OUTPUT REQUIREMENTS',
-    '- Keep `acts.act1`, `acts.act2`, `acts.misunderstanding78Min`, and `acts.act3` concise and punchy (~28–45 words each, 2 crisp sentences max).',
-    villainArcRequirement,
-    '- Write 3 standoutScenes labeled "The Meet-Cute", "The Montage", and "The Festival Climax".',
+    '- Keep `logline` to 22–34 words (1 punchy sentence).',
+    '- Keep `acts.act1`, `acts.act2`, and `acts.act3` to 22–36 words each (2 crisp sentences max), and `acts.misunderstanding78Min` to 26–42 words.',
+    `- ALWAYS populate \`fianceVillainArc\` with \`statusLabel: "${statusLabel}"\` and 10–18 word beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`,
+    '- Write 3 standoutScenes labeled "The Meet-Cute", "The Montage", and "The Festival Climax" (24–38 words per description).',
     '- Write a 10-line coldReadScript between roleA (protagonist) and roleB (love interest) that references the town, festival, and wardrobe.',
-    '- Write 3 funny network execNotes tailored to the satire level.',
+    '- Write 3 funny 1-line network execNotes tailored to the satire level.',
     '- Produce a 9-square bingoCard (bingo-0..bingo-8) tailored to this movie, with bingo-4 as the Free Space (`isFreeSpace: true`).'
   );
 
