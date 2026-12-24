@@ -1,3 +1,4 @@
+import { getPronouns, type ResolvedGender } from './pronouns';
 import type { StoryBible } from './seed-engine';
 
 export interface CompiledPrompt {
@@ -21,7 +22,7 @@ const MAGIC_LABELS: Record<number, string> = {
 
 const FIANCE_LABELS: Record<number, string> = {
   1: '1/5 (Cold-Hearted Dealbreaker — grounded real-world cruelty)',
-  2: '2/5 (Selfish Betrayal — puts ego/status over her and the town)',
+  2: '2/5 (Selfish Betrayal — puts ego/status over the protagonist and town)',
   3: '3/5 (Ultimatum Villain — public ultimatum & voicemail breakup)',
   4: '4/5 (Holiday Saboteur — secret demolition permits or bribes)',
   5: '5/5 (Peak Supervillain — Christmas-Eve bulldozers & Flake+)',
@@ -35,37 +36,71 @@ const FIANCE_STATUS_BY_LEVEL: Record<number, string> = {
   5: 'UNREDEEMABLE VILLAIN',
 };
 
+function formatGenderPronouns(gender: ResolvedGender): string {
+  const pr = getPronouns(gender);
+  return `${gender} (${pr.subj}/${pr.obj}/${pr.poss})`;
+}
+
 function getFianceMoralityDirective(
   fianceAwfulness: number,
-  fianceName: string
+  fianceName: string,
+  protagonistGender: ResolvedGender,
+  fianceGender: ResolvedGender
 ): string {
   const level = Math.max(1, Math.min(5, Math.round(fianceAwfulness)));
   const statusLabel = FIANCE_STATUS_BY_LEVEL[level] ?? 'ULTIMATUM VILLAIN';
+  const p = getPronouns(protagonistGender);
+  const f = getPronouns(fianceGender);
 
   if (level <= 2) {
-    return `MANDATORY UNREDEEMABLE DEALBREAKER (Fiancé Awfulness ${level}/5 — ${statusLabel}): The protagonist NEVER cheats, and there are NO polite/amicable breakups. ${fianceName} MUST commit a grounded, believable, unredeemable betrayal (e.g., secretly booking a solo Aspen ski trip, admitting he only wants the engagement for managing-partner optics, or secretly listing her grandmother's heirloom property) so the protagonist is 100% justified in returning the ring before any snowfall kiss. ALWAYS populate \`fianceVillainArc\` with \`statusLabel: "${statusLabel}"\` and ultra-crisp 10–18 word beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`;
+    return `MANDATORY UNREDEEMABLE DEALBREAKER (Fiancé Awfulness ${level}/5 — ${statusLabel}): The protagonist NEVER cheats, and there are NO polite/amicable breakups. ${fianceName} MUST commit a grounded, believable, unredeemable betrayal (e.g., secretly booking a solo Aspen ski trip, admitting ${f.subj} only wants the engagement for managing-partner optics, or secretly listing ${p.poss} grandmother's heirloom property) so the protagonist is 100% justified in returning the ring before any snowfall kiss. ALWAYS populate \`fianceVillainArc\` with \`statusLabel: "${statusLabel}"\` and ultra-crisp 10–18 word beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`;
   }
   if (level === 3) {
-    return `MANDATORY UNREDEEMABLE DEALBREAKER (Fiancé Awfulness 3/5 — ${statusLabel}): The protagonist NEVER cheats. ${fianceName} MUST deliver a cruel public ultimatum at the town square and dump her by voicemail when she refuses to abandon the town. ALWAYS populate \`fianceVillainArc\` with \`statusLabel: "${statusLabel}"\` and ultra-crisp 10–18 word beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`;
+    return `MANDATORY UNREDEEMABLE DEALBREAKER (Fiancé Awfulness 3/5 — ${statusLabel}): The protagonist NEVER cheats. ${fianceName} MUST deliver a cruel public ultimatum at the town square and dump ${p.obj} by voicemail when ${p.subj} refuses to abandon the town. ALWAYS populate \`fianceVillainArc\` with \`statusLabel: "${statusLabel}"\` and ultra-crisp 10–18 word beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`;
   }
-  return `MANDATORY UNREDEEMABLE DEALBREAKER (Fiancé Awfulness ${level}/5 — ${statusLabel}): The protagonist NEVER cheats. ${fianceName} MUST commit an unmistakable holiday sabotage or peak supervillain scheme (secretly filing demolition permits, bribing the judge, arriving with Christmas Eve bulldozers, or launching "Flake+" surge-priced snow) exposed before the finale so she hands back the ring on the spot. ALWAYS populate \`fianceVillainArc\` with \`statusLabel: "${statusLabel}"\` and ultra-crisp 10–18 word beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`;
+  return `MANDATORY UNREDEEMABLE DEALBREAKER (Fiancé Awfulness ${level}/5 — ${statusLabel}): The protagonist NEVER cheats. ${fianceName} MUST commit an unmistakable holiday sabotage or peak supervillain scheme (secretly filing demolition permits, bribing the judge, arriving with Christmas Eve bulldozers, or launching "Flake+" surge-priced snow) exposed before the finale so ${p.subj} hands back the ring on the spot. ALWAYS populate \`fianceVillainArc\` with \`statusLabel: "${statusLabel}"\` and ultra-crisp 10–18 word beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`;
 }
 
 /**
  * Compiles the system and user prompts for the Vercel AI SDK structured output call.
- * Enforces anti-cliché rules, familyCast names, strict unredeemable-fiancé morality,
- * tight party-game word budgets, and LOCKED CANON verbatim preservation.
+ * Enforces anti-cliché rules, dynamic cast & pronouns, familyCast names, strict
+ * unredeemable-fiancé morality (when active), tight party-game word budgets,
+ * and LOCKED CANON verbatim preservation.
  */
 export function buildTreatmentPrompts(bible: StoryBible): CompiledPrompt {
   const { pack, levers } = bible;
   const satireTier = Math.max(1, Math.min(3, levers.satireLevel)) as 1 | 2 | 3;
   const level = Math.max(1, Math.min(5, Math.round(levers.fianceAwfulness)));
   const statusLabel = FIANCE_STATUS_BY_LEVEL[level] ?? 'ULTIMATUM VILLAIN';
-  const [protagonist, loveInterest, fiance, elder, companion] = bible.characters;
-  const moralityDirective = getFianceMoralityDirective(
-    levers.fianceAwfulness,
-    fiance.name
-  );
+  const { protagonist, loveInterest, fiance, elder, companion } = bible;
+  const p = getPronouns(bible.protagonistGender);
+
+  const moralitySection = fiance
+    ? [
+        '## STRICT MORALITY RULE: UNREDEEMABLE FIANCÉ DEALBREAKER (ALL LEVELS 1–5)',
+        '- The protagonist NEVER cheats, and NEVER breaks up with a sweet/polite partner.',
+        '- At EVERY Fiancé Awfulness level (1 through 5), the fiancé MUST commit an unmistakable, unredeemable dealbreaker (scaled from grounded cozy cruelty at 1–2, to cruel ultimatum at 3, to holiday sabotage/supervillainy at 4–5) that justifies returning the ring before any snowfall kiss.',
+        `- ALWAYS populate \`fianceVillainArc\` with \`statusLabel: "${statusLabel}"\` and ultra-crisp 10–18 word beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`,
+        '- ZERO REPETITION: Do NOT repeat the breakup or ring-return across Act II, Minute 78, Act III, and the Climax Scene. Let Act II show rising romance + subtle warning signs; let `fianceVillainArc` own the 3-beat dealbreaker & breakup; let Minute 78 focus purely on the overheard misunderstanding between the two leads; and let Act III & Climax focus cleanly on the festival save and snowfall kiss.',
+      ]
+    : [
+        '## NO FIANCÉ IN THIS STORY',
+        '- The protagonist is SINGLE—there is NO big-city fiancé in this movie.',
+        '- OMIT `fianceVillainArc` completely (do not populate it) and make ZERO mention of a fiancé, engagement ring, or breakup anywhere in the treatment.',
+        '- Let Act II tension come purely from the pull of the protagonist\'s old city life, the central crisis clock, and the slow-burn romance.',
+      ];
+
+  const continuityLines = [
+    '  * The protagonist\'s `secretTalent` MUST pay off to save the festival in Act III.',
+    ...(companion
+      ? [
+          '  * The matchmaking companion MUST actively interfere in Act II or Act III.',
+        ]
+      : []),
+    '  * The 78-minute misunderstanding MUST be spoken/written by the love interest, overheard by the protagonist, and solvable in 10 seconds.',
+    '  * The 10-line Cold Read Script MUST be punchy, alternating A/B dialogue built to be read aloud at a family table.',
+    '  * The bingoCard MUST contain exactly 9 tiles (ids "bingo-0" through "bingo-8") where index 4 ("bingo-4") has `isFreeSpace: true`.',
+  ];
 
   const system = [
     pack.promptGuidance.systemVoice,
@@ -73,27 +108,34 @@ export function buildTreatmentPrompts(bible: StoryBible): CompiledPrompt {
     '## TONE CALIBRATION',
     pack.promptGuidance.toneBySatireLevel[satireTier],
     '',
-    '## STRICT MORALITY RULE: UNREDEEMABLE FIANCÉ DEALBREAKER (ALL LEVELS 1–5)',
-    '- The protagonist NEVER cheats, and NEVER breaks up with a sweet/polite partner.',
-    '- At EVERY Fiancé Awfulness level (1 through 5), the fiancé MUST commit an unmistakable, unredeemable dealbreaker (scaled from grounded cozy cruelty at 1–2, to cruel ultimatum at 3, to holiday sabotage/supervillainy at 4–5) that justifies returning the ring before any snowfall kiss.',
-    `- ALWAYS populate \`fianceVillainArc\` with \`statusLabel: "${statusLabel}"\` and ultra-crisp 10–18 word beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`,
-    '- ZERO REPETITION: Do NOT repeat the breakup or ring-return across Act II, Minute 78, Act III, and the Climax Scene. Let Act II show rising romance + subtle warning signs; let `fianceVillainArc` own the 3-beat dealbreaker & breakup; let Minute 78 focus purely on the overheard misunderstanding between the two leads; and let Act III & Climax focus cleanly on the festival save and snowfall kiss.',
+    '## GENDER & PRONOUN CONSISTENCY (MANDATORY)',
+    `- Protagonist (${protagonist.name}): ${formatGenderPronouns(bible.protagonistGender)}`,
+    `- Love Interest (${loveInterest.name}): ${formatGenderPronouns(bible.loveInterestGender)}`,
+    ...(fiance
+      ? [
+          `- Big-City Fiancé (${fiance.name}): ${formatGenderPronouns(bible.fianceGender)}`,
+        ]
+      : []),
+    '- Use exact matching pronouns across EVERY field (logline, acts, standout scenes, character profiles, cold read directions & dialogue, exec notes, and bingo card). Zero pronoun mismatches.',
+    '',
+    ...moralitySection,
     '',
     '## HARD RULES & PARTY-GAME WORD BUDGETS',
     `- NEVER use any banned cliché town names: ${pack.promptGuidance.bannedCliches.join(', ')}.`,
     `- Keep the rating strictly "TV-G" and the networkBadge "${bible.networkBadge}".`,
+    `- Return EXACTLY the ${bible.characters.length} active characters listed in the Story Bible in exact order and roles—do NOT invent omitted roles.`,
     '- Every word on screen is expensive—hit these exact readability budgets:',
     '  * `logline`: 22–34 words (1 punchy, vivid sentence — NO run-ons).',
     '  * `acts.act1`, `acts.act2`, `acts.act3`: 22–36 words each (2 crisp sentences max).',
-    '  * `acts.misunderstanding78Min`: 26–42 words (Sentence 1: overheard quote by the love interest + her dramatic exit. Sentence 2: the 1-line innocent truth).',
+    `  * \`acts.misunderstanding78Min\`: 26–42 words (Sentence 1: overheard quote by the love interest + ${p.poss} dramatic exit. Sentence 2: the 1-line innocent truth).`,
     '  * `standoutScenes[].description`: 24–38 words each (vivid, visual, zero bloated clauses).',
-    '  * `fianceVillainArc` fields (`theCrime`, `caughtRedHanded`, `karmicExit`): 10–18 words each.',
+    ...(fiance
+      ? [
+          '  * `fianceVillainArc` fields (`theCrime`, `caughtRedHanded`, `karmicExit`): 10–18 words each.',
+        ]
+      : []),
     '- Maintain razor-sharp continuity across the entire treatment:',
-    '  * The protagonist\'s `secretTalent` MUST pay off to save the festival in Act III.',
-    '  * The matchmaking companion MUST actively interfere in Act II or Act III.',
-    '  * The 78-minute misunderstanding MUST be spoken/written by the love interest, overheard by the protagonist, and solvable in 10 seconds.',
-    '  * The 10-line Cold Read Script MUST be punchy, alternating A/B dialogue built to be read aloud at a family table.',
-    '  * The bingoCard MUST contain exactly 9 tiles (ids "bingo-0" through "bingo-8") where index 4 ("bingo-4") has `isFreeSpace: true`.',
+    ...continuityLines,
     `- Weave in visual motifs naturally: ${pack.promptGuidance.visualMotifs.join('; ')}.`,
   ].join('\n');
 
@@ -122,15 +164,38 @@ export function buildTreatmentPrompts(bible: StoryBible): CompiledPrompt {
   if (levers.familyCast?.loveInterestName) {
     familyCastLines.push(`- Love Interest MUST be named: ${levers.familyCast.loveInterestName}`);
   }
-  if (levers.familyCast?.fianceName) {
+  if (fiance && levers.familyCast?.fianceName) {
     familyCastLines.push(`- Big-City Fiancé MUST be named: ${levers.familyCast.fianceName}`);
   }
-  if (levers.familyCast?.meddlingElderName) {
+  if (elder && levers.familyCast?.meddlingElderName) {
     familyCastLines.push(`- Meddling Elder MUST be named: ${levers.familyCast.meddlingElderName}`);
   }
-  if (levers.familyCast?.petOrKidName) {
+  if (companion && levers.familyCast?.petOrKidName) {
     familyCastLines.push(`- Matchmaking Companion MUST be named: ${levers.familyCast.petOrKidName}`);
   }
+
+  const ensembleLines: string[] = bible.characters.map((char, idx) => {
+    const num = idx + 1;
+    if (char.role === 'protagonist') {
+      return `${num}. [protagonist] ${char.name} (${char.roleLabel}; ${formatGenderPronouns(bible.protagonistGender)}) — Archetype: ${char.archetype} | Wardrobe: ${char.signatureWardrobe} | Flaw: ${char.fatalFlaw} | Secret Talent: ${char.secretTalent}`;
+    }
+    if (char.role === 'love-interest') {
+      return `${num}. [love-interest] ${char.name} (${char.roleLabel}; ${formatGenderPronouns(bible.loveInterestGender)}) — Archetype: ${char.archetype} | Wardrobe: ${char.signatureWardrobe} | Flaw: ${char.fatalFlaw} | Secret Talent: ${char.secretTalent}`;
+    }
+    if (char.role === 'big-city-fiance') {
+      return `${num}. [big-city-fiance] ${char.name} (${char.roleLabel}; ${formatGenderPronouns(bible.fianceGender)}) — Archetype: ${char.archetype} | Flaw: ${char.fatalFlaw}`;
+    }
+    return `${num}. [${char.role}] ${char.name} (${char.roleLabel}) — Archetype: ${char.archetype} | Flaw: ${char.fatalFlaw}`;
+  });
+
+  const fianceBibleLines = fiance
+    ? [
+        `- Fiancé Awfulness: ${FIANCE_LABELS[levers.fianceAwfulness] ?? levers.fianceAwfulness} — Dealbreaker: ${bible.fianceScheme ?? ''}`,
+        `- ${getFianceMoralityDirective(levers.fianceAwfulness, fiance.name, bible.protagonistGender, bible.fianceGender)}`,
+      ]
+    : [
+        '- Fiancé Status: NONE (protagonist is single; omit `fianceVillainArc` and do not mention any fiancé).',
+      ];
 
   const promptSections = [
     `Generate a complete, cohesive "${pack.name}" TV-movie pitch treatment using the canonical Story Bible below.`,
@@ -145,16 +210,11 @@ export function buildTreatmentPrompts(bible: StoryBible): CompiledPrompt {
     `- Central Crisis: ${bible.crisisSummary}`,
     `- Flannel Density: ${FLANNEL_LABELS[levers.flannelDensity] ?? levers.flannelDensity}`,
     `- Magical Realism: ${MAGIC_LABELS[levers.magicalRealism] ?? levers.magicalRealism} — Beat: ${bible.magicalBeat}`,
-    `- Fiancé Awfulness: ${FIANCE_LABELS[levers.fianceAwfulness] ?? levers.fianceAwfulness} — Dealbreaker: ${bible.fianceScheme}`,
-    `- ${moralityDirective}`,
+    ...fianceBibleLines,
     `- 78-Minute Misunderstanding Seed: ${bible.misunderstanding.setup} Overheard: ${bible.misunderstanding.overheardFragment} Truth: ${bible.misunderstanding.innocentTruth}`,
     '',
-    '## 5-CHARACTER ENSEMBLE (keep exact order and roles)',
-    `1. [protagonist] ${protagonist.name} (${protagonist.roleLabel}) — Archetype: ${protagonist.archetype} | Wardrobe: ${protagonist.signatureWardrobe} | Flaw: ${protagonist.fatalFlaw} | Secret Talent: ${protagonist.secretTalent}`,
-    `2. [love-interest] ${loveInterest.name} (${loveInterest.roleLabel}) — Archetype: ${loveInterest.archetype} | Wardrobe: ${loveInterest.signatureWardrobe} | Flaw: ${loveInterest.fatalFlaw} | Secret Talent: ${loveInterest.secretTalent}`,
-    `3. [big-city-fiance] ${fiance.name} (${fiance.roleLabel}) — Archetype: ${fiance.archetype} | Flaw: ${fiance.fatalFlaw}`,
-    `4. [meddling-elder] ${elder.name} (${elder.roleLabel}) — Archetype: ${elder.archetype} | Flaw: ${elder.fatalFlaw}`,
-    `5. [matchmaking-companion] ${companion.name} (${companion.roleLabel}) — Archetype: ${companion.archetype} | Flaw: ${companion.fatalFlaw}`,
+    `## ${bible.characters.length}-CHARACTER ACTIVE ENSEMBLE (keep exact order and roles; do not add omitted roles)`,
+    ...ensembleLines,
   ];
 
   if (familyCastLines.length > 0) {
@@ -170,7 +230,14 @@ export function buildTreatmentPrompts(bible: StoryBible): CompiledPrompt {
     '## OUTPUT REQUIREMENTS',
     '- Keep `logline` to 22–34 words (1 punchy sentence).',
     '- Keep `acts.act1`, `acts.act2`, and `acts.act3` to 22–36 words each (2 crisp sentences max), and `acts.misunderstanding78Min` to 26–42 words.',
-    `- ALWAYS populate \`fianceVillainArc\` with \`statusLabel: "${statusLabel}"\` and 10–18 word beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`,
+    ...(fiance
+      ? [
+          `- ALWAYS populate \`fianceVillainArc\` with \`statusLabel: "${statusLabel}"\` and 10–18 word beats for \`theCrime\`, \`caughtRedHanded\`, and \`karmicExit\`.`,
+        ]
+      : [
+          '- OMIT `fianceVillainArc` (there is no fiancé in this treatment).',
+        ]),
+    `- Return exactly ${bible.characters.length} characters in \`characters\` matching the active ensemble above.`,
     '- Write 3 standoutScenes labeled "The Meet-Cute", "The Montage", and "The Festival Climax" (24–38 words per description).',
     '- Write a 10-line coldReadScript between roleA (protagonist) and roleB (love interest) that references the town, festival, and wardrobe.',
     '- Write 3 funny 1-line network execNotes tailored to the satire level.',

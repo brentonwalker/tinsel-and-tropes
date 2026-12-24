@@ -73,6 +73,12 @@ const FIANCE_LABELS: Record<number, string> = {
   5: 'Bulldozing Town',
 };
 
+const MAGIC_LABELS: Record<number, string> = {
+  1: 'Grounded',
+  2: 'Convenient',
+  3: 'Full Santa',
+};
+
 function trimToSentences(
   text: string,
   maxSentences = 2,
@@ -565,13 +571,24 @@ export function CouchModeOverlay({
                     {levers.flannelDensity}/5)
                   </span>
                 </div>
-                <div className="couch-stat-pill">
-                  <span className="couch-stat-label">Fiancé Awfulness</span>
-                  <span className="couch-stat-value">
-                    {FIANCE_LABELS[levers.fianceAwfulness] ?? 'Checking Stocks'}{' '}
-                    ({levers.fianceAwfulness}/5)
-                  </span>
-                </div>
+                {levers.hasFiance !== false ? (
+                  <div className="couch-stat-pill">
+                    <span className="couch-stat-label">Fiancé Awfulness</span>
+                    <span className="couch-stat-value">
+                      {FIANCE_LABELS[levers.fianceAwfulness] ??
+                        'Checking Stocks'}{' '}
+                      ({levers.fianceAwfulness}/5)
+                    </span>
+                  </div>
+                ) : (
+                  <div className="couch-stat-pill">
+                    <span className="couch-stat-label">Magic Level</span>
+                    <span className="couch-stat-value">
+                      {MAGIC_LABELS[levers.magicalRealism] ?? 'Convenient'} (
+                      {levers.magicalRealism}/3)
+                    </span>
+                  </div>
+                )}
               </div>
             </section>
           )}
@@ -620,58 +637,84 @@ export function CouchModeOverlay({
           {slideIndex === 3 && (
             <section
               key={`${treatment.id}-slide-3`}
-              className="couch-slide"
+              className={`couch-slide${supporting.length === 0 ? ' couch-slide--centered' : ''}`}
               aria-label="Slide 4: Supporting Chaos"
             >
               <span className="couch-eyebrow">04 // SUPPORTING CHAOS</span>
-              <div className="couch-supporting-grid">
-                {supporting.map((character) => {
-                  const isFamilyCast = isFamilyCastMatch(character, familyCast);
-                  const isFianceVillain =
-                    character.role === 'big-city-fiance' &&
-                    Boolean(treatment.fianceVillainArc);
-                  const villainArc = isFianceVillain
-                    ? treatment.fianceVillainArc
-                    : undefined;
+              {supporting.length === 0 ? (
+                <article className="couch-two-hander-card">
+                  <span className="couch-cast-role">INTIMATE ENSEMBLE</span>
+                  <h2 className="couch-two-hander-title">
+                    Just the Two of Them
+                  </h2>
+                  <p className="couch-two-hander-copy">
+                    An intimate, no-distractions holiday two-hander in{' '}
+                    {treatment.townName}.
+                  </p>
+                </article>
+              ) : (
+                <div
+                  className={`couch-supporting-grid${
+                    supporting.length === 1
+                      ? ' couch-supporting-grid--1'
+                      : supporting.length === 2
+                        ? ' couch-supporting-grid--2'
+                        : ''
+                  }`}
+                >
+                  {supporting.map((character) => {
+                    const isFamilyCast = isFamilyCastMatch(
+                      character,
+                      familyCast
+                    );
+                    const isFianceVillain =
+                      character.role === 'big-city-fiance' &&
+                      Boolean(treatment.fianceVillainArc);
+                    const villainArc = isFianceVillain
+                      ? treatment.fianceVillainArc
+                      : undefined;
 
-                  return (
-                    <article
-                      className={`couch-cast-card${isFianceVillain ? ' couch-cast-card--villain' : ''}`}
-                      key={`${character.role}-${character.name}`}
-                    >
-                      <span className="couch-cast-role">
-                        {character.roleLabel}
-                      </span>
-                      <h2 className="couch-cast-name">
-                        <span>{character.name}</span>
+                    return (
+                      <article
+                        className={`couch-cast-card${isFianceVillain ? ' couch-cast-card--villain' : ''}`}
+                        key={`${character.role}-${character.name}`}
+                      >
+                        <span className="couch-cast-role">
+                          {character.roleLabel}
+                        </span>
+                        <h2 className="couch-cast-name">
+                          <span>{character.name}</span>
+                          {villainArc && (
+                            <span className="couch-villain-pill">
+                              {villainArc.statusLabel}
+                            </span>
+                          )}
+                          {isFamilyCast && (
+                            <span className="couch-family-pill">
+                              FAMILY CAST
+                            </span>
+                          )}
+                        </h2>
                         {villainArc && (
-                          <span className="couch-villain-pill">
-                            {villainArc.statusLabel}
-                          </span>
+                          <p className="couch-villain-crime">
+                            <strong>The Dealbreaker:</strong>{' '}
+                            {trimToSentences(villainArc.theCrime, 1, 22)}
+                          </p>
                         )}
-                        {isFamilyCast && (
-                          <span className="couch-family-pill">FAMILY CAST</span>
-                        )}
-                      </h2>
-                      {villainArc && (
-                        <p className="couch-villain-crime">
-                          <strong>The Dealbreaker:</strong>{' '}
-                          {trimToSentences(villainArc.theCrime, 1, 22)}
+                        <p className="couch-cast-anecdote">
+                          &ldquo;
+                          {trimToSentences(
+                            character.quirkyAnecdote,
+                            1,
+                            villainArc ? 16 : 22
+                          )}
+                          &rdquo;
                         </p>
-                      )}
-                      <p className="couch-cast-anecdote">
-                        &ldquo;
-                        {trimToSentences(
-                          character.quirkyAnecdote,
-                          1,
-                          villainArc ? 16 : 22
-                        )}
-                        &rdquo;
-                      </p>
-                    </article>
-                  );
-                })}
-              </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
             </section>
           )}
 

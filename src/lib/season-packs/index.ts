@@ -32,6 +32,11 @@ export const DEFAULT_LEVERS: MovieLevers = {
   flannelDensity: 3,
   magicalRealism: 2,
   fianceAwfulness: 3,
+  protagonistGender: 'female',
+  loveInterestGender: 'male',
+  hasFiance: true,
+  hasMeddlingElder: true,
+  companionType: 'random',
 };
 
 export type { SeasonPack } from './types';

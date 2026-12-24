@@ -52,6 +52,40 @@ export function WritersRoomMixer({
       : 2
   ) as 1 | 2 | 3;
 
+  const protagonistGender = levers.protagonistGender ?? 'female';
+  const loveInterestGender = levers.loveInterestGender ?? 'male';
+  const hasFiance = levers.hasFiance ?? true;
+  const hasMeddlingElder = levers.hasMeddlingElder ?? true;
+  const companionType = levers.companionType ?? 'random';
+
+  const leadGenderOptions: ReadonlyArray<{
+    value: 'female' | 'male' | 'random';
+    label: string;
+  }> = [
+    { value: 'female', label: 'She' },
+    { value: 'male', label: 'He' },
+    { value: 'random', label: 'Any' },
+  ];
+
+  const matchGenderOptions: ReadonlyArray<{
+    value: 'male' | 'female' | 'random';
+    label: string;
+  }> = [
+    { value: 'male', label: 'He' },
+    { value: 'female', label: 'She' },
+    { value: 'random', label: 'Any' },
+  ];
+
+  const companionOptions: ReadonlyArray<{
+    value: 'random' | 'dog' | 'kid' | 'none';
+    label: string;
+  }> = [
+    { value: 'random', label: 'Any' },
+    { value: 'dog', label: 'Dog' },
+    { value: 'kid', label: 'Kid' },
+    { value: 'none', label: 'None' },
+  ];
+
   return (
     <section className="mixer-card" aria-label="Writers' Room Mixer">
       <div className="mixer-header">
@@ -113,6 +147,121 @@ export function WritersRoomMixer({
           />
         </div>
 
+        <div className="mixer-section mixer-section--variables">
+          <span className="mixer-section-label">Cast &amp; Story Variables</span>
+
+          <div className="gender-pills-row">
+            <div className="gender-pill-group">
+              <span className="mini-control-label">Lead</span>
+              <div
+                className="mini-segmented mini-segmented--3"
+                role="radiogroup"
+                aria-label="Lead gender"
+              >
+                {leadGenderOptions.map((opt) => {
+                  const active = protagonistGender === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      className={`mini-segmented-btn${active ? ' mini-segmented-btn--active' : ''}`}
+                      onClick={() =>
+                        onUpdateLevers({ protagonistGender: opt.value })
+                      }
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="gender-pill-group">
+              <span className="mini-control-label">Match</span>
+              <div
+                className="mini-segmented mini-segmented--3"
+                role="radiogroup"
+                aria-label="Love interest gender"
+              >
+                {matchGenderOptions.map((opt) => {
+                  const active = loveInterestGender === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      className={`mini-segmented-btn${active ? ' mini-segmented-btn--active' : ''}`}
+                      onClick={() =>
+                        onUpdateLevers({ loveInterestGender: opt.value })
+                      }
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="ingredients-chips-row">
+            <button
+              type="button"
+              className={`ingredient-chip${hasFiance ? ' ingredient-chip--active' : ''}`}
+              aria-pressed={hasFiance}
+              onClick={() => onUpdateLevers({ hasFiance: !hasFiance })}
+            >
+              <span className="ingredient-chip-dot" aria-hidden="true" />
+              <span>Big-City Fiancé</span>
+            </button>
+
+            <button
+              type="button"
+              className={`ingredient-chip${hasMeddlingElder ? ' ingredient-chip--active' : ''}`}
+              aria-pressed={hasMeddlingElder}
+              onClick={() =>
+                onUpdateLevers({ hasMeddlingElder: !hasMeddlingElder })
+              }
+            >
+              <span className="ingredient-chip-dot" aria-hidden="true" />
+              <span>Meddling Elder</span>
+            </button>
+          </div>
+
+          <div className="companion-row">
+            <span className="mini-control-label">Companion</span>
+            <div
+              className="mini-segmented mini-segmented--4"
+              role="radiogroup"
+              aria-label="Companion type"
+            >
+              {companionOptions.map((opt) => {
+                const active = companionType === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={`mini-segmented-btn${
+                      active
+                        ? opt.value === 'none'
+                          ? ' mini-segmented-btn--muted-active'
+                          : ' mini-segmented-btn--active'
+                        : ''
+                    }`}
+                    onClick={() => onUpdateLevers({ companionType: opt.value })}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
         <div className="mixer-section">
           <span className="mixer-section-label">Satire Dial</span>
           <SatireDial
@@ -150,23 +299,28 @@ export function WritersRoomMixer({
               onChange={(val) => onUpdateLevers({ magicalRealism: val })}
             />
 
-            <TropeSlider
-              id={`${idPrefix}-fiance`}
-              label={sliderNuance.fiance.label}
-              value={levers.fianceAwfulness}
-              min={1}
-              max={5}
-              valueLabel={sliderNuance.fiance.valueLabel}
-              leftLabel={sliderNuance.fiance.leftLabel}
-              rightLabel={sliderNuance.fiance.rightLabel}
-              effectHint={sliderNuance.fiance.effectHint}
-              onChange={(val) => onUpdateLevers({ fianceAwfulness: val })}
-            />
+            {hasFiance && (
+              <TropeSlider
+                id={`${idPrefix}-fiance`}
+                label={sliderNuance.fiance.label}
+                value={levers.fianceAwfulness}
+                min={1}
+                max={5}
+                valueLabel={sliderNuance.fiance.valueLabel}
+                leftLabel={sliderNuance.fiance.leftLabel}
+                rightLabel={sliderNuance.fiance.rightLabel}
+                effectHint={sliderNuance.fiance.effectHint}
+                onChange={(val) => onUpdateLevers({ fianceAwfulness: val })}
+              />
+            )}
           </div>
         </div>
 
         <FamilyCastPanel
           familyCast={levers.familyCast ?? {}}
+          hasFiance={hasFiance}
+          hasMeddlingElder={hasMeddlingElder}
+          companionType={companionType}
           onChange={(next) => onUpdateLevers({ familyCast: next })}
         />
       </div>

@@ -501,6 +501,9 @@ export function StudioWorkspace({
   }, [generatePitch, levers, locks]);
 
   const handleSpin = useCallback(() => {
+    const genderChoices = ['female', 'male', 'random'] as const;
+    const companionChoices = ['dog', 'kid', 'none', 'random'] as const;
+
     const spunLevers: MovieLevers = {
       ...levers,
       protagonistArchetype: locks.protagonist
@@ -512,6 +515,16 @@ export function StudioWorkspace({
       crisis: locks.crisis
         ? levers.crisis
         : pickRandomId(activePack.levers.crises),
+      protagonistGender: locks.protagonist
+        ? levers.protagonistGender
+        : genderChoices[Math.floor(Math.random() * genderChoices.length)],
+      loveInterestGender: locks.loveInterest
+        ? levers.loveInterestGender
+        : genderChoices[Math.floor(Math.random() * genderChoices.length)],
+      hasFiance: Math.random() < 0.65,
+      hasMeddlingElder: Math.random() < 0.8,
+      companionType:
+        companionChoices[Math.floor(Math.random() * companionChoices.length)],
       satireLevel: randomInt(1, 3),
       flannelDensity: randomInt(1, 5),
       magicalRealism: randomInt(1, 3),
@@ -527,6 +540,11 @@ export function StudioWorkspace({
     params.set('p', levers.protagonistArchetype);
     params.set('l', levers.loveInterestArchetype);
     params.set('c', levers.crisis);
+    params.set('pg', levers.protagonistGender ?? 'female');
+    params.set('lg', levers.loveInterestGender ?? 'male');
+    params.set('hf', levers.hasFiance === false ? '0' : '1');
+    params.set('he', levers.hasMeddlingElder === false ? '0' : '1');
+    params.set('ct', levers.companionType ?? 'random');
     params.set('s', String(levers.satireLevel));
     params.set('f', String(levers.flannelDensity));
     params.set('m', String(levers.magicalRealism));

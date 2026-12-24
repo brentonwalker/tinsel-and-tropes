@@ -16,6 +16,12 @@ import {
   getProtagonistWorld,
 } from './archetype-world';
 import {
+  applyPronounTokens,
+  buildPronounTokens,
+  resolveGender,
+  type ResolvedGender,
+} from './pronouns';
+import {
   createRng,
   createSeedString,
   pick,
@@ -27,6 +33,9 @@ export interface StoryBible {
   seed: string;
   pack: SeasonPack;
   levers: MovieLevers;
+  protagonistGender: ResolvedGender;
+  loveInterestGender: ResolvedGender;
+  fianceGender: ResolvedGender;
   networkBadge: string;
   title: string;
   tagline: string;
@@ -39,17 +48,17 @@ export interface StoryBible {
   crisisOption: LeverOption;
   /** Concrete crisis summary (honors lockedFields.crisis if pinned) */
   crisisSummary: string;
-  characters: [
-    CharacterProfile,
-    CharacterProfile,
-    CharacterProfile,
-    CharacterProfile,
-    CharacterProfile,
-  ];
+  protagonist: CharacterProfile;
+  loveInterest: CharacterProfile;
+  fiance?: CharacterProfile;
+  elder?: CharacterProfile;
+  companion?: CharacterProfile;
+  /** Active ensemble characters (2–5) in canonical order */
+  characters: CharacterProfile[];
   protagonistWardrobe: string;
   loveInterestWardrobe: string;
   magicalBeat: string;
-  fianceScheme: string;
+  fianceScheme?: string;
   misunderstanding: MisunderstandingSeed;
   execNotes: [string, string, string];
   bingoCard: BingoSquare[];
@@ -57,6 +66,17 @@ export interface StoryBible {
 }
 
 type FianceBand = 'mild' | 'smug' | 'villain';
+
+const FEMALE_FIANCE_FIRST_NAMES: string[] = [
+  'Victoria',
+  'Vivienne',
+  'Blair',
+  'Genevieve',
+  'Whitney',
+  'Margot',
+  'Celeste',
+  'Veronica',
+];
 
 const LOVE_INTEREST_WARDROBE_BY_FLANNEL: Record<1 | 2 | 3 | 4 | 5, string[]> = {
   1: [
@@ -75,7 +95,7 @@ const LOVE_INTEREST_WARDROBE_BY_FLANNEL: Record<1 | 2 | 3 | 4 | 5, string[]> = {
     'Classic crimson-and-navy brushed flannel worn effortlessly over a thermal henley',
     'Canvas barn jacket with brass snaps over a perfectly broken-in pine tartan shirt',
     'Shearling-collared trucker jacket paired with forest plaid and snow-dusted boots',
-    'Thick herringbone flannel overshirt and a knit watch cap he only wears indoors',
+    'Thick herringbone flannel overshirt and a knit watch cap {{lSubj}} only wears indoors',
   ],
   4: [
     'Heavyweight lumberjack buffalo plaid worn with zero winter coat in sub-freezing wind',
@@ -85,7 +105,7 @@ const LOVE_INTEREST_WARDROBE_BY_FLANNEL: Record<1 | 2 | 3 | 4 | 5, string[]> = {
   ],
   5: [
     'Structural, load-bearing triple-layer buffalo plaid that defies both windchill and physics',
-    'Full-throttle crimson-and-pine flannel armor worn open-chested in a Category 2 blizzard',
+    'Full-throttle crimson-and-pine flannel armor worn open-collared in a Category 2 blizzard',
     'Quilted tartan overshirt over a second flannel over a plaid-lined thermal henley',
     'Museum-grade Vermont buffalo plaid so dense it generates its own ambient hearth glow',
   ],
@@ -96,7 +116,7 @@ const FIANCE_WARDROBE_BY_BAND: Record<FianceBand, string[]> = {
     'Tailored navy cashmere overcoat and a neatly folded silk scarf from a Milan layover',
     'Crisp merino turtleneck under a charcoal blazer that looks great in an airport lounge',
     'Minimalist camel trench coat paired with spotless Italian loafers and a sleek weekender bag',
-    'Immaculate slate-gray wool suit with a subtle holiday pocket square he genuinely picked out himself',
+    'Immaculate slate-gray wool suit with a subtle holiday lapel pin {{fSubj}} genuinely picked out {{fRefl}}',
     'Fitted espresso leather jacket over a fine-gauge knit sweater built for Aspen après-ski',
     'Polished herringbone topcoat and gloves that have never once scraped frost off a windshield',
   ],
@@ -105,26 +125,26 @@ const FIANCE_WARDROBE_BY_BAND: Record<FianceBand, string[]> = {
     'Monogrammed quilted gilet, designer athleisure trousers, and noise-canceling earbuds worn mid-conversation',
     'Logo-free "stealth wealth" cashmere hoodie paired with a titanium smartwatch buzzing every twelve seconds',
     'Ultra-light alpine shell jacket rated for Everest, worn strictly between the valet and the coffee shop',
-    'Bespoke navy blazer with a lapel pin for his own venture fund and waterproof suede Chelsea boots',
+    'Bespoke navy blazer with a lapel pin for {{fPoss}} own venture fund and waterproof suede Chelsea boots',
     'Crisp turtleneck beneath an aggressively structured double-breasted coat that repels both snow and whimsy',
   ],
   villain: [
-    'Floor-length obsidian wool coat over a sharkskin suit and a glowing Bluetooth headset that never leaves his ear',
+    'Floor-length obsidian wool coat over a sharkskin suit and a glowing Bluetooth headset that never leaves {{fPoss}} ear',
     'Custom carbon-fiber ski vest over a crisp white shirt, accessorized with a rolled-up zoning blueprint',
     'Mirror-polished dress shoes, cashmere trench, and tinted indoor sunglasses worn during town hall meetings',
-    'Power-shoulders charcoal overcoat paired with leather driving gloves he refuses to remove while holding cider',
-    'Sleek matte-black puffer armor emblazoned with his private equity firm\'s minimalist triangle logo',
-    'Razor-creased bespoke suit and a titanium briefcase handcuffed metaphorically to his Q4 bonus',
+    'Power-shoulders charcoal overcoat paired with leather driving gloves {{fSubj}} refuses to remove while holding cider',
+    'Sleek matte-black puffer armor emblazoned with {{fPoss}} private equity firm\'s minimalist triangle logo',
+    'Razor-creased bespoke suit and a titanium briefcase handcuffed metaphorically to {{fPoss}} Q4 bonus',
   ],
 };
 
 const FIANCE_TALENT_BY_BAND: Record<FianceBand, string[]> = {
   mild: [
-    'Can book a solo Aspen ski chalet in ninety seconds flat without mentioning it to his fiancée',
-    'Turns every holiday family dinner into a networking pitch for his managing partners',
+    'Can book a solo Aspen ski chalet in ninety seconds flat without mentioning it to {{fPoss}} partner',
+    'Turns every holiday family dinner into a networking pitch for {{fPoss}} managing partners',
     'Cancels heartfelt plans via calendar invite with a polite "let\'s circle back in Q1"',
     'Can downgrade any sentimental heirloom into a "tax-deductible donation opportunity"',
-    'Remembers every private-club wine vintage while forgetting his fiancée\'s hometown name',
+    'Remembers every private-club wine vintage while forgetting {{pPoss}} hometown name',
     'Schedules romance in strict 20-minute blocks between airport lounge calls',
   ],
   smug: [
@@ -133,10 +153,10 @@ const FIANCE_TALENT_BY_BAND: Record<FianceBand, string[]> = {
     'Rates every historic landmark on a proprietary 10-point scalability rubric before stepping out of the car',
     'Can convert any casual holiday chat into a LinkedIn thought-leadership post in real time',
     'Identifies the exact square-footage comps of a 19th-century inn just by squinting at the porch',
-    'Optimizes gift-giving by sending everyone the exact same smart-mug with his company logo laser-etched on the base',
+    'Optimizes gift-giving by sending everyone the exact same smart-mug with {{fPoss}} company logo laser-etched on the base',
   ],
   villain: [
-    'Can draft an emergency municipal foreclosure notice on his phone before the choir finishes Verse 1',
+    'Can draft an emergency municipal foreclosure notice on {{fPoss}} phone before the choir finishes Verse 1',
     'Negotiates hostile land acquisitions on speakerphone while standing directly inside the threatened gazebo',
     'Spreads corporate synergy jargon so dense it visibly dims nearby fairy lights by 30%',
     'Can summon a fleet of glossy black SUVs and a zoning attorney on Christmas Eve with a single text',
@@ -148,25 +168,25 @@ const FIANCE_TALENT_BY_BAND: Record<FianceBand, string[]> = {
 const FIANCE_ANECDOTE_BY_BAND: Record<FianceBand, string[]> = {
   mild: [
     'Once canceled their anniversary trip to join a partner-track ski retreat in Aspen without asking.',
-    'Refused to drive through two inches of snow to pick her up because road salt ruins leased paint.',
-    'Openly told his country-club friends that her hometown is "quaint for twenty minutes tops."',
-    'Re-gifted a hand-knitted scarf from her grandmother to his doorman before New Year\'s.',
+    'Refused to drive through two inches of snow to pick {{pObj}} up because road salt ruins leased paint.',
+    'Openly told {{fPoss}} country-club friends that {{pPoss}} hometown is "quaint for twenty minutes tops."',
+    'Re-gifted a hand-knitted scarf from {{pPoss}} grandmother to {{fPoss}} doorman before New Year\'s.',
     'Spent all of last Christmas Eve on mute during a hedge-fund call while everyone sang carols.',
-    'Insisted on choosing their wedding venue solely to impress his senior managing director.',
+    'Insisted on choosing their wedding venue solely to impress {{fPoss}} senior managing director.',
   ],
   smug: [
     'Once tried to expense a horse-drawn sleigh ride as "seasonal client hospitality" during a routine audit.',
     'Left a three-star review of a 140-year-old covered bridge citing "suboptimal throughput and lack of USB-C."',
-    'Asked a local maple-syrup farmer if he had considered pivoting to a direct-to-consumer subscription powder.',
-    'Brings his own portable cold-brew concentrate to small-town diners and tips with startup equity flyers.',
+    'Asked a local maple-syrup farmer if they had considered pivoting to a direct-to-consumer subscription powder.',
+    'Brings {{fPoss}} own portable cold-brew concentrate to small-town diners and tips with startup equity flyers.',
     'Once scheduled a 15-minute "alignment sync" to discuss whether they should buy a real or algorithmic Christmas tree.',
     'Unironically refers to mittens as "legacy hand-warming hardware" in front of horrified locals.',
   ],
   villain: [
-    'Once tried to copyright the town\'s 1898 caroling melody so he could license it to a luxury mattress brand.',
+    'Once tried to copyright the town\'s 1898 caroling melody so {{fSubj}} could license it to a luxury mattress brand.',
     'Loudly offered to buy a child\'s winning snowman for "intellectual property arbitrage" on local cable.',
     'Scheduled a demolition crew for 7:00 AM on December 25th because "contractors offer holiday surge discounts."',
-    'Once kicked a decorative pinecone out of his path while telling Davos on speakerphone that nostalgia is a market inefficiency.',
+    'Once kicked a decorative pinecone out of {{fPoss}} path while telling Davos on speakerphone that nostalgia is a market inefficiency.',
     'Attempted to replace the town square\'s historic brass bell with a sponsored smart-speaker jingle.',
     'Brought a laser-measurement drone to a charity wreath auction to calculate condo sightlines.',
   ],
@@ -344,6 +364,28 @@ export function buildStoryBible(
   const rng = createRng(seed);
   const tables = pack.seedTables;
 
+  // 0. Resolve genders & cast composition toggles
+  const protagonistGender = resolveGender(
+    levers.protagonistGender ?? 'female',
+    rng
+  );
+  const loveInterestGender = resolveGender(
+    levers.loveInterestGender ?? 'male',
+    rng
+  );
+  const fianceGender: ResolvedGender = loveInterestGender;
+  const pronounTokens = buildPronounTokens(
+    protagonistGender,
+    loveInterestGender,
+    fianceGender
+  );
+  const applyP = (text: string): string =>
+    applyPronounTokens(text, pronounTokens);
+
+  const hasFiance = levers.hasFiance ?? true;
+  const hasMeddlingElder = levers.hasMeddlingElder ?? true;
+  const companionType = levers.companionType ?? 'random';
+
   // 1. Resolve lever options
   const protagonistOption = resolveLeverOption(
     rng,
@@ -371,19 +413,68 @@ export function buildStoryBible(
   const town = pick(rng, eligibleTowns.length > 0 ? eligibleTowns : tables.towns);
   const festival = pick(rng, tables.festivals);
 
-  // 3. Roll unique names & honor familyCast overrides
+  // 3. Roll unique gender-appropriate names & honor familyCast overrides
   const [pLast, lLast, fLast] = pickManyUnique(rng, tables.names.lastNames, 3);
-  const defaultProtagonistName = `${pick(rng, tables.names.protagonistFirst)} ${pLast}`;
-  const defaultLoveInterestName = `${pick(rng, tables.names.loveInterestFirst)} ${lLast}`;
-  const defaultFianceName = `${pick(rng, tables.names.fianceFirst)} ${fLast}`;
+  const femaleFirstPool = tables.names.protagonistFirst;
+  const maleFirstPool = tables.names.loveInterestFirst;
+
+  const pFirstPool =
+    protagonistGender === 'female' ? femaleFirstPool : maleFirstPool;
+  const pFirstDefault = pick(rng, pFirstPool);
+
+  const lFirstPoolRaw =
+    loveInterestGender === 'female' ? femaleFirstPool : maleFirstPool;
+  const lFirstPool = lFirstPoolRaw.filter(
+    (n) => n.toLowerCase() !== pFirstDefault.toLowerCase()
+  );
+  const lFirstDefault = pick(
+    rng,
+    lFirstPool.length > 0 ? lFirstPool : lFirstPoolRaw
+  );
+
+  const fFirstPoolRaw =
+    fianceGender === 'male'
+      ? tables.names.fianceFirst
+      : FEMALE_FIANCE_FIRST_NAMES;
+  const fFirstPool = fFirstPoolRaw.filter(
+    (n) =>
+      n.toLowerCase() !== pFirstDefault.toLowerCase() &&
+      n.toLowerCase() !== lFirstDefault.toLowerCase()
+  );
+  const fFirstDefault = pick(
+    rng,
+    fFirstPool.length > 0 ? fFirstPool : fFirstPoolRaw
+  );
+
+  const defaultProtagonistName = `${pFirstDefault} ${pLast}`;
+  const defaultLoveInterestName = `${lFirstDefault} ${lLast}`;
+  const defaultFianceName = `${fFirstDefault} ${fLast}`;
   const defaultElderName = pick(rng, tables.names.elderNames);
   const elderFirstLower = extractFirstName(defaultElderName).toLowerCase();
-  const eligibleCompanions = tables.names.companionNames.filter(
+
+  let eligibleCompanions = tables.names.companionNames.filter(
     (c) => c.name.toLowerCase() !== elderFirstLower
   );
+  if (companionType === 'dog') {
+    const dogs = eligibleCompanions.filter((c) =>
+      /dog|retriever|corgi|hound|pup/i.test(c.speciesOrRole)
+    );
+    const pets = eligibleCompanions.filter(
+      (c) => !isKidCompanion(c.speciesOrRole)
+    );
+    eligibleCompanions =
+      dogs.length > 0 ? dogs : pets.length > 0 ? pets : eligibleCompanions;
+  } else if (companionType === 'kid') {
+    const kids = eligibleCompanions.filter((c) =>
+      isKidCompanion(c.speciesOrRole)
+    );
+    eligibleCompanions = kids.length > 0 ? kids : eligibleCompanions;
+  }
   const companionSeed = pick(
     rng,
-    eligibleCompanions.length > 0 ? eligibleCompanions : tables.names.companionNames
+    eligibleCompanions.length > 0
+      ? eligibleCompanions
+      : tables.names.companionNames
   );
 
   const family = levers.familyCast;
@@ -402,15 +493,21 @@ export function buildStoryBible(
     fianceTier <= 2 ? 'mild' : fianceTier === 3 ? 'smug' : 'villain';
 
   const wardrobePool = tables.wardrobeByFlannelDensity[flannelTier];
-  const protagonistWardrobe = pick(rng, wardrobePool);
-  const loveInterestWardrobe = pick(
-    rng,
-    LOVE_INTEREST_WARDROBE_BY_FLANNEL[flannelTier]
+  const protagonistWardrobe = applyP(pick(rng, wardrobePool));
+  const loveInterestWardrobe = applyP(
+    pick(rng, LOVE_INTEREST_WARDROBE_BY_FLANNEL[flannelTier])
   );
 
-  const magicalBeat = pick(rng, tables.magicalBeatsByLevel[magicTier]);
-  const fianceScheme = pick(rng, tables.fianceSchemesByAwfulness[fianceTier]);
-  const misunderstanding = pick(rng, tables.misunderstandings);
+  const magicalBeat = applyP(pick(rng, tables.magicalBeatsByLevel[magicTier]));
+  const fianceScheme = hasFiance
+    ? applyP(pick(rng, tables.fianceSchemesByAwfulness[fianceTier]))
+    : undefined;
+  const rawMisunderstanding = pick(rng, tables.misunderstandings);
+  const misunderstanding: MisunderstandingSeed = {
+    setup: applyP(rawMisunderstanding.setup),
+    overheardFragment: applyP(rawMisunderstanding.overheardFragment),
+    innocentTruth: applyP(rawMisunderstanding.innocentTruth),
+  };
 
   // 5. Roll distinct talents and anecdotes across the ensemble
   const talents = pickManyUnique(rng, tables.secretTalents, 5);
@@ -421,9 +518,11 @@ export function buildStoryBible(
     name: protagonistName,
     role: 'protagonist',
     roleLabel: protagonistOption.label,
-    archetype: `${protagonistOption.label} — ${capitalizeFirst(protagonistOption.flavorHint)}`,
+    archetype: applyP(
+      `${protagonistOption.label} — ${capitalizeFirst(protagonistOption.flavorHint)}`
+    ),
     signatureWardrobe: protagonistWardrobe,
-    fatalFlaw: pick(rng, tables.fatalFlaws.protagonist),
+    fatalFlaw: applyP(pick(rng, tables.fatalFlaws.protagonist)),
     secretTalent: talents[0],
     quirkyAnecdote: anecdotes[0],
   };
@@ -432,37 +531,43 @@ export function buildStoryBible(
     name: loveInterestName,
     role: 'love-interest',
     roleLabel: loveInterestOption.label,
-    archetype: `${loveInterestOption.label} — ${capitalizeFirst(loveInterestOption.flavorHint)}`,
+    archetype: applyP(
+      `${loveInterestOption.label} — ${capitalizeFirst(loveInterestOption.flavorHint)}`
+    ),
     signatureWardrobe: loveInterestWardrobe,
-    fatalFlaw: pick(rng, tables.fatalFlaws.loveInterest),
+    fatalFlaw: applyP(pick(rng, tables.fatalFlaws.loveInterest)),
     secretTalent: talents[1] ?? talents[0],
     quirkyAnecdote: anecdotes[1] ?? anecdotes[0],
   };
 
-  const builtFiance: CharacterProfile = {
-    name: fianceName,
-    role: 'big-city-fiance',
-    roleLabel: 'Big-City Fiancé',
-    archetype: pick(rng, tables.quirkyJobs.fiance),
-    signatureWardrobe: pick(rng, FIANCE_WARDROBE_BY_BAND[fianceBand]),
-    fatalFlaw: pick(rng, tables.fatalFlaws.fiance),
-    secretTalent: pick(rng, FIANCE_TALENT_BY_BAND[fianceBand]),
-    quirkyAnecdote: pick(rng, FIANCE_ANECDOTE_BY_BAND[fianceBand]),
-  };
+  const builtFiance: CharacterProfile | undefined = hasFiance
+    ? {
+        name: fianceName,
+        role: 'big-city-fiance',
+        roleLabel: 'Big-City Fiancé',
+        archetype: applyP(pick(rng, tables.quirkyJobs.fiance)),
+        signatureWardrobe: applyP(pick(rng, FIANCE_WARDROBE_BY_BAND[fianceBand])),
+        fatalFlaw: applyP(pick(rng, tables.fatalFlaws.fiance)),
+        secretTalent: applyP(pick(rng, FIANCE_TALENT_BY_BAND[fianceBand])),
+        quirkyAnecdote: applyP(pick(rng, FIANCE_ANECDOTE_BY_BAND[fianceBand])),
+      }
+    : undefined;
 
-  const builtElder: CharacterProfile = {
-    name: elderName,
-    role: 'meddling-elder',
-    roleLabel:
-      magicTier === 3
-        ? 'Suspiciously Omniscient Town Elder'
-        : 'Meddling Town Elder',
-    archetype: pick(rng, tables.quirkyJobs.elder),
-    signatureWardrobe: pick(rng, ELDER_WARDROBE_POOL),
-    fatalFlaw: pick(rng, tables.fatalFlaws.elder),
-    secretTalent: talents[2] ?? talents[0],
-    quirkyAnecdote: anecdotes[2] ?? anecdotes[0],
-  };
+  const builtElder: CharacterProfile | undefined = hasMeddlingElder
+    ? {
+        name: elderName,
+        role: 'meddling-elder',
+        roleLabel:
+          magicTier === 3
+            ? 'Suspiciously Omniscient Town Elder'
+            : 'Meddling Town Elder',
+        archetype: applyP(pick(rng, tables.quirkyJobs.elder)),
+        signatureWardrobe: pick(rng, ELDER_WARDROBE_POOL),
+        fatalFlaw: applyP(pick(rng, tables.fatalFlaws.elder)),
+        secretTalent: talents[2] ?? talents[0],
+        quirkyAnecdote: anecdotes[2] ?? anecdotes[0],
+      }
+    : undefined;
 
   const companionIsKid = isKidCompanion(companionSeed.speciesOrRole);
   const companionWardrobePool = companionIsKid
@@ -471,22 +576,31 @@ export function buildStoryBible(
       ? PET_COMPANION_WARDROBE_FLANNEL
       : PET_COMPANION_WARDROBE_STANDARD;
 
-  const builtCompanion: CharacterProfile = {
-    name: companionName,
-    role: 'matchmaking-companion',
-    roleLabel: companionSeed.speciesOrRole,
-    archetype: `${companionSeed.speciesOrRole} with a 100% romance-interference record`,
-    signatureWardrobe: pick(rng, companionWardrobePool),
-    fatalFlaw: pick(rng, tables.fatalFlaws.companion),
-    secretTalent: pick(
-      rng,
-      companionIsKid ? KID_COMPANION_TALENT_POOL : PET_COMPANION_TALENT_POOL
-    ),
-    quirkyAnecdote: pick(
-      rng,
-      companionIsKid ? KID_COMPANION_ANECDOTE_POOL : PET_COMPANION_ANECDOTE_POOL
-    ),
-  };
+  const petTalentPool = hasFiance
+    ? PET_COMPANION_TALENT_POOL
+    : PET_COMPANION_TALENT_POOL.filter((t) => !/fianc[eé]/i.test(t));
+
+  const builtCompanion: CharacterProfile | undefined =
+    companionType !== 'none'
+      ? {
+          name: companionName,
+          role: 'matchmaking-companion',
+          roleLabel: companionSeed.speciesOrRole,
+          archetype: `${companionSeed.speciesOrRole} with a 100% romance-interference record`,
+          signatureWardrobe: pick(rng, companionWardrobePool),
+          fatalFlaw: applyP(pick(rng, tables.fatalFlaws.companion)),
+          secretTalent: pick(
+            rng,
+            companionIsKid ? KID_COMPANION_TALENT_POOL : petTalentPool
+          ),
+          quirkyAnecdote: pick(
+            rng,
+            companionIsKid
+              ? KID_COMPANION_ANECDOTE_POOL
+              : PET_COMPANION_ANECDOTE_POOL
+          ),
+        }
+      : undefined;
 
   // 6. Honor LockedFields verbatim
   const locked = levers.lockedFields;
@@ -497,9 +611,14 @@ export function buildStoryBible(
     ? { ...locked.loveInterest, role: 'love-interest' as const }
     : builtLoveInterest;
 
+  const characters: CharacterProfile[] = [protagonist, loveInterest];
+  if (builtFiance) characters.push(builtFiance);
+  if (builtElder) characters.push(builtElder);
+  if (builtCompanion) characters.push(builtCompanion);
+
   const crisisSummary = locked?.crisis?.trim()
     ? locked.crisis.trim()
-    : `${crisisOption.label}: ${crisisOption.flavorHint}`;
+    : applyP(`${crisisOption.label}: ${crisisOption.flavorHint}`);
 
   // Prefer crisis-matched title templates when available so titles feel plot-coherent
   const crisisTitlePool = tables.titleTemplatesByCrisis?.[crisisOption.id];
@@ -508,38 +627,76 @@ export function buildStoryBible(
       ? pick(rng, crisisTitlePool)
       : pick(rng, tables.titleTemplates);
 
-  const generatedTitle = renderTitleTemplate(selectedTitleTemplate, {
-    town: town.name,
-    landmark: town.landmark,
-    festivalShort: shortFestivalTitle(festival.name),
-    protagonistFirst: extractFirstName(protagonist.name),
-  });
+  const generatedTitle = applyP(
+    renderTitleTemplate(selectedTitleTemplate, {
+      town: town.name,
+      landmark: town.landmark,
+      festivalShort: shortFestivalTitle(festival.name),
+      protagonistFirst: extractFirstName(protagonist.name),
+    })
+  );
   const title = locked?.title?.trim() ? locked.title.trim() : generatedTitle;
 
   const protagonistWorld = getProtagonistWorld(protagonistOption.id);
   const loveInterestWorld = getLoveInterestWorld(loveInterestOption.id);
-  const tagline = renderTaglineTemplate(pick(rng, tables.taglines), {
-    town: town.name,
-    protagonistJob: protagonistWorld.jobShort,
-    loveInterestJob: loveInterestWorld.jobShort,
-    landmark: town.landmark,
+  const eligibleTaglines = tables.taglines.filter((t) => {
+    if (!hasFiance && /fianc[eé]/i.test(t)) return false;
+    if (!hasMeddlingElder && /\belder\b/i.test(t)) return false;
+    if (companionType === 'none' && /\b(dog|golden retriever)\b/i.test(t))
+      return false;
+    return true;
   });
+  const tagline = applyP(
+    renderTaglineTemplate(
+      pick(
+        rng,
+        eligibleTaglines.length > 0 ? eligibleTaglines : tables.taglines
+      ),
+      {
+        town: town.name,
+        protagonistJob: protagonistWorld.jobShort,
+        loveInterestJob: loveInterestWorld.jobShort,
+        landmark: town.landmark,
+      }
+    )
+  );
 
   const networkBadge =
     tables.networkBadges && tables.networkBadges.length > 0
       ? pick(rng, tables.networkBadges)
       : pack.badgeText;
 
-  // 7. Pick exec notes (3)
-  const pickedNotes = pickManyUnique(rng, tables.execNotesBySatire[satireTier], 3);
+  // 7. Pick exec notes (3), filtering out disabled cast roles
+  const eligibleExecNotes = tables.execNotesBySatire[satireTier].filter(
+    (note) => {
+      if (!hasFiance && /fianc[eé]/i.test(note)) return false;
+      if (companionType === 'none' && /matchmaking (companion|dog)/i.test(note))
+        return false;
+      return true;
+    }
+  );
+  const notePool =
+    eligibleExecNotes.length >= 3
+      ? eligibleExecNotes
+      : tables.execNotesBySatire[satireTier];
+  const pickedNotes = pickManyUnique(rng, notePool, 3).map(applyP);
   const execNotes: [string, string, string] = [
     pickedNotes[0] ?? 'Add more fairy lights to the gazebo establishing shot.',
     pickedNotes[1] ?? 'Ensure every outdoor coffee cup looks unmistakably empty.',
-    pickedNotes[2] ?? 'Give the matchmaking companion two extra reaction shots.',
+    pickedNotes[2] ?? 'Keep the town square snow completely slush-free in every wide shot.',
   ];
 
   // 8. Build 9-square (3x3) Bingo Card with index 4 as Free Space
-  const selectedTropes = pickManyUnique(rng, tables.bingoTropes, 8);
+  const eligibleBingoTropes = tables.bingoTropes.filter((trope) => {
+    if (!hasFiance && /fianc[eé]/i.test(trope)) return false;
+    if (!hasMeddlingElder && /\belder\b/i.test(trope)) return false;
+    if (companionType === 'none' && /matchmaking dog|dog or kid/i.test(trope))
+      return false;
+    return true;
+  });
+  const bingoPool =
+    eligibleBingoTropes.length >= 8 ? eligibleBingoTropes : tables.bingoTropes;
+  const selectedTropes = pickManyUnique(rng, bingoPool, 8).map(applyP);
   const bingoCard: BingoSquare[] = [];
   let tropeIdx = 0;
   for (let i = 0; i < 9; i++) {
@@ -558,28 +715,45 @@ export function buildStoryBible(
     }
   }
 
+  // 9. Select a cold-read template compatible with active cast
+  const eligibleColdReads = hasFiance
+    ? tables.coldReadTemplates
+    : tables.coldReadTemplates.filter(
+        (tpl) =>
+          tpl.id !== 'hot-mic-fiance' &&
+          tpl.id !== 'hot-mic-exposure' &&
+          tpl.id !== 'fake-fiance-dinner' &&
+          !tpl.settingTemplate.includes('{{fiance}}')
+      );
+  const coldReadTemplate = pick(
+    rng,
+    eligibleColdReads.length > 0 ? eligibleColdReads : tables.coldReadTemplates
+  );
+
   return {
     seed,
     pack,
     levers: { ...levers, seed },
+    protagonistGender,
+    loveInterestGender,
+    fianceGender,
     networkBadge,
     title,
     tagline,
     runtime: pick(rng, tables.runtimes),
-    castingBlurb: pick(rng, tables.castingBlurbs),
+    castingBlurb: applyP(pick(rng, tables.castingBlurbs)),
     town,
     festival,
     protagonistOption,
     loveInterestOption,
     crisisOption,
     crisisSummary,
-    characters: [
-      protagonist,
-      loveInterest,
-      builtFiance,
-      builtElder,
-      builtCompanion,
-    ],
+    protagonist,
+    loveInterest,
+    fiance: builtFiance,
+    elder: builtElder,
+    companion: builtCompanion,
+    characters,
     protagonistWardrobe: protagonist.signatureWardrobe,
     loveInterestWardrobe: loveInterest.signatureWardrobe,
     magicalBeat,
@@ -587,6 +761,6 @@ export function buildStoryBible(
     misunderstanding,
     execNotes,
     bingoCard,
-    coldReadTemplate: pick(rng, tables.coldReadTemplates),
+    coldReadTemplate,
   };
 }

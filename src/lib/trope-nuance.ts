@@ -183,8 +183,8 @@ function getFlannelNuance(levers: MovieLevers): TropeSliderNuance {
     const hints: Record<number, string> = {
       1: 'Full ballroom couture, embroidered sashes, and zero casual knitwear.',
       2: 'Quiet-luxury tartan scarves that whisper "undercover aristocrat."',
-      3: 'A prince awkwardly learning how to wear a borrowed plaid overshirt.',
-      4: 'He insists he is "just Greg" in heavy flannel while keeping perfect posture.',
+      3: 'An incognito royal awkwardly learning how to wear a borrowed plaid overshirt.',
+      4: 'Insists on being "just a local" in heavy flannel while keeping perfect posture.',
       5: 'Coronation cape draped proudly over heavyweight lumberjack buffalo plaid.',
     };
     return {
@@ -420,8 +420,8 @@ function getFianceNuance(levers: MovieLevers): TropeSliderNuance {
     };
     const hints: Record<number, string> = {
       1: 'Admits the engagement is purely for managing-partner optics—ring returned immediately.',
-      2: 'Secretly lists her late grandmother’s heirloom property with a broker behind her back.',
-      3: 'Delivers a cruel public ultimatum at the square and dumps her by voicemail.',
+      2: 'Secretly lists the family’s heirloom property with a broker behind their partner’s back.',
+      3: 'Delivers a cruel public ultimatum at the square and ends the engagement by voicemail.',
       4: 'Secretly files Christmas Eve demolition permits—exposed on a hot mic, ring returned.',
       5: 'Arrives with bulldozers on Christmas Eve to build a luxury parking cube.',
     };
@@ -449,10 +449,10 @@ function getFianceNuance(levers: MovieLevers): TropeSliderNuance {
       5: '5 · Paparazzi Ambush',
     };
     const hints: Record<number, string> = {
-      1: 'Secretly books a solo Aspen ski trip and calls her hometown a "quaint waste of time."',
+      1: 'Secretly books a solo Aspen ski trip and calls the hometown a "quaint waste of time."',
       2: 'Mocks the locals on an open speakerphone call because "sentimentality hurts our brand."',
       3: 'Hijacks the town mic with a cruel ultimatum and ends it by voicemail.',
-      4: 'Leaks her secret story and bribes the festival judge behind her back.',
+      4: 'Leaks the secret story and bribes the festival judge behind their partner’s back.',
       5: 'Stages a Christmas Eve paparazzi ambush and launches surge-priced snow app "Flake+."',
     };
     return {
@@ -464,7 +464,7 @@ function getFianceNuance(levers: MovieLevers): TropeSliderNuance {
     };
   }
 
-  // Culinary Snobbery & Sabotage (Bake-off / Baker / Single-Dad Diner Chef)
+  // Culinary Snobbery & Sabotage (Bake-off / Baker / Single-Parent Diner Chef)
   if (
     protagonistArchetype === 'artisan-baker' ||
     loveInterestArchetype === 'single-dad-chef' ||
@@ -478,9 +478,9 @@ function getFianceNuance(levers: MovieLevers): TropeSliderNuance {
       5: '5 · Proofing-Oven Saboteur',
     };
     const hints: Record<number, string> = {
-      1: 'Cancels her family’s Christmas Eve dinner to host a rival hedge-fund client.',
-      2: 'Cancels the town’s charity catering order to steal the chef for his yacht party.',
-      3: 'Delivers a cruel public ultimatum at the bake-off and dumps her by voicemail.',
+      1: 'Cancels the family’s Christmas Eve dinner to host a rival hedge-fund client.',
+      2: 'Cancels the town’s charity catering order to steal the chef for a private yacht party.',
+      3: 'Delivers a cruel public ultimatum at the bake-off and ends the engagement by voicemail.',
       4: 'Bribes the regional bake-off judge to disqualify the town right before the finale.',
       5: 'Unplugs the proofing oven on Christmas Eve and tries to trademark Grandma’s recipe.',
     };
@@ -506,10 +506,10 @@ function getFianceNuance(levers: MovieLevers): TropeSliderNuance {
       5: '5 · Christmas Eve Coup',
     };
     const hints: Record<number, string> = {
-      1: 'Admits he only wants the engagement to impress his country-club peers.',
-      2: 'Orders her to choose his gala over the struggling village before midnight.',
+      1: 'Admits the engagement is purely to impress country-club peers.',
+      2: 'Demands choosing a black-tie gala over the struggling village before midnight.',
       3: 'Issues a cruel public ultimatum mocking village life and ends it by voicemail.',
-      4: 'Conspires behind her back to sabotage the 1742 holiday treaty before midnight.',
+      4: 'Conspires secretly to sabotage the 1742 holiday treaty before midnight.',
       5: 'Stages a Christmas Eve coup to rebrand the royal square "Synergy Plaza™."',
     };
     return {
@@ -530,10 +530,10 @@ function getFianceNuance(levers: MovieLevers): TropeSliderNuance {
     5: '5 · Peak Supervillain',
   };
   const defaultHints: Record<number, string> = {
-    1: 'Grounded real-world cruelty—solo Aspen trip or calling her hometown a waste of time.',
-    2: 'Selfish betrayal—chooses his country-club gala or mocks locals on speakerphone.',
-    3: 'Delivers a cruel public ultimatum at the square and dumps her by voicemail.',
-    4: 'Secretly files demolition permits or bribes the festival judge behind her back.',
+    1: 'Grounded real-world cruelty—solo Aspen trip or calling the hometown a waste of time.',
+    2: 'Selfish betrayal—chooses a country-club gala or mocks locals on speakerphone.',
+    3: 'Delivers a cruel public ultimatum at the square and ends the engagement by voicemail.',
+    4: 'Secretly files demolition permits or bribes the festival judge behind closed doors.',
     5: 'Christmas Eve bulldozers, "Flake+" snow subscriptions, and "Synergy Plaza™" chaos.',
   };
   return {

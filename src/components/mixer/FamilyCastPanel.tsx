@@ -7,6 +7,9 @@ import type { FamilyCast } from '@/lib/schemas';
 export interface FamilyCastPanelProps {
   familyCast: FamilyCast;
   onChange: (next: FamilyCast) => void;
+  hasFiance?: boolean;
+  hasMeddlingElder?: boolean;
+  companionType?: 'random' | 'dog' | 'kid' | 'none';
 }
 
 interface CastField {
@@ -52,12 +55,24 @@ const CAST_FIELDS: CastField[] = [
 export function FamilyCastPanel({
   familyCast,
   onChange,
+  hasFiance = true,
+  hasMeddlingElder = true,
+  companionType = 'random',
 }: FamilyCastPanelProps) {
   const [isOpen, setIsOpen] = useState(false);
   const idPrefix = useId();
   const panelId = `${idPrefix}-family-cast-fields`;
 
-  const filledCount = CAST_FIELDS.filter((field) => {
+  const visibleFields = CAST_FIELDS.filter((field) => {
+    if (field.key === 'fianceName' && hasFiance === false) return false;
+    if (field.key === 'meddlingElderName' && hasMeddlingElder === false) {
+      return false;
+    }
+    if (field.key === 'petOrKidName' && companionType === 'none') return false;
+    return true;
+  });
+
+  const filledCount = visibleFields.filter((field) => {
     const val = familyCast[field.key];
     return typeof val === 'string' && val.trim().length > 0;
   }).length;
@@ -106,7 +121,7 @@ export function FamilyCastPanel({
 
       {isOpen && (
         <div id={panelId} className="family-cast-body">
-          {CAST_FIELDS.map((field) => {
+          {visibleFields.map((field) => {
             const inputId = `${idPrefix}-${field.suffix}`;
             return (
               <div key={field.key} className="family-input-group">

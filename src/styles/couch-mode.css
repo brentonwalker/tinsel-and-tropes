@@ -387,6 +387,55 @@
   gap: 20px;
 }
 
+.couch-supporting-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 860px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.couch-supporting-grid--1 {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+  width: 100%;
+}
+
+.couch-two-hander-card {
+  width: 100%;
+  max-width: 680px;
+  background: linear-gradient(
+    165deg,
+    rgba(196, 154, 69, 0.14) 0%,
+    var(--theater-surface) 100%
+  );
+  border: 1px solid rgba(196, 154, 69, 0.45);
+  border-top: 3px solid var(--accent-gold);
+  border-radius: var(--radius-md);
+  padding: 36px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+}
+
+.couch-two-hander-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  font-weight: 700;
+  color: var(--ink-inverse);
+}
+
+.couch-two-hander-copy {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.1rem, 1.8vw, 1.38rem);
+  line-height: 1.48;
+  color: var(--accent-gold-soft);
+  max-width: 40ch;
+}
+
 .couch-cast-card {
   background-color: var(--theater-surface);
   border: 1px solid rgba(196, 154, 69, 0.35);
@@ -1267,8 +1316,14 @@
 
   .couch-leads-grid,
   .couch-supporting-grid,
+  .couch-supporting-grid--1,
+  .couch-supporting-grid--2,
   .couch-acts-two-col {
     grid-template-columns: 1fr;
+  }
+
+  .couch-two-hander-card {
+    padding: 26px 22px;
   }
 
   .couch-misunderstanding-spotlight {

@@ -27,7 +27,7 @@ const PROTAGONIST_WORLDS: Record<string, ProtagonistWorld> = {
   'artisan-baker': {
     prop: 'heirloom sourdough starter',
     oldLife: 'pressure-cooker city pastry kitchen',
-    pivot: 'turns the town hearth into her dream bakery',
+    pivot: 'turns the town hearth into {{pPoss}} dream bakery',
     jobShort: 'artisan baker',
   },
   'undercover-journalist': {
@@ -46,7 +46,7 @@ const PROTAGONIST_WORLDS: Record<string, ProtagonistWorld> = {
     prop: 'real-estate closing folder',
     oldLife: 'minimalist city architecture firm',
     pivot: 'rips up the sale papers and keeps the family inn alive',
-    jobShort: 'reluctant heiress',
+    jobShort: 'reluctant inn heir',
   },
   'big-city-lawyer': {
     prop: 'estate dissolution brief',
@@ -57,13 +57,13 @@ const PROTAGONIST_WORLDS: Record<string, ProtagonistWorld> = {
   'romance-novelist': {
     prop: 'overdue holiday manuscript',
     oldLife: 'writer’s-blocked city apartment',
-    pivot: 'finishes her best chapter yet by living it',
+    pivot: 'finishes {{pPoss}} best chapter yet by living it',
     jobShort: 'romance novelist',
   },
   'museum-curator': {
     prop: 'white-glove appraisal kit',
     oldLife: 'velvet-rope museum gallery',
-    pivot: 'realizes the rarest heirloom is the life she built here',
+    pivot: 'realizes the rarest heirloom is the life {{pSubj}} built here',
     jobShort: 'heirloom appraiser',
   },
   'pop-star-incognito': {
@@ -94,7 +94,7 @@ const LOVE_INTEREST_WORLDS: Record<string, LoveInterestWorld> = {
   'incognito-prince': {
     hangout: 'fireside alpine lodge',
     craftProp: 'suspiciously royal signet ring',
-    jobShort: 'incognito prince',
+    jobShort: 'incognito royal',
   },
   'grumpy-veterinarian': {
     hangout: 'lantern-lit barn clinic',

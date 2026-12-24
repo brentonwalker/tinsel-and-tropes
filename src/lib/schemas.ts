@@ -109,6 +109,16 @@ export const MovieLeversSchema = z.object({
   magicalRealism: z.number().int().min(1).max(3).default(2),
   /** 1 = Polite & Incompatible -> 5 = Actively Bulldozing the Orphanage */
   fianceAwfulness: z.number().int().min(1).max(5).default(3),
+  /** Gender preference for the protagonist */
+  protagonistGender: z.enum(['female', 'male', 'random']).default('female'),
+  /** Gender preference for the love interest */
+  loveInterestGender: z.enum(['male', 'female', 'random']).default('male'),
+  /** Whether the protagonist starts the movie with a big-city fiancé */
+  hasFiance: z.boolean().default(true),
+  /** Whether the town features a meddling elder character */
+  hasMeddlingElder: z.boolean().default(true),
+  /** Matchmaking companion slot: random (pet or kid), dog, kid, or none */
+  companionType: z.enum(['random', 'dog', 'kid', 'none']).default('random'),
   /** Optional custom family/friend names */
   familyCast: FamilyCastSchema.optional(),
   /** Optional partial locks from a previous treatment for Lock & Reroll */
@@ -218,9 +228,10 @@ export const AiTreatmentPayloadSchema = z.object({
   fianceVillainArc: FianceVillainArcSchema.optional(),
   characters: z
     .array(CharacterProfileSchema)
-    .length(5)
+    .min(2)
+    .max(5)
     .describe(
-      'Exactly 5 characters in order: protagonist, love-interest, big-city-fiance, meddling-elder, matchmaking-companion'
+      'Active ensemble characters (2-5) in order: protagonist, love-interest, and any active optional roles (big-city-fiance, meddling-elder, matchmaking-companion)'
     ),
   standoutScenes: z
     .array(StandoutSceneSchema)

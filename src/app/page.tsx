@@ -24,6 +24,30 @@ function parseIntClamped(
   return Math.min(max, Math.max(min, n));
 }
 
+function parseGenderParam(
+  raw: string | undefined,
+  fallback: 'female' | 'male' | 'random'
+): 'female' | 'male' | 'random' {
+  if (raw === 'female' || raw === 'male' || raw === 'random') return raw;
+  return fallback;
+}
+
+function parseBoolParam(raw: string | undefined, fallback: boolean): boolean {
+  if (raw === '1' || raw === 'true') return true;
+  if (raw === '0' || raw === 'false') return false;
+  return fallback;
+}
+
+function parseCompanionParam(
+  raw: string | undefined,
+  fallback: 'random' | 'dog' | 'kid' | 'none'
+): 'random' | 'dog' | 'kid' | 'none' {
+  if (raw === 'random' || raw === 'dog' || raw === 'kid' || raw === 'none') {
+    return raw;
+  }
+  return fallback;
+}
+
 const FLAGSHIP_LEVERS: MovieLevers = {
   ...DEFAULT_LEVERS,
   seed: 'TINSEL-2026',
@@ -66,6 +90,26 @@ async function DynamicStudioLoader({
     loveInterestArchetype:
       firstParam(params.l) ?? DEFAULT_LEVERS.loveInterestArchetype,
     crisis: firstParam(params.c) ?? DEFAULT_LEVERS.crisis,
+    protagonistGender: parseGenderParam(
+      firstParam(params.pg),
+      DEFAULT_LEVERS.protagonistGender ?? 'female'
+    ),
+    loveInterestGender: parseGenderParam(
+      firstParam(params.lg),
+      DEFAULT_LEVERS.loveInterestGender ?? 'male'
+    ),
+    hasFiance: parseBoolParam(
+      firstParam(params.hf),
+      DEFAULT_LEVERS.hasFiance ?? true
+    ),
+    hasMeddlingElder: parseBoolParam(
+      firstParam(params.he),
+      DEFAULT_LEVERS.hasMeddlingElder ?? true
+    ),
+    companionType: parseCompanionParam(
+      firstParam(params.ct),
+      DEFAULT_LEVERS.companionType ?? 'random'
+    ),
     satireLevel: parseIntClamped(
       firstParam(params.s),
       1,
