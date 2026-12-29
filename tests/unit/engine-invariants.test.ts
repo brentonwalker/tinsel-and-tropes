@@ -247,7 +247,7 @@ const DOUBLED_WORD_RE = /\b([a-zA-Z]+)\s+\1\b/gi;
 const BROKEN_A_BEFORE_VOWEL_RE =
   /\b[Aa]\s+(?![Uu](?:ni|se|sual|tility|kulele|sable)|[Ee]u|[Oo]ne\b|[Oo]nce\b)[aeiouAEIOU][a-zA-Z-]*/g;
 const BROKEN_AN_BEFORE_CONSONANT_RE =
-  /\b[Aa]n\s+(?!heir|hour|honest|honor|ER\b|F\b|H\b|L\b|M\b|N\b|R\b|S\b|X\b)[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ][a-zA-Z-]*/g;
+  /\b[Aa]n\s+(?!heir|hour|honest|honor|(?:MBA|FAA|ER|HR|LLC|SUV|MRI|NPR|FDA|FBI|IRS|SPF|SNL|RSVP|F|H|L|M|N|R|S|X)\b)[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ][a-zA-Z-]*/g;
 const DOUBLE_ARTICLE_PHRASE_RE =
   /\b(?:[Aa]n?)\s+(?:heated|rival|festive|impromptu|high-stakes|chaotic)\s+(?:a|an)\b/g;
 const DOUBLE_BENEATH_RE = /\bbeneath\b[^.!?]*\bbeneath\b/i;

@@ -69,61 +69,61 @@ const springWeddingPackData = {
     protagonist: {
       'rival-wedding-planner': {
         prop: 'color-coded seating binder',
-        oldLife: 'a Manhattan celebrity-wedding agency',
+        oldLife: 'Manhattan celebrity-wedding agency',
         pivot: 'tosses the laminated run-of-show into the fountain',
         jobShort: 'luxury wedding planner',
       },
       'runaway-florist': {
         prop: 'brass floral shears and a peony crate',
-        oldLife: 'a high-pressure downtown floral studio',
+        oldLife: 'high-pressure downtown floral studio',
         pivot: 'trades wholesale spreadsheets for wild garden stems',
         jobShort: 'boutique florist',
       },
       'bridal-magazine-editor': {
         prop: 'annotated Bridal Issue galley proof',
-        oldLife: 'a cutthroat metropolitan bridal magazine',
+        oldLife: 'cutthroat metropolitan bridal magazine',
         pivot: 'spikes the cynical cover feature for a real love story',
         jobShort: 'bridal magazine editor',
       },
       'pastry-tier-chef': {
         prop: 'offset palette knife and buttercream piping bag',
-        oldLife: 'a Michelin-starred pastry kitchen',
+        oldLife: 'Michelin-starred pastry kitchen',
         pivot: 'swaps sterile plated desserts for a sunlit country bakery',
         jobShort: 'couture cake architect',
       },
       'estate-venue-heir': {
         prop: 'unsigned vineyard closing deed',
-        oldLife: 'a minimalist urban architecture firm',
+        oldLife: 'minimalist urban architecture firm',
         pivot: 'tears up the resort buyout offer and restores the family estate',
         jobShort: 'reluctant estate heir',
       },
       'divorce-attorney': {
         prop: 'monogrammed prenup leather folio',
-        oldLife: 'a glass-tower family-law practice',
+        oldLife: 'glass-tower family-law practice',
         pivot: 'redlines the cynical clause and bets on romance',
         jobShort: 'family-law attorney',
       },
       'wedding-photographer': {
         prop: 'vintage medium-format film camera',
-        oldLife: 'a relentless luxury-destination shooting schedule',
+        oldLife: 'relentless luxury-destination shooting schedule',
         pivot: 'puts down the lens long enough to step into the frame',
         jobShort: 'editorial photographer',
       },
       'bridal-couture-designer': {
         prop: 'velvet pincushion and French lace swatch book',
-        oldLife: 'a Seventh Avenue bridal showroom',
+        oldLife: 'Seventh Avenue bridal showroom',
         pivot: 'stitches an unscripted gown by lantern light',
         jobShort: 'bridal gown designer',
       },
       'destination-travel-writer': {
         prop: 'well-thumbed honeymoon itinerary notebook',
-        oldLife: 'a nonstop solo travel column',
+        oldLife: 'nonstop solo travel column',
         pivot: 'cancels the return flight to stay in one valley',
         jobShort: 'honeymoon travel writer',
       },
       'classical-cellist': {
         prop: 'carbon-fiber cello case and rosin tin',
-        oldLife: 'a grueling international conservatory tour',
+        oldLife: 'grueling international conservatory tour',
         pivot: 'improvises an unscripted encore under the wisteria',
         jobShort: 'touring classical cellist',
       },
@@ -147,7 +147,7 @@ const springWeddingPackData = {
       'rival-planner': {
         hangout: 'barn-loft event workshop',
         craftProp: 'hand-sketched reception floorplan',
-        jobShort: 'local event producer',
+        jobShort: 'event producer',
       },
       'widowed-innkeeper': {
         hangout: 'wraparound garden-inn veranda',
@@ -184,7 +184,7 @@ const springWeddingPackData = {
     },
     defaultProtagonist: {
       prop: 'color-coded wedding timeline binder',
-      oldLife: 'a hectic city career',
+      oldLife: 'hectic city career',
       pivot: 'chooses the sunlit valley over the express train home',
       jobShort: 'big-city specialist',
     },
@@ -559,7 +559,7 @@ const springWeddingPackData = {
       {
         name: 'Midsummer Vow Renewal',
         signatureActivity: 'hand-calligraphed place-card arranging',
-        highStakesTradition: 'reading the town’s oldest love letter beneath the stone arbor',
+        highStakesTradition: 'reading the town’s oldest love letter at the stone arbor',
       },
       {
         name: 'Spring Atelier Gala',
@@ -582,7 +582,7 @@ const springWeddingPackData = {
       'RSVP to Forever',
       'Aisle & Alibi',
       'Champagne & Second Chances',
-      'The {{festival}} Pact',
+      'The {{town}} Bouquet Pact',
       'Meet Me at the Conservatory',
       'Roses, Rings & Rivals',
       'Until the Petals Fall',
@@ -977,13 +977,13 @@ const springWeddingPackData = {
       2: [
         'calls a rideshare while complaining about pollen count and vanishes before dessert',
         'storms off to the nearest espresso bar with Bluetooth blinking indignantly',
-        'packs their garment bag in a huff after losing an argument with a flower girl',
+        'packs their garment bag in a huff after losing an argument with the catering captain',
         'retreats to the airport lounge after stepping in a puddle of elderflower icing',
         'announces they are "taking a personal sabbatical from small towns" and leaves',
       ],
       3: [
         'gets escorted off the terrace by the catering captain while muttering about Yelp reviews',
-        'flees to their rental convertible after the ring-bearer corgi steals their silk pocket square',
+        'flees to their rental convertible after a breeze drops their silk pocket square into the fountain',
         'beats a hasty retreat as the entire wedding party raises a sarcastic prosecco toast',
         'drops their branded pitch deck into the reflecting pond and speeds out the gravel drive',
         'slinks away to the highway after the magazine photographer captures their meltdown',
@@ -1116,11 +1116,11 @@ const springWeddingPackData = {
       ],
     },
     secretTalents: [
-      'can waltz effortlessly in a rain-soaked garden without stepping on a hem',
-      'plays an unexpectedly soulful acoustic rendition of "Clair de Lune" by memory',
-      'can weave a drooping bouquet into a showstopping centerpiece in four minutes flat',
-      'knows how to calm a panicked bridal party with a single pitch-perfect toast',
-      'can rescue a tilting five-tier wedding cake using only rosemary sprigs and sheer nerve',
+      'effortless rain-soaked garden waltzing without ever stepping on a hem',
+      'a soulful acoustic rendition of "Clair de Lune" played entirely from memory',
+      'four-minute rescue bouquet weaving that turns drooping stems into a showpiece',
+      'uncanny composure for calming a panicked bridal party with one pitch-perfect toast',
+      'nerve-of-steel cake engineering using only rosemary sprigs and buttercream',
     ],
     quirkyAnecdotes: [
       'Once delivered 400 peonies in a borrowed convertible with the top down during a spring drizzle.',
@@ -1131,46 +1131,46 @@ const springWeddingPackData = {
     ],
     misunderstandings: [
       {
-        setup: 'Outside the sunlit tasting room, {{protagonist}} catches only half of a hushed conversation.',
+        setup: 'Outside the sunlit tasting room, {{pSubj}} catches only half of {{lPoss}} hushed conversation.',
         overheardFragment:
-          'I am signing the transfer papers tonight—after Saturday, I never want to look back.',
+          '"I am signing the transfer papers tonight—after Saturday, I never want to look back."',
         innocentTruth:
-          '{{loveInterest}} was transferring the estate’s deed into a permanent community preservation trust so no developer could ever touch it.',
+          '{{LSubj}} was transferring the estate’s deed into a permanent community preservation trust so no developer could ever touch it.',
       },
       {
-        setup: 'Through the open glasshouse door, {{protagonist}} hears {{loveInterest}} talking on the phone.',
+        setup: 'Through the open glasshouse door, {{pSubj}} hears {{lObj}} talking on the phone.',
         overheardFragment:
-          'She is only here until the ceremony ends, so do not get attached—we wrap this up Sunday.',
+          '"This is only until the ceremony ends, so do not get attached—we wrap this up Sunday."',
         innocentTruth:
-          '{{loveInterest}} was warning the nervous catering apprentice not to get attached to a borrowed antique champagne fountain.',
+          '{{LSubj}} was warning the nervous catering apprentice not to get attached to a borrowed antique champagne fountain.',
       },
       {
-        setup: 'Behind the peony hedge, {{protagonist}} overhears a tense whisper near the stone arbor.',
+        setup: 'Behind the peony hedge, {{pSubj}} overhears {{lPoss}} tense whisper near the stone arbor.',
         overheardFragment:
-          'Tell them the deal is off—I am walking away before anyone else gets hurt.',
+          '"Tell them the deal is off—I am walking away before anyone else gets hurt."',
         innocentTruth:
-          '{{loveInterest}} was canceling a shady resort-syndicate offer to protect the family vineyard.',
+          '{{LSubj}} was canceling a shady resort-syndicate offer to protect the family vineyard.',
       },
       {
-        setup: 'At the rehearsal tent, {{protagonist}} catches the tail end of a quiet toast.',
+        setup: 'At the rehearsal tent, {{pSubj}} catches the tail end of {{lPoss}} quiet toast.',
         overheardFragment:
-          'This whole weekend has just been an act to keep the town happy, and we both know it.',
+          '"This whole weekend has just been an act to keep the town happy, and we both know it."',
         innocentTruth:
-          '{{loveInterest}} was teasing the shy town mayor about pretending not to cry at every ceremony.',
+          '{{LSubj}} was teasing the shy town mayor about pretending not to cry at every ceremony.',
       },
       {
-        setup: 'Near the chapel vestry, {{protagonist}} overhears {{loveInterest}} speaking to the florist.',
+        setup: 'Near the chapel vestry, {{pSubj}} overhears {{lObj}} speaking to the florist.',
         overheardFragment:
-          'Pack up everything by dawn—there is no point pretending this lasts past June.',
+          '"Pack up everything by dawn—there is no point pretending this lasts past June."',
         innocentTruth:
-          '{{loveInterest}} was talking about moving delicate spring bulbs into cold storage before summer heat hits.',
+          '{{LSubj}} was talking about moving delicate spring bulbs into cold storage before summer heat hits.',
       },
       {
-        setup: 'On the veranda steps, {{protagonist}} catches a clipped line through the screen door.',
+        setup: 'On the veranda steps, {{pSubj}} catches {{lPoss}} clipped line through the screen door.',
         overheardFragment:
-          'I only agreed to partner with them to save the estate—nothing more.',
+          '"I only agreed to partner with them to save the estate—nothing more."',
         innocentTruth:
-          '{{loveInterest}} was explaining a temporary grape-harvest cooperative with the neighboring orchard.',
+          '{{LSubj}} was explaining a temporary grape-harvest cooperative with the neighboring orchard.',
       },
     ],
     execNotesBySatire: {
@@ -1182,7 +1182,7 @@ const springWeddingPackData = {
       ],
       2: [
         'Network loves the rivals-to-lovers banter—make sure the clipboard gets dropped at least twice in Act I.',
-        'Research confirms audiences cheer loudest when the smug fiancé loses an argument to a flower girl.',
+        'Research confirms audiences cheer loudest when the smug fiancé loses an argument to the catering captain.',
         'Hold the close-up on the rolled linen sleeves during the archway-building montage—testing off the charts.',
         'Please keep the lemon-elderflower cake visibly precarious for at least twelve minutes of screen time.',
       ],
@@ -1208,7 +1208,7 @@ const springWeddingPackData = {
       'Surprise spring rainstorm forces cozy shelter',
       'Rivals forced to share one umbrella',
       'Handwritten vow ledger from 1904',
-      'Cute dog wearing a linen bow tie',
+      'Hand-calligraphed place cards blow into the pond',
       'Toast interrupted by dramatic truth reveal',
       'String quartet plays dramatic pop cover',
       'City blazer traded for flowing garden linen',
@@ -1242,7 +1242,7 @@ const springWeddingPackData = {
         'Precarious five-tier cake rescue',
         'Zero cell bars at the hillside vineyard',
         'Overheard half-sentence outside the glasshouse',
-        'Cute dog in a tiny linen bow tie',
+        'Hand-calligraphed place cards blow into the pond',
         'City blazer swapped for garden chiffon',
         'Smug fiancé interrupts the string quartet',
         'Shared umbrella during a sudden spring shower',
@@ -1254,7 +1254,7 @@ const springWeddingPackData = {
         'Emergency 3,000-peony heist at sunrise',
         'Fiancé soaked by conservatory sprinklers',
         'Linen sleeves rolled with lethal intent',
-        'Ring-bearer corgi outsmarts a billionaire',
+        'Runaway champagne tower survives a sudden gust',
         'Cake saved by rosemary sprigs and hubris',
         'Dramatic overheard line solvable in 8 seconds',
         'Zero cell service despite visible cell tower',
@@ -1489,7 +1489,7 @@ const springWeddingPackData = {
         id: 'spring-fiance-showdown',
         sceneTitle: 'The Champagne Bar Ultimatum',
         settingTemplate:
-          'EXT. {{landmark}} TERRACE — SUNSET. {{fiance}} paces nearby with a phone while {{protagonist}} and {{loveInterest}} step aside.',
+          'EXT. {{landmark}} — SUNSET. {{fiance}} paces nearby with a phone while {{protagonist}} and {{loveInterest}} step aside.',
         requiresFiance: true,
         lines: [
           {
@@ -1577,13 +1577,13 @@ const springWeddingPackData = {
             direction: 'chuckling, pouring fresh lemonade',
             cozy: 'You learn pretty quickly in {{town}} not to argue with {{elder}}’s instincts.',
             winking: '{{elder}} has a 94% matchmaking batting average. Honestly, resistance is adorable.',
-            unhinged: 'Do not fight {{elder}}, {{protagonist}}. That woman has outmaneuvered three mayors and a county zoning board.',
+            unhinged: 'Do not fight {{elder}}, {{protagonist}}. {{elder}} has outmaneuvered three mayors and a county zoning board.',
           },
           {
             speaker: 'A',
             cozy: 'I keep telling {{elder}} I am only here to help with {{festival}}.',
-            winking: 'I told {{elder}} we are strictly colleagues, and she just winked and handed me a rose.',
-            unhinged: 'I showed {{elder}} my flight confirmation back to {{pOldLife}} and she literally folded it into a paper crane.',
+            winking: 'I told {{elder}} we are strictly colleagues, and they just winked and handed me a rose.',
+            unhinged: 'I showed {{elder}} my flight confirmation back to {{pOldLife}} and they literally folded it into a paper crane.',
           },
           {
             speaker: 'B',
@@ -1602,13 +1602,13 @@ const springWeddingPackData = {
             speaker: 'B',
             cozy: 'Look at that—you are already letting {{town}} work its quiet magic.',
             winking: 'Careful, {{protagonist}}, or {{elder}} will be booking the chapel for next June.',
-            unhinged: 'Shh—if {{elder}} hears you say that, she will summon a string quartet out of the hydrangeas.',
+            unhinged: 'Shh—if {{elder}} hears you say that, they will summon a string quartet out of the hydrangeas.',
           },
           {
             speaker: 'A',
             cozy: 'Would that really be the worst thing in the world?',
             winking: 'Honestly? Next June in {{town}} sounds suspiciously lovely.',
-            unhinged: 'Honestly, if the catering is this good, I might let her plan my whole life.',
+            unhinged: 'Honestly, if the catering is this good, I might let {{elder}} plan my whole life.',
           },
           {
             speaker: 'B',
@@ -1621,7 +1621,7 @@ const springWeddingPackData = {
             speaker: 'A',
             cozy: 'Let us leave the cards right where they are.',
             winking: 'Truce. Same table, same waltz, no more hiding.',
-            unhinged: 'Too late—she is already applauding from the rose garden.',
+            unhinged: 'Too late—{{elder}} is already applauding from the rose garden.',
           },
           {
             speaker: 'B',
@@ -1719,7 +1719,7 @@ const springWeddingPackData = {
       decorNoun: 'peony arbor',
       decorPlural: 'bistro lights and blush peonies',
       romanticProp: 'a fresh sprig of wisteria',
-      musicCue: 'a swelling string quartet',
+      musicCue: 'swelling string quartet',
       finaleKissSetting: 'beneath a drifting shower of blush rose petals',
       magicKissMid: 'as every garden lantern along the pond glows warmly to life',
       magicKissHigh: 'as enchanted wisteria petals pause midair in golden light',
