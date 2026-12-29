@@ -91,25 +91,34 @@
   --theater-accent-red: #E06D49;
 }
 
-/* Future Season Pack v2 — Spring Wedding */
+/* Season Pack — Spring Fling / Wedding Season ("Aisle & Alibi") */
 [data-season="spring-wedding"],
 [data-season="spring"] {
-  --bg-paper: #FBF8F3;
-  --bg-paper-alt: #F3EEE6;
-  --bg-pine-tint: #EEF4F0;
-  --bg-blush: #FAF0F2;
-  --accent-primary: #2B4C3F;
-  --accent-primary-hover: #203A30;
-  --accent-secondary: #B5485D;
-  --accent-secondary-hover: #933648;
-  --accent-gold: #C49A45;
-  --accent-gold-dark: #8A6822;
-  --poster-plate-start: #376151;
-  --poster-plate-end: #213C32;
-  --theater-bg: #172B23;
-  --theater-bg-glow: #27463A;
-  --theater-surface: #233E33;
-  --theater-accent-red: #E07085;
+  --bg-paper: #FCF9F4;
+  --bg-paper-alt: #F4EFE6;
+  --bg-card: #FFFEFB;
+  --bg-memo: #FBF4DF;
+  --bg-pine-tint: #EDF4EF;
+  --bg-blush: #FBF0F3;
+  --bg-gold-tint: #F8F0DF;
+  --accent-primary: #2D5344;
+  --accent-primary-hover: #213F33;
+  --accent-secondary: #B84B62;
+  --accent-secondary-hover: #96384C;
+  --accent-gold: #C89E4A;
+  --accent-gold-dark: #8C6A24;
+  --accent-gold-soft: #EADBB8;
+  --rule-hairline: #E3DBD0;
+  --rule-strong: #C9BFAE;
+  --rule-blush: #EBD0D7;
+  --poster-plate-start: #3B6655;
+  --poster-plate-end: #223E33;
+  --theater-bg: #162B23;
+  --theater-bg-glow: #26483B;
+  --theater-surface: #223E33;
+  --theater-accent-red: #E3748A;
+  --shadow-modal: 0 20px 50px rgba(22, 43, 35, 0.24);
+  --shadow-bar: 0 8px 24px rgba(22, 43, 35, 0.26);
 }
 
 /* Future Season Pack v2 — Summer Coastal */

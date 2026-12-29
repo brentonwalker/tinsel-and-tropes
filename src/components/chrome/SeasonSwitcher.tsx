@@ -5,6 +5,7 @@ import { getAllSeasonPacks } from '@/lib/season-packs';
 
 export interface SeasonSwitcherProps {
   activePackId?: SeasonPackId;
+  onSelectPack?: (packId: SeasonPackId) => void;
 }
 
 const SHORT_PACK_LABELS: Record<SeasonPackId, string> = {
@@ -17,6 +18,7 @@ const SHORT_PACK_LABELS: Record<SeasonPackId, string> = {
 
 export function SeasonSwitcher({
   activePackId = 'christmas',
+  onSelectPack,
 }: SeasonSwitcherProps) {
   const packs = getAllSeasonPacks();
 
@@ -48,7 +50,13 @@ export function SeasonSwitcher({
             type="button"
             className={`season-pill${isActive ? ' season-pill--active' : ''}`}
             aria-current={isActive ? 'true' : undefined}
-            title={pack.name}
+            aria-pressed={isActive}
+            title={`${pack.name} — ${pack.subtitle}`}
+            onClick={() => {
+              if (!isActive) {
+                onSelectPack?.(pack.id);
+              }
+            }}
           >
             {isActive && (
               <span className="season-pill-dot" aria-hidden="true" />
