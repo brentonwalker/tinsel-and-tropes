@@ -90,9 +90,10 @@ export default function HomePage({ searchParams }: HomePageProps) {
   return (
     <Suspense
       fallback={
-        <StudioWorkspace
-          initialTreatment={FLAGSHIP_TREATMENT}
-          initialLevers={FLAGSHIP_LEVERS}
+        <div
+          className="studio-shell"
+          aria-busy="true"
+          aria-label="Loading Tinsel & Tropes Studio"
         />
       }
     >
