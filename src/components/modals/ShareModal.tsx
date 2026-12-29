@@ -2,13 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Link2, X } from 'lucide-react';
-import type { MovieTreatment } from '@/lib/schemas';
+import type { MovieLevers, MovieTreatment } from '@/lib/schemas';
+import { buildShareUrl } from '@/lib/share-url';
 
 export interface ShareModalProps {
   open: boolean;
   onClose: () => void;
   treatment: MovieTreatment;
   shareUrl: string;
+  levers?: MovieLevers;
 }
 
 function buildPitchText(treatment: MovieTreatment): string {
@@ -65,6 +67,7 @@ export function ShareModal({
   onClose,
   treatment,
   shareUrl,
+  levers,
 }: ShareModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [copiedTarget, setCopiedTarget] = useState<'pitch' | 'link' | null>(
@@ -73,6 +76,31 @@ export function ShareModal({
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const pitchText = useMemo(() => buildPitchText(treatment), [treatment]);
+
+  const resolvedShareUrl = useMemo(() => {
+    if (levers) {
+      return buildShareUrl(levers, { seed: treatment.seed });
+    }
+    if (!shareUrl) return '';
+    try {
+      const base =
+        typeof window !== 'undefined'
+          ? window.location.origin
+          : 'https://tinsel-and-tropes.vercel.app';
+      const parsed = new URL(shareUrl, base);
+      if (!parsed.searchParams.has('season')) {
+        parsed.searchParams.set('season', treatment.seasonPackId);
+      }
+      if (!parsed.searchParams.has('seed') && treatment.seed) {
+        parsed.searchParams.set('seed', treatment.seed);
+      }
+      return /^https?:\/\//i.test(shareUrl)
+        ? parsed.toString()
+        : `${parsed.pathname}?${parsed.searchParams.toString()}`;
+    } catch {
+      return shareUrl;
+    }
+  }, [levers, shareUrl, treatment.seasonPackId, treatment.seed]);
 
   // Sync open prop with native top-layer showModal() / close()
   useEffect(() => {
@@ -191,7 +219,7 @@ export function ShareModal({
           <button
             type="button"
             className="share-action-btn share-action-btn--secondary"
-            onClick={() => triggerCopy('link', shareUrl)}
+            onClick={() => triggerCopy('link', resolvedShareUrl)}
           >
             {copiedTarget === 'link' ? (
               <>
