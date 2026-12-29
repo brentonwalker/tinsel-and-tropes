@@ -9,24 +9,42 @@ import {
   ChevronLeft,
   ChevronRight,
   Coffee,
+  Crown,
   Maximize2,
+  Pause,
+  Play,
+  Printer,
   RefreshCw,
+  RotateCcw,
   ThumbsUp,
+  Timer,
+  Trophy,
   X,
 } from 'lucide-react';
+import {
+  clearLeaderboard,
+  formatSeasonBadge,
+  getLeaderboardLeaderId,
+  loadLeaderboard,
+  recordLeaderboardVote,
+  type LeaderboardEntry,
+} from '@/lib/leaderboard';
 import type { PosterAsset } from '@/lib/posters';
 import type {
   CharacterProfile,
   FamilyCast,
   MovieLevers,
   MovieTreatment,
+  SeasonPackId,
 } from '@/lib/schemas';
+import type { SeasonPack } from '@/lib/season-packs/types';
 
 export interface CouchModeOverlayProps {
   open: boolean;
   onClose: () => void;
   treatment: MovieTreatment;
   levers: MovieLevers;
+  activePack?: SeasonPack;
   familyCast?: FamilyCast;
   poster?: PosterAsset;
   customPosterUrl?: string | null;
@@ -39,6 +57,9 @@ export interface CouchModeOverlayProps {
 }
 
 const TOTAL_SLIDES = 9;
+const PITCH_TIMER_SECONDS = 30;
+const URGENT_THRESHOLD_SECONDS = 5;
+
 type CouchFontStep = 'couch-tr-font-sm' | 'couch-tr-font-md' | 'couch-tr-font-lg';
 const COUCH_FONT_STEPS: readonly CouchFontStep[] = [
   'couch-tr-font-sm',
@@ -46,9 +67,47 @@ const COUCH_FONT_STEPS: readonly CouchFontStep[] = [
   'couch-tr-font-lg',
 ];
 
-function extractSpeakerName(roleString: string): string {
-  const cleaned = roleString.split(/\s*[—–\-:(]\s*/)[0]?.trim();
-  return (cleaned || roleString).toUpperCase();
+/**
+ * Forward-compatible structural extension of SeasonPack matching the decoupled
+ * `uiCopy`, `promptGuidance`, and `seasonalMotifs` contract so Couch Mode works
+ * cleanly both before and after multi-pack engine merges.
+ */
+interface PackCouchExtensions {
+  uiCopy?: {
+    premiereRibbon?: string;
+    couchPassVoteLabel?: string;
+    couchGenreTag?: string;
+    bingoTitle?: string;
+    sliderDefaults?: {
+      flannel?: { label?: string };
+      magic?: { label?: string };
+      fiance?: { label?: string };
+    };
+  };
+  promptGuidance?: {
+    flannelLevelLabels?: Record<number, string>;
+    magicLevelLabels?: Record<number, string>;
+    fianceLevelLabels?: Record<number, string>;
+  };
+  seedTables?: {
+    seasonalMotifs?: {
+      seasonAdjective?: string;
+    };
+  };
+}
+
+interface PackCouchCopy {
+  premiereRibbon: string;
+  flannelStatLabel: string;
+  flannelLabels: Record<number, string>;
+  magicStatLabel: string;
+  magicLabels: Record<number, string>;
+  fianceStatLabel: string;
+  fianceLabels: Record<number, string>;
+  passVoteLabel: string;
+  genreTag: string;
+  posterAltPrefix: string;
+  bingoTitle: string;
 }
 
 const SATIRE_LABELS: Record<number, string> = {
@@ -57,27 +116,166 @@ const SATIRE_LABELS: Record<number, string> = {
   3: 'Unhinged Parody',
 };
 
-const FLANNEL_LABELS: Record<number, string> = {
-  1: 'Cashmere Only',
-  2: 'Light Flannel',
-  3: 'Cozy Plaid',
-  4: 'Heavy Lumberjack',
-  5: 'Structural Plaid',
+const DEFAULT_CHRISTMAS_COPY: PackCouchCopy = {
+  premiereRibbon: 'PREMIERES DEC 24 • 8/7c',
+  flannelStatLabel: 'Flannel Density',
+  flannelLabels: {
+    1: 'Cashmere Only',
+    2: 'Light Flannel',
+    3: 'Cozy Plaid',
+    4: 'Heavy Lumberjack',
+    5: 'Structural Plaid',
+  },
+  magicStatLabel: 'Magic Level',
+  magicLabels: {
+    1: 'Grounded',
+    2: 'Convenient',
+    3: 'Full Santa',
+  },
+  fianceStatLabel: 'Fiancé Awfulness',
+  fianceLabels: {
+    1: 'Polite & Wrong',
+    2: 'Condo-Obsessed',
+    3: 'Checking Stocks',
+    4: 'Hostile Takeover',
+    5: 'Bulldozing Town',
+  },
+  passVoteLabel: 'Needs More Cocoa',
+  genreTag: 'holiday two-hander',
+  posterAltPrefix: 'Holiday',
+  bingoTitle: 'Holiday Trope Bingo',
 };
 
-const FIANCE_LABELS: Record<number, string> = {
-  1: 'Polite & Wrong',
-  2: 'Condo-Obsessed',
-  3: 'Checking Stocks',
-  4: 'Hostile Takeover',
-  5: 'Bulldozing Town',
+const SEASON_COUCH_COPY_DEFAULTS: Record<SeasonPackId, PackCouchCopy> = {
+  christmas: DEFAULT_CHRISTMAS_COPY,
+  'spring-wedding': {
+    premiereRibbon: 'PREMIERES MAY 18 • 8/7c',
+    flannelStatLabel: 'Floral & Linen Density',
+    flannelLabels: {
+      1: 'Minimalist Chic',
+      2: 'Soft Pastel',
+      3: 'Garden Party',
+      4: 'Full Peony',
+      5: 'Botanical Couture',
+    },
+    magicStatLabel: 'Serendipity Level',
+    magicLabels: {
+      1: 'Grounded',
+      2: 'Charmed',
+      3: 'Full Fairy-Tale',
+    },
+    fianceStatLabel: 'Fiancé Sabotage',
+    fianceLabels: {
+      1: 'Polite & Wrong',
+      2: 'Guest-List Snob',
+      3: 'Prenup-Obsessed',
+      4: 'Venue Hijacker',
+      5: 'Wedding Bulldozer',
+    },
+    passVoteLabel: 'Needs More Champagne',
+    genreTag: 'springtime two-hander',
+    posterAltPrefix: 'Spring romance',
+    bingoTitle: 'Spring Wedding Trope Bingo',
+  },
+  'autumn-harvest': {
+    ...DEFAULT_CHRISTMAS_COPY,
+    premiereRibbon: 'PREMIERES OCT 19 • 8/7c',
+    flannelStatLabel: 'Flannel & Knit Density',
+    magicLabels: {
+      1: 'Grounded',
+      2: 'Charmed',
+      3: 'Full Harvest Magic',
+    },
+    passVoteLabel: 'Needs More Cider',
+    genreTag: 'autumn two-hander',
+    posterAltPrefix: 'Autumn romance',
+    bingoTitle: 'Autumn Harvest Trope Bingo',
+  },
+  'summer-coastal': {
+    ...DEFAULT_CHRISTMAS_COPY,
+    premiereRibbon: 'PREMIERES JUL 12 • 8/7c',
+    flannelStatLabel: 'Coastal Linen Density',
+    flannelLabels: {
+      1: 'Breezy Minimal',
+      2: 'Boardwalk Casual',
+      3: 'Lighthouse Knit',
+      4: 'Full Regatta',
+      5: 'Peak Cape Cod',
+    },
+    magicLabels: {
+      1: 'Grounded',
+      2: 'Sun-Kissed',
+      3: 'Full Tide Magic',
+    },
+    passVoteLabel: 'Needs More Sea Breeze',
+    genreTag: 'coastal two-hander',
+    posterAltPrefix: 'Summer romance',
+    bingoTitle: 'Summer Coastal Trope Bingo',
+  },
+  'cozy-mystery': {
+    ...DEFAULT_CHRISTMAS_COPY,
+    premiereRibbon: 'PREMIERES NOV 9 • 8/7c',
+    flannelStatLabel: 'Tweed & Clue Density',
+    flannelLabels: {
+      1: 'Subtle Cardigan',
+      2: 'Library Tweed',
+      3: 'Classic Houndstooth',
+      4: 'Inspector Trench',
+      5: 'Full Agatha Christie',
+    },
+    magicLabels: {
+      1: 'Grounded',
+      2: 'Uncanny',
+      3: 'Full Sleuth Intuition',
+    },
+    passVoteLabel: 'Needs More Clues',
+    genreTag: 'cozy mystery two-hander',
+    posterAltPrefix: 'Cozy mystery',
+    bingoTitle: 'Cozy Mystery Trope Bingo',
+  },
 };
 
-const MAGIC_LABELS: Record<number, string> = {
-  1: 'Grounded',
-  2: 'Convenient',
-  3: 'Full Santa',
-};
+function resolvePackCouchCopy(
+  seasonPackId: SeasonPackId,
+  activePack?: SeasonPack
+): PackCouchCopy {
+  const base =
+    SEASON_COUCH_COPY_DEFAULTS[seasonPackId] ?? DEFAULT_CHRISTMAS_COPY;
+  const ext = activePack as (SeasonPack & PackCouchExtensions) | undefined;
+  const uiCopy = ext?.uiCopy;
+  const guidance = ext?.promptGuidance;
+  const motifAdj = ext?.seedTables?.seasonalMotifs?.seasonAdjective;
+
+  return {
+    premiereRibbon: uiCopy?.premiereRibbon || base.premiereRibbon,
+    flannelStatLabel:
+      uiCopy?.sliderDefaults?.flannel?.label || base.flannelStatLabel,
+    flannelLabels: guidance?.flannelLevelLabels ?? base.flannelLabels,
+    magicStatLabel: uiCopy?.sliderDefaults?.magic?.label || base.magicStatLabel,
+    magicLabels: guidance?.magicLevelLabels ?? base.magicLabels,
+    fianceStatLabel:
+      uiCopy?.sliderDefaults?.fiance?.label || base.fianceStatLabel,
+    fianceLabels: guidance?.fianceLevelLabels ?? base.fianceLabels,
+    passVoteLabel: uiCopy?.couchPassVoteLabel || base.passVoteLabel,
+    genreTag: uiCopy?.couchGenreTag || base.genreTag,
+    posterAltPrefix: motifAdj
+      ? motifAdj.charAt(0).toUpperCase() + motifAdj.slice(1)
+      : base.posterAltPrefix,
+    bingoTitle: uiCopy?.bingoTitle || base.bingoTitle,
+  };
+}
+
+function formatTimerClock(seconds: number): string {
+  const clamped = Math.max(0, Math.floor(seconds));
+  const mins = Math.floor(clamped / 60);
+  const secs = clamped % 60;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+function extractSpeakerName(roleString: string): string {
+  const cleaned = roleString.split(/\s*[—–\-:(]\s*/)[0]?.trim();
+  return (cleaned || roleString).toUpperCase();
+}
 
 function trimToSentences(
   text: string,
@@ -214,6 +412,7 @@ export function CouchModeOverlay({
   onClose,
   treatment,
   levers,
+  activePack,
   familyCast,
   poster,
   customPosterUrl,
@@ -230,19 +429,44 @@ export function CouchModeOverlay({
   const [swappedRoles, setSwappedRoles] = useState(false);
   const [fontStepIdx, setFontStepIdx] = useState(1);
 
-  // Track slide, votes, and table read state tied to treatment.id so a new spin starts cleanly on Slide 1
+  // Multi-round family game night leaderboard (persisted safely in localStorage)
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>(() =>
+    loadLeaderboard()
+  );
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+
+  // 30-second "Greenlight or Pass" pitch timer tied to treatment.id
+  const [timerState, setTimerState] = useState<{
+    treatmentId: string;
+    secondsLeft: number;
+    running: boolean;
+    active: boolean;
+  }>({
+    treatmentId: treatment.id,
+    secondsLeft: PITCH_TIMER_SECONDS,
+    running: false,
+    active: false,
+  });
+
+  const activeTimer =
+    timerState.treatmentId === treatment.id
+      ? timerState
+      : {
+          treatmentId: treatment.id,
+          secondsLeft: PITCH_TIMER_SECONDS,
+          running: false,
+          active: false,
+        };
+
+  // Track slide and table read state tied to treatment.id so a new spin starts cleanly on Slide 1
   const [session, setSession] = useState<{
     treatmentId: string;
     slideIndex: number;
-    greenlightVotes: number;
-    cocoaVotes: number;
     tableReadActive: boolean;
     activeLineIndex: number;
   }>({
     treatmentId: treatment.id,
     slideIndex: 0,
-    greenlightVotes: 0,
-    cocoaVotes: 0,
     tableReadActive: false,
     activeLineIndex: 0,
   });
@@ -253,19 +477,26 @@ export function CouchModeOverlay({
       : {
           treatmentId: treatment.id,
           slideIndex: 0,
-          greenlightVotes: 0,
-          cocoaVotes: 0,
           tableReadActive: false,
           activeLineIndex: 0,
         };
 
-  const {
-    slideIndex,
-    greenlightVotes,
-    cocoaVotes,
-    tableReadActive,
-    activeLineIndex,
-  } = activeSession;
+  const { slideIndex, tableReadActive, activeLineIndex } = activeSession;
+
+  const seasonPackId: SeasonPackId =
+    activePack?.id ?? treatment.seasonPackId ?? levers.seasonPackId ?? 'christmas';
+  const packCopy = resolvePackCouchCopy(seasonPackId, activePack);
+  const seasonBadge = formatSeasonBadge(seasonPackId);
+
+  const currentEntry = leaderboard.find(
+    (entry) => entry.treatmentId === treatment.id
+  );
+  const greenlightVotes = currentEntry?.greenlights ?? 0;
+  const passVotes = currentEntry?.passes ?? 0;
+  const leaderId = getLeaderboardLeaderId(leaderboard);
+  const leaderEntry = leaderId
+    ? leaderboard.find((entry) => entry.treatmentId === leaderId) ?? null
+    : null;
 
   const getBaseSession = (prev: typeof session) =>
     prev.treatmentId === treatment.id
@@ -273,8 +504,6 @@ export function CouchModeOverlay({
       : {
           treatmentId: treatment.id,
           slideIndex: 0,
-          greenlightVotes: 0,
-          cocoaVotes: 0,
           tableReadActive: false,
           activeLineIndex: 0,
         };
@@ -311,22 +540,93 @@ export function CouchModeOverlay({
     });
   };
 
-  const addVote = (kind: 'greenlight' | 'cocoa') => {
-    setSession((prev) => {
-      const base = getBaseSession(prev);
+  const handleToggleTimer = () => {
+    setTimerState((prev) => {
+      const base =
+        prev.treatmentId === treatment.id
+          ? prev
+          : {
+              treatmentId: treatment.id,
+              secondsLeft: PITCH_TIMER_SECONDS,
+              running: false,
+              active: false,
+            };
+
+      if (base.secondsLeft <= 0) {
+        return {
+          treatmentId: treatment.id,
+          secondsLeft: PITCH_TIMER_SECONDS,
+          running: true,
+          active: true,
+        };
+      }
+
       return {
         ...base,
-        greenlightVotes:
-          kind === 'greenlight'
-            ? base.greenlightVotes + 1
-            : base.greenlightVotes,
-        cocoaVotes: kind === 'cocoa' ? base.cocoaVotes + 1 : base.cocoaVotes,
+        running: !base.running,
+        active: true,
       };
     });
+  };
+
+  const handleResetTimer = () => {
+    setTimerState({
+      treatmentId: treatment.id,
+      secondsLeft: PITCH_TIMER_SECONDS,
+      running: false,
+      active: false,
+    });
+  };
+
+  const addVote = (kind: 'greenlight' | 'pass') => {
+    setLeaderboard((prev) =>
+      recordLeaderboardVote(prev, {
+        treatmentId: treatment.id,
+        title: treatment.title,
+        seasonPackId,
+        seasonLabel: seasonBadge,
+        vote: kind,
+      })
+    );
     if (kind === 'greenlight') {
       onGreenlightSave();
     }
   };
+
+  const handleResetNight = () => {
+    setLeaderboard(clearLeaderboard());
+  };
+
+  const handlePrintPacket = () => {
+    if (typeof window !== 'undefined' && typeof window.print === 'function') {
+      window.print();
+    }
+  };
+
+  // Countdown tick while pitch timer is running
+  useEffect(() => {
+    if (!open || !activeTimer.running || activeTimer.secondsLeft <= 0) return;
+
+    const intervalId = window.setInterval(() => {
+      setTimerState((prev) => {
+        if (prev.treatmentId !== treatment.id || !prev.running) return prev;
+        if (prev.secondsLeft <= 1) {
+          return {
+            ...prev,
+            secondsLeft: 0,
+            running: false,
+            active: true,
+          };
+        }
+        return {
+          ...prev,
+          secondsLeft: prev.secondsLeft - 1,
+        };
+      });
+    }, 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, [open, activeTimer.running, activeTimer.secondsLeft, treatment.id]);
 
   // Sync open prop with native top-layer showModal() / close()
   useEffect(() => {
@@ -340,6 +640,41 @@ export function CouchModeOverlay({
     } else if (dialog.open) {
       dialog.close();
     }
+  }, [open]);
+
+  // Safari fallback for light-dismiss when `closedBy` is unsupported
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || !open) return;
+    if ('closedBy' in HTMLDialogElement.prototype) return;
+
+    let pressedOutside = false;
+    const isOutside = (e: PointerEvent) => {
+      const r = dialog.getBoundingClientRect();
+      return (
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      );
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      pressedOutside = isOutside(e);
+    };
+    const handlePointerUp = (e: PointerEvent) => {
+      if (pressedOutside && isOutside(e)) {
+        dialog.close();
+      }
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener('pointerdown', handlePointerDown);
+    dialog.addEventListener('pointerup', handlePointerUp);
+    return () => {
+      dialog.removeEventListener('pointerdown', handlePointerDown);
+      dialog.removeEventListener('pointerup', handlePointerUp);
+    };
   }, [open]);
 
   // Smoothly scroll spotlighted line into view during in-place table read
@@ -398,6 +733,9 @@ export function CouchModeOverlay({
   });
 
   const handleDialogClose = () => {
+    setTimerState((prev) =>
+      prev.running ? { ...prev, running: false } : prev
+    );
     if (open) {
       onClose();
     }
@@ -431,12 +769,29 @@ export function CouchModeOverlay({
   const totalLines = script.lines.length;
   const isLastLine = totalLines > 0 && activeLineIndex >= totalLines - 1;
 
+  const isTimerUrgent =
+    activeTimer.active &&
+    activeTimer.secondsLeft > 0 &&
+    activeTimer.secondsLeft <= URGENT_THRESHOLD_SECONDS;
+  const isTimerDone = activeTimer.active && activeTimer.secondsLeft === 0;
+  const timerProgressPct = Math.round(
+    (activeTimer.secondsLeft / PITCH_TIMER_SECONDS) * 100
+  );
+  const timerAnnouncement = isTimerDone
+    ? "Time's up — vote now!"
+    : activeTimer.running && activeTimer.secondsLeft === URGENT_THRESHOLD_SECONDS
+      ? '5 seconds remaining'
+      : activeTimer.running && activeTimer.secondsLeft === PITCH_TIMER_SECONDS
+        ? '30-second pitch timer started'
+        : '';
+
   return (
     <dialog
       ref={dialogRef}
       className="couch-mode-dialog"
       aria-label={`Couch Mode Presentation: ${treatment.title}`}
       onClose={handleDialogClose}
+      {...({ closedby: 'any' } as Record<string, string>)}
     >
       <div className="couch-frame">
         {/* Top Theater Chrome */}
@@ -467,16 +822,138 @@ export function CouchModeOverlay({
             </span>
           </div>
 
-          <button
-            type="button"
-            className="couch-exit-btn"
-            onClick={onClose}
-            aria-label="Exit Couch Mode"
-          >
-            <X size={15} aria-hidden="true" />
-            Exit
-          </button>
+          <div className="couch-top-actions">
+            {/* 30-Second Pitch Timer Control */}
+            <div
+              className={`couch-timer-pill${isTimerUrgent ? ' couch-timer-pill--urgent' : ''}${isTimerDone ? ' couch-timer-pill--done' : ''}`}
+              role="group"
+              aria-label="30-second pitch timer controls"
+            >
+              <button
+                type="button"
+                className="couch-timer-btn"
+                onClick={handleToggleTimer}
+                aria-label={
+                  activeTimer.running
+                    ? 'Pause 30-second pitch timer'
+                    : isTimerDone
+                      ? 'Restart 30-second pitch timer'
+                      : 'Start 30-second pitch timer'
+                }
+              >
+                {activeTimer.running ? (
+                  <Pause size={14} aria-hidden="true" />
+                ) : activeTimer.active && !isTimerDone ? (
+                  <Play size={14} aria-hidden="true" />
+                ) : (
+                  <Timer size={14} aria-hidden="true" />
+                )}
+                <span className="couch-timer-readout">
+                  {activeTimer.active
+                    ? formatTimerClock(activeTimer.secondsLeft)
+                    : '30s Pitch'}
+                </span>
+              </button>
+
+              {activeTimer.active && (
+                <button
+                  type="button"
+                  className="couch-timer-reset-btn"
+                  onClick={handleResetTimer}
+                  aria-label="Reset pitch timer"
+                  title="Reset timer"
+                >
+                  <RotateCcw size={13} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="couch-top-util-btn"
+              onClick={handlePrintPacket}
+              aria-label="Print 2-page pitch packet"
+              title="Print 2-page pitch packet + bingo"
+            >
+              <Printer size={14} aria-hidden="true" />
+              <span className="couch-top-util-label">Print Packet</span>
+            </button>
+
+            <button
+              type="button"
+              className="couch-exit-btn"
+              onClick={onClose}
+              aria-label="Exit Couch Mode"
+            >
+              <X size={15} aria-hidden="true" />
+              Exit
+            </button>
+          </div>
         </header>
+
+        {/* Living-Room Readable Pitch Timer Dock (shown when timer is active) */}
+        {activeTimer.active && (
+          <div
+            className={`couch-timer-dock${isTimerUrgent ? ' couch-timer-dock--urgent' : ''}${isTimerDone ? ' couch-timer-dock--done' : ''}`}
+          >
+            <div className="couch-timer-dock-inner">
+              <div className="couch-timer-dock-left">
+                <span className="couch-timer-dock-label">
+                  {isTimerDone
+                    ? "TIME'S UP — VOTE NOW!"
+                    : isTimerUrgent
+                      ? 'FINAL SECONDS — WRAP YOUR PITCH'
+                      : activeTimer.running
+                        ? 'GREENLIGHT OR PASS PITCH TIMER'
+                        : 'PITCH TIMER PAUSED'}
+                </span>
+                <span className="couch-timer-dock-clock">
+                  {formatTimerClock(activeTimer.secondsLeft)}
+                </span>
+              </div>
+
+              <div className="couch-timer-dock-actions">
+                {isTimerDone && slideIndex !== TOTAL_SLIDES - 1 && (
+                  <button
+                    type="button"
+                    className="couch-timer-jump-btn"
+                    onClick={() => setSlideIndex(TOTAL_SLIDES - 1)}
+                  >
+                    Jump to Vote
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="couch-timer-dock-btn"
+                  onClick={handleToggleTimer}
+                >
+                  {activeTimer.running
+                    ? 'Pause'
+                    : isTimerDone
+                      ? 'Run Again'
+                      : 'Resume'}
+                </button>
+                <button
+                  type="button"
+                  className="couch-timer-dock-btn couch-timer-dock-btn--ghost"
+                  onClick={handleResetTimer}
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+            <div className="couch-timer-bar-track" aria-hidden="true">
+              <div
+                className="couch-timer-bar-fill"
+                style={{ width: `${timerProgressPct}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="sr-only" role="status" aria-live="polite">
+          {timerAnnouncement}
+        </div>
 
         {/* Center Theater Stage */}
         <div className="couch-stage">
@@ -500,7 +977,7 @@ export function CouchModeOverlay({
                       src={artworkSrc}
                       alt={
                         poster?.alt ??
-                        `Holiday movie poster for ${treatment.title}`
+                        `${packCopy.posterAltPrefix} movie poster for ${treatment.title}`
                       }
                       className="couch-poster-img"
                       onError={() => setFailedSrc(artworkSrc)}
@@ -519,7 +996,7 @@ export function CouchModeOverlay({
                     {treatment.title}
                   </div>
                   <div className="couch-poster-ribbon">
-                    PREMIERES DEC 24 • 8/7c
+                    {packCopy.premiereRibbon}
                   </div>
                 </div>
               </button>
@@ -565,27 +1042,35 @@ export function CouchModeOverlay({
                   </span>
                 </div>
                 <div className="couch-stat-pill">
-                  <span className="couch-stat-label">Flannel Density</span>
+                  <span className="couch-stat-label">
+                    {packCopy.flannelStatLabel}
+                  </span>
                   <span className="couch-stat-value">
-                    {FLANNEL_LABELS[levers.flannelDensity] ?? 'Cozy Plaid'} (
-                    {levers.flannelDensity}/5)
+                    {packCopy.flannelLabels[levers.flannelDensity] ??
+                      packCopy.flannelLabels[3]}{' '}
+                    ({levers.flannelDensity}/5)
                   </span>
                 </div>
                 {levers.hasFiance !== false ? (
                   <div className="couch-stat-pill">
-                    <span className="couch-stat-label">Fiancé Awfulness</span>
+                    <span className="couch-stat-label">
+                      {packCopy.fianceStatLabel}
+                    </span>
                     <span className="couch-stat-value">
-                      {FIANCE_LABELS[levers.fianceAwfulness] ??
-                        'Checking Stocks'}{' '}
+                      {packCopy.fianceLabels[levers.fianceAwfulness] ??
+                        packCopy.fianceLabels[3]}{' '}
                       ({levers.fianceAwfulness}/5)
                     </span>
                   </div>
                 ) : (
                   <div className="couch-stat-pill">
-                    <span className="couch-stat-label">Magic Level</span>
+                    <span className="couch-stat-label">
+                      {packCopy.magicStatLabel}
+                    </span>
                     <span className="couch-stat-value">
-                      {MAGIC_LABELS[levers.magicalRealism] ?? 'Convenient'} (
-                      {levers.magicalRealism}/3)
+                      {packCopy.magicLabels[levers.magicalRealism] ??
+                        packCopy.magicLabels[2]}{' '}
+                      ({levers.magicalRealism}/3)
                     </span>
                   </div>
                 )}
@@ -648,7 +1133,7 @@ export function CouchModeOverlay({
                     Just the Two of Them
                   </h2>
                   <p className="couch-two-hander-copy">
-                    An intimate, no-distractions holiday two-hander in{' '}
+                    An intimate, no-distractions {packCopy.genreTag} in{' '}
                     {treatment.townName}.
                   </p>
                 </article>
@@ -1026,25 +1511,142 @@ export function CouchModeOverlay({
             </section>
           )}
 
-          {/* Slide 9: Exec Notes & Greenlight Vote */}
+          {/* Slide 9: Exec Notes, Living-Room Vote & Multi-Round Leaderboard */}
           {slideIndex === 8 && (
             <section
               key={`${treatment.id}-slide-8`}
               className="couch-slide"
               aria-label="Slide 9: Exec Notes and Living-Room Greenlight Vote"
             >
-              <span className="couch-eyebrow">
-                09 // EXEC NOTES &amp; GREENLIGHT VOTE
-              </span>
+              <div className="couch-vote-header-row">
+                <span className="couch-eyebrow">
+                  {showLeaderboard
+                    ? '09 // GAME NIGHT STANDINGS'
+                    : '09 // EXEC NOTES & GREENLIGHT VOTE'}
+                </span>
 
-              <div className="couch-exec-list">
-                {treatment.execNotes.slice(0, 3).map((note, idx) => (
-                  <div className="couch-exec-item" key={idx}>
-                    <span className="couch-exec-num">0{idx + 1}</span>
-                    <span>{trimToSentences(note, 1, 20)}</span>
-                  </div>
-                ))}
+                <button
+                  type="button"
+                  className={`couch-standings-toggle${showLeaderboard ? ' couch-standings-toggle--active' : ''}`}
+                  onClick={() => setShowLeaderboard((prev) => !prev)}
+                  aria-pressed={showLeaderboard}
+                >
+                  <Trophy size={14} aria-hidden="true" />
+                  <span>
+                    {showLeaderboard
+                      ? 'Back to Exec Notes'
+                      : leaderboard.length > 0
+                        ? `Standings (${leaderboard.length})`
+                        : 'Standings'}
+                  </span>
+                </button>
               </div>
+
+              {!showLeaderboard ? (
+                <>
+                  <div className="couch-exec-list">
+                    {treatment.execNotes.slice(0, 3).map((note, idx) => (
+                      <div className="couch-exec-item" key={idx}>
+                        <span className="couch-exec-num">0{idx + 1}</span>
+                        <span>{trimToSentences(note, 1, 20)}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {leaderEntry && (
+                    <button
+                      type="button"
+                      className="couch-leader-strip"
+                      onClick={() => setShowLeaderboard(true)}
+                    >
+                      <Crown size={15} aria-hidden="true" />
+                      <span>
+                        Leading: <strong>{leaderEntry.title}</strong> ·{' '}
+                        {leaderEntry.greenlights} Greenlight
+                        {leaderEntry.greenlights === 1 ? '' : 's'}
+                      </span>
+                    </button>
+                  )}
+                </>
+              ) : (
+                <div
+                  className="couch-leaderboard-panel"
+                  aria-label="Game night leaderboard"
+                >
+                  <div className="couch-leaderboard-top">
+                    <span className="couch-leaderboard-subtitle">
+                      {leaderboard.length}{' '}
+                      {leaderboard.length === 1 ? 'pitch' : 'pitches'} scored
+                      tonight
+                    </span>
+                    {leaderboard.length > 0 && (
+                      <button
+                        type="button"
+                        className="couch-reset-night-btn"
+                        onClick={handleResetNight}
+                      >
+                        <RotateCcw size={13} aria-hidden="true" />
+                        Reset Night
+                      </button>
+                    )}
+                  </div>
+
+                  {leaderboard.length === 0 ? (
+                    <p className="couch-leaderboard-empty">
+                      Cast a Greenlight or Pass vote below to start tonight&apos;s
+                      leaderboard.
+                    </p>
+                  ) : (
+                    <ol className="couch-leaderboard-list">
+                      {leaderboard.slice(0, 6).map((entry, idx) => {
+                        const isLeader = entry.treatmentId === leaderId;
+                        const isCurrent = entry.treatmentId === treatment.id;
+                        return (
+                          <li
+                            key={entry.treatmentId}
+                            className={`couch-leaderboard-row${isLeader ? ' couch-leaderboard-row--leader' : ''}${isCurrent ? ' couch-leaderboard-row--current' : ''}`}
+                          >
+                            <span className="couch-leaderboard-rank">
+                              {isLeader ? (
+                                <Crown
+                                  size={16}
+                                  aria-label="Current leader"
+                                />
+                              ) : (
+                                `#${idx + 1}`
+                              )}
+                            </span>
+                            <div className="couch-leaderboard-title-wrap">
+                              <span className="couch-leaderboard-title">
+                                {entry.title}
+                              </span>
+                              <span className="couch-leaderboard-season">
+                                {entry.seasonLabel}
+                              </span>
+                            </div>
+                            <div className="couch-leaderboard-scores">
+                              <span
+                                className="couch-score-chip couch-score-chip--greenlight"
+                                aria-label={`${entry.greenlights} greenlights`}
+                              >
+                                <ThumbsUp size={12} aria-hidden="true" />
+                                {entry.greenlights}
+                              </span>
+                              <span
+                                className="couch-score-chip couch-score-chip--pass"
+                                aria-label={`${entry.passes} passes`}
+                              >
+                                <Coffee size={12} aria-hidden="true" />
+                                {entry.passes}
+                              </span>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  )}
+                </div>
+              )}
 
               {isGreenlitSaved && (
                 <div
@@ -1074,12 +1676,12 @@ export function CouchModeOverlay({
                 <button
                   type="button"
                   className="couch-vote-btn couch-vote-btn--cocoa"
-                  onClick={() => addVote('cocoa')}
+                  onClick={() => addVote('pass')}
                 >
                   <Coffee size={18} aria-hidden="true" />
-                  <span>Needs More Cocoa</span>
-                  {cocoaVotes > 0 && (
-                    <span className="couch-vote-tally">{cocoaVotes}</span>
+                  <span>{packCopy.passVoteLabel}</span>
+                  {passVotes > 0 && (
+                    <span className="couch-vote-tally">{passVotes}</span>
                   )}
                 </button>
 
@@ -1130,7 +1732,161 @@ export function CouchModeOverlay({
           </button>
         </footer>
       </div>
+
+      {/* Dedicated 2-Page US Letter Printable Pitch Packet (visible only in @media print) */}
+      <article className="couch-print-packet" aria-hidden="true">
+        {/* Page 1: Poster, Logline, 3-Act Beat Sheet & Cast */}
+        <div className="print-page print-page--one">
+          <header className="print-masthead">
+            <span className="print-masthead-brand">
+              Tinsel &amp; Tropes — Official Pitch Packet
+            </span>
+            <span className="print-masthead-meta">
+              {seasonBadge} · {treatment.networkBadge} · Seed {treatment.seed}
+            </span>
+          </header>
+
+          <section className="print-hero">
+            <div className="print-poster-box">
+              {showArtwork ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={artworkSrc}
+                  alt={treatment.title}
+                  className="print-poster-img"
+                />
+              ) : (
+                <div className="print-poster-fallback">{treatment.title}</div>
+              )}
+            </div>
+
+            <div className="print-hero-copy">
+              <span className="print-hero-eyebrow">
+                {packCopy.premiereRibbon}
+              </span>
+              <h1 className="print-hero-title">{treatment.title}</h1>
+              <p className="print-hero-tagline">
+                &ldquo;{treatment.tagline}&rdquo;
+              </p>
+              <p className="print-hero-logline">{treatment.logline}</p>
+              <span className="print-hero-meta">
+                {treatment.rating} · {treatment.runtime} · {treatment.townName}{' '}
+                (&ldquo;{treatment.townMotto}&rdquo;)
+              </span>
+            </div>
+          </section>
+
+          <section className="print-section">
+            <h2 className="print-section-title">01 // 3-Act Beat Sheet</h2>
+            <div className="print-acts-grid">
+              <div className="print-card">
+                <span className="print-card-kicker">ACT I · 00:00–24:00</span>
+                <p className="print-card-body">{treatment.acts.act1}</p>
+              </div>
+              <div className="print-card">
+                <span className="print-card-kicker">ACT II · 24:00–68:00</span>
+                <p className="print-card-body">{treatment.acts.act2}</p>
+              </div>
+              <div className="print-card">
+                <span className="print-card-kicker">ACT III · 80:00–84:00</span>
+                <p className="print-card-body">{treatment.acts.act3}</p>
+              </div>
+            </div>
+            <div className="print-misunderstanding">
+              <strong>Minute 78:00 Misunderstanding:</strong>{' '}
+              {treatment.acts.misunderstanding78Min}
+            </div>
+          </section>
+
+          <section className="print-section">
+            <h2 className="print-section-title">02 // Cast of Characters</h2>
+            <div className="print-cast-grid">
+              {treatment.characters.map((character) => (
+                <div
+                  className="print-card"
+                  key={`print-${character.role}-${character.name}`}
+                >
+                  <span className="print-card-kicker">
+                    {character.roleLabel} · {character.archetype}
+                  </span>
+                  <h3 className="print-card-title">{character.name}</h3>
+                  <p className="print-card-body">
+                    <strong>Wardrobe:</strong> {character.signatureWardrobe}{' '}
+                    <strong>Flaw:</strong> {character.fatalFlaw}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        {/* Page 2: Standout Scenes, Exec Notes & Printable 3x3 Trope Bingo */}
+        <div className="print-page print-page--two">
+          <header className="print-masthead">
+            <span className="print-masthead-brand">
+              {treatment.title} — Scenes, Notes &amp; Trope Bingo
+            </span>
+            <span className="print-masthead-meta">Page 2 of 2</span>
+          </header>
+
+          <section className="print-section">
+            <h2 className="print-section-title">03 // Standout Scenes</h2>
+            <div className="print-scenes-grid">
+              {treatment.standoutScenes.map((scene, idx) => (
+                <div className="print-card" key={`print-scene-${idx}`}>
+                  <span className="print-card-kicker">
+                    SC. 0{idx + 1} · {scene.label}
+                  </span>
+                  <h3 className="print-card-title">{scene.title}</h3>
+                  <p className="print-card-body">
+                    <em>{scene.setting}</em> — {scene.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="print-section">
+            <h2 className="print-section-title">
+              04 // Network Executive Notes
+            </h2>
+            <ol className="print-exec-list">
+              {treatment.execNotes.map((note, idx) => (
+                <li key={`print-note-${idx}`}>{note}</li>
+              ))}
+            </ol>
+          </section>
+
+          <section className="print-section">
+            <h2 className="print-section-title">
+              05 // {packCopy.bingoTitle} (3×3 Living-Room Card)
+            </h2>
+            <div className="print-bingo-grid">
+              {treatment.bingoCard.slice(0, 9).map((tile) => (
+                <div
+                  key={`print-bingo-${tile.id}`}
+                  className={`print-bingo-cell${tile.isFreeSpace ? ' print-bingo-cell--free' : ''}`}
+                >
+                  {tile.isFreeSpace && (
+                    <span className="print-bingo-free-tag">FREE SPACE</span>
+                  )}
+                  <span className="print-bingo-text">{tile.text}</span>
+                  {!tile.isFreeSpace && (
+                    <span className="print-bingo-check" />
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <footer className="print-footer">
+            <span>Tinsel &amp; Tropes · {seasonBadge} Edition</span>
+            <span>
+              Seed: {treatment.seed} · {treatment.townName}
+            </span>
+          </footer>
+        </div>
+      </article>
     </dialog>
   );
 }
-
