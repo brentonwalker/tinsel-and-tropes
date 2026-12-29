@@ -20,6 +20,10 @@
   overflow: hidden;
 }
 
+.couch-mode-dialog:modal {
+  overscroll-behavior: contain;
+}
+
 .couch-mode-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
@@ -42,8 +46,8 @@
   min-height: 0;
   border: 1px solid rgba(196, 154, 69, 0.32);
   border-radius: var(--radius-md);
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
@@ -132,6 +136,7 @@
 
 /* --- Center Theater Stage --- */
 .couch-stage {
+  flex: 1;
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -1341,3 +1346,525 @@
     font-size: 0.875rem;
   }
 }
+
+/* --- Top Bar Utility Actions & 30-Second Pitch Timer --- */
+.couch-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.couch-top-util-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(196, 154, 69, 0.42);
+  background-color: var(--theater-surface);
+  color: var(--accent-gold-soft);
+  font-family: var(--font-script);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.couch-top-util-btn:hover {
+  background-color: rgba(196, 154, 69, 0.18);
+  border-color: var(--accent-gold);
+  color: var(--ink-inverse);
+}
+
+.couch-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(196, 154, 69, 0.5);
+  background-color: var(--theater-surface);
+  overflow: hidden;
+  transition:
+    background-color var(--dur-med) ease,
+    border-color var(--dur-med) ease;
+}
+
+.couch-timer-pill--urgent {
+  border-color: var(--theater-accent-red);
+  background-color: rgba(142, 30, 45, 0.45);
+}
+
+.couch-timer-pill--done {
+  border-color: var(--accent-gold);
+  background-color: rgba(142, 30, 45, 0.62);
+}
+
+.couch-timer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 12px;
+  color: var(--accent-gold-soft);
+  font-family: var(--font-script);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-color var(--dur-fast) ease;
+}
+
+.couch-timer-btn:hover {
+  background-color: rgba(250, 246, 240, 0.1);
+}
+
+.couch-timer-readout {
+  font-variant-numeric: tabular-nums;
+}
+
+.couch-timer-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 100%;
+  border-left: 1px solid rgba(250, 246, 240, 0.2);
+  color: rgba(250, 246, 240, 0.8);
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.couch-timer-reset-btn:hover {
+  background-color: rgba(250, 246, 240, 0.12);
+  color: var(--ink-inverse);
+}
+
+/* Living-Room Readable Pitch Timer Dock */
+.couch-timer-dock {
+  flex-shrink: 0;
+  padding: 12px 28px 0;
+  background-color: rgba(24, 57, 43, 0.55);
+  border-bottom: 1px solid rgba(196, 154, 69, 0.3);
+  transition:
+    background-color var(--dur-med) ease,
+    border-color var(--dur-med) ease;
+}
+
+.couch-timer-dock--urgent {
+  background-color: rgba(142, 30, 45, 0.34);
+  border-bottom-color: var(--theater-accent-red);
+}
+
+.couch-timer-dock--done {
+  background: linear-gradient(
+    90deg,
+    rgba(142, 30, 45, 0.48) 0%,
+    rgba(196, 154, 69, 0.24) 50%,
+    rgba(142, 30, 45, 0.48) 100%
+  );
+  border-bottom-color: var(--accent-gold);
+}
+
+.couch-timer-dock-inner {
+  max-width: 1100px;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.couch-timer-dock-left {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.couch-timer-dock-label {
+  font-family: var(--font-script);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-gold-soft);
+}
+
+.couch-timer-dock--urgent .couch-timer-dock-label {
+  color: #ffd6dc;
+}
+
+.couch-timer-dock--done .couch-timer-dock-label {
+  color: var(--ink-inverse);
+  font-size: 0.92rem;
+}
+
+.couch-timer-dock-clock {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-inverse);
+}
+
+.couch-timer-dock--urgent .couch-timer-dock-clock {
+  color: var(--accent-gold-soft);
+}
+
+.couch-timer-dock-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.couch-timer-dock-btn {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(250, 246, 240, 0.35);
+  background-color: var(--theater-surface);
+  color: var(--ink-inverse);
+  font-family: var(--font-script);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.couch-timer-dock-btn:hover {
+  background-color: rgba(250, 246, 240, 0.14);
+  border-color: var(--accent-gold);
+}
+
+.couch-timer-dock-btn--ghost {
+  background-color: transparent;
+}
+
+.couch-timer-jump-btn {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--accent-gold);
+  color: var(--ink-primary);
+  font-family: var(--font-script);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-color var(--dur-fast) ease;
+}
+
+.couch-timer-jump-btn:hover {
+  background-color: #d2a954;
+}
+
+.couch-timer-bar-track {
+  width: 100%;
+  height: 4px;
+  background-color: rgba(250, 246, 240, 0.14);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.couch-timer-bar-fill {
+  height: 100%;
+  background-color: var(--accent-gold);
+  border-radius: var(--radius-pill);
+}
+
+.couch-timer-dock--urgent .couch-timer-bar-fill,
+.couch-timer-dock--done .couch-timer-bar-fill {
+  background-color: var(--theater-accent-red);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .couch-timer-bar-fill {
+    transition:
+      width 900ms linear,
+      background-color var(--dur-med) ease;
+  }
+}
+
+/* --- Slide 9: Multi-Round Family Game Night Leaderboard --- */
+.couch-vote-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.couch-standings-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(196, 154, 69, 0.55);
+  background-color: var(--theater-surface);
+  color: var(--accent-gold-soft);
+  font-family: var(--font-script);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.couch-standings-toggle:hover {
+  background-color: rgba(196, 154, 69, 0.2);
+  border-color: var(--accent-gold);
+  color: var(--ink-inverse);
+}
+
+.couch-standings-toggle--active {
+  background-color: var(--accent-gold);
+  border-color: var(--accent-gold);
+  color: var(--ink-primary);
+}
+
+.couch-standings-toggle--active:hover {
+  background-color: #d2a954;
+  color: var(--ink-primary);
+}
+
+.couch-leader-strip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(196, 154, 69, 0.14);
+  border: 1px solid rgba(196, 154, 69, 0.45);
+  color: var(--accent-gold-soft);
+  font-size: 0.92rem;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.couch-leader-strip:hover {
+  background-color: rgba(196, 154, 69, 0.24);
+  border-color: var(--accent-gold);
+}
+
+.couch-leader-strip strong {
+  color: var(--ink-inverse);
+  font-family: var(--font-serif);
+}
+
+.couch-leaderboard-panel {
+  background-color: var(--theater-surface);
+  border: 1px solid rgba(196, 154, 69, 0.42);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.couch-leaderboard-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(196, 154, 69, 0.22);
+}
+
+.couch-leaderboard-subtitle {
+  font-family: var(--font-script);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-gold-soft);
+}
+
+.couch-reset-night-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(250, 246, 240, 0.3);
+  color: rgba(250, 246, 240, 0.85);
+  font-family: var(--font-script);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.couch-reset-night-btn:hover {
+  background-color: rgba(142, 30, 45, 0.38);
+  border-color: var(--theater-accent-red);
+  color: var(--ink-inverse);
+}
+
+.couch-leaderboard-empty {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: rgba(250, 246, 240, 0.8);
+  text-align: center;
+  padding: 18px 8px;
+}
+
+.couch-leaderboard-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.couch-leaderboard-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(15, 37, 28, 0.55);
+  border: 1px solid rgba(196, 154, 69, 0.22);
+}
+
+.couch-leaderboard-row--leader {
+  background: linear-gradient(
+    90deg,
+    rgba(196, 154, 69, 0.22) 0%,
+    rgba(15, 37, 28, 0.65) 100%
+  );
+  border-color: var(--accent-gold);
+}
+
+.couch-leaderboard-row--current {
+  border-left: 3px solid var(--accent-gold);
+}
+
+.couch-leaderboard-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  flex-shrink: 0;
+  font-family: var(--font-script);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.couch-leaderboard-title-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.couch-leaderboard-title {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink-inverse);
+}
+
+.couch-leaderboard-season {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(196, 154, 69, 0.45);
+  background-color: rgba(196, 154, 69, 0.14);
+  color: var(--accent-gold-soft);
+  font-family: var(--font-script);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.couch-leaderboard-scores {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.couch-score-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-script);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.couch-score-chip--greenlight {
+  background-color: var(--accent-gold);
+  color: var(--ink-primary);
+}
+
+.couch-score-chip--pass {
+  background-color: rgba(250, 246, 240, 0.12);
+  border: 1px solid rgba(250, 246, 240, 0.28);
+  color: var(--ink-inverse);
+}
+
+@media (max-width: 900px) {
+  .couch-top-util-label {
+    display: none;
+  }
+
+  .couch-timer-dock {
+    padding: 10px 16px 0;
+  }
+
+  .couch-timer-dock-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .couch-timer-dock-left {
+    justify-content: space-between;
+  }
+
+  .couch-timer-dock-actions {
+    justify-content: flex-end;
+  }
+
+  .couch-leaderboard-row {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+}
+
+
