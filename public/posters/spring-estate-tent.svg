@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="Illuminated white sailcloth wedding pavilion on a manicured spring estate lawn at twilight with crystal chandeliers and bistro lights">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#11231f" />
+      <stop offset="28%" stop-color="#224139" />
+      <stop offset="56%" stop-color="#685662" />
+      <stop offset="78%" stop-color="#c98d8b" />
+      <stop offset="100%" stop-color="#273a32" />
+    </linearGradient>
+    <radialGradient id="tentGlow" cx="50%" cy="56%" r="44%">
+      <stop offset="0%" stop-color="#fff1c7" stop-opacity="0.86" />
+      <stop offset="48%" stop-color="#e5aa62" stop-opacity="0.36" />
+      <stop offset="100%" stop-color="#e5aa62" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#355a45" />
+      <stop offset="48%" stop-color="#1c3529" />
+      <stop offset="100%" stop-color="#0a1611" />
+    </linearGradient>
+    <linearGradient id="topVignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d1c18" stop-opacity="0.92" />
+      <stop offset="65%" stop-color="#0d1c18" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#0d1c18" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="bottomVignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a1611" stop-opacity="0" />
+      <stop offset="52%" stop-color="#0a1611" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#060e0b" stop-opacity="0.96" />
+    </linearGradient>
+    <filter id="warmBlur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+    <filter id="bulbHalo" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.4" />
+    </filter>
+  </defs>
+
+  <!-- Dusk Rose-Gold Sky -->
+  <rect width="400" height="600" fill="url(#sky)" />
+
+  <!-- Distant Estate Tree Line -->
+  <path d="M0 364 Q76 322 162 348 Q242 316 324 344 Q366 328 400 348 L400 440 L0 440 Z" fill="#173027" />
+
+  <!-- Manicured Estate Lawn -->
+  <path d="M0 398 Q200 384 400 400 L400 600 L0 600 Z" fill="url(#lawn)" />
+
+  <!-- Ambient Pavilion Radiance -->
+  <ellipse cx="200" cy="356" rx="164" ry="118" fill="url(#tentGlow)" />
+  <ellipse cx="200" cy="436" rx="142" ry="28" fill="#ffe096" opacity="0.28" filter="url(#warmBlur)" />
+
+  <!-- Grand Sailcloth Wedding Pavilion -->
+  <!-- Warm Glowing Interior -->
+  <rect x="64" y="328" width="272" height="96" fill="#ffdf9a" opacity="0.62" />
+  <rect x="74" y="334" width="252" height="86" fill="#fff0c4" opacity="0.34" filter="url(#warmBlur)" />
+
+  <!-- Interior Round Reception Tables Silhouette -->
+  <g fill="#5e4b3d" opacity="0.52">
+    <ellipse cx="122" cy="404" rx="22" ry="7" />
+    <ellipse cx="200" cy="406" rx="24" ry="7" />
+    <ellipse cx="278" cy="404" rx="22" ry="7" />
+  </g>
+  <g fill="#f5c3cf" opacity="0.72">
+    <circle cx="122" cy="396" r="5.5" />
+    <circle cx="200" cy="398" r="6" />
+    <circle cx="278" cy="396" r="5.5" />
+  </g>
+
+  <!-- Glowing Crystal Chandeliers -->
+  <g fill="#fff7d6" filter="url(#warmBlur)" opacity="0.82">
+    <circle cx="144" cy="348" r="14" />
+    <circle cx="256" cy="348" r="14" />
+  </g>
+  <g fill="#d6ad55">
+    <polygon points="134,344 154,344 148,354 140,354" />
+    <polygon points="246,344 266,344 260,354 252,354" />
+  </g>
+
+  <!-- Twin-Peak Sailcloth Canopy Roof -->
+  <path d="M46 330 Q106 306 144 246 Q174 294 200 300 Q226 294 256 246 Q294 306 354 330 Z" fill="#f7f1e6" />
+  <path d="M144 246 Q174 294 200 300 Q226 294 256 246 L256 330 L144 330 Z" fill="#efe4d3" opacity="0.62" />
+  <!-- Pennant Flags on Tent Peaks -->
+  <line x1="144" y1="226" x2="144" y2="248" stroke="#c89b45" stroke-width="2" />
+  <polygon points="144,226 160,231 144,236" fill="#c96d85" />
+  <line x1="256" y1="226" x2="256" y2="248" stroke="#c89b45" stroke-width="2" />
+  <polygon points="256,226 272,231 256,236" fill="#c96d85" />
+
+  <!-- Wooden Tent Poles & Draped Sheer Curtains -->
+  <g fill="#69503d">
+    <rect x="60" y="328" width="6" height="98" />
+    <rect x="142" y="328" width="6" height="98" />
+    <rect x="252" y="328" width="6" height="98" />
+    <rect x="334" y="328" width="6" height="98" />
+  </g>
+  <g fill="#faf4ea" opacity="0.82">
+    <path d="M62 328 Q76 374 68 426 L56 426 Q62 374 58 328 Z" />
+    <path d="M338 328 Q324 374 332 426 L344 426 Q338 374 342 328 Z" />
+  </g>
+
+  <!-- Scalloped Eave Greenery & Fairy Lights -->
+  <path d="M52 330 Q98 342 145 330 Q200 344 255 330 Q302 342 348 330" fill="none" stroke="#26503e" stroke-width="5" stroke-linecap="round" />
+  <g filter="url(#bulbHalo)" fill="#ffda7d">
+    <circle cx="76" cy="336" r="3" />
+    <circle cx="108" cy="338" r="3" />
+    <circle cx="145" cy="331" r="3" />
+    <circle cx="178" cy="338" r="3" />
+    <circle cx="222" cy="338" r="3" />
+    <circle cx="255" cy="331" r="3" />
+    <circle cx="292" cy="338" r="3" />
+    <circle cx="324" cy="336" r="3" />
+  </g>
+  <g fill="#fff8de">
+    <circle cx="76" cy="336" r="1.4" />
+    <circle cx="108" cy="338" r="1.4" />
+    <circle cx="178" cy="338" r="1.4" />
+    <circle cx="222" cy="338" r="1.4" />
+    <circle cx="292" cy="338" r="1.4" />
+    <circle cx="324" cy="336" r="1.4" />
+  </g>
+
+  <!-- Foreground Garden Hedges & Blossom Framing -->
+  <g fill="#12271f">
+    <ellipse cx="32" cy="466" rx="56" ry="34" />
+    <ellipse cx="368" cy="466" rx="56" ry="34" />
+  </g>
+  <path d="M0 0 L144 0 C98 28, 46 46, 0 60 Z" fill="#10221b" opacity="0.88" />
+  <path d="M256 0 L400 0 L400 62 C354 46, 302 28, 256 0 Z" fill="#10221b" opacity="0.88" />
+
+  <!-- Drifting Blossom Petals -->
+  <g fill="#f9cfd9">
+    <ellipse cx="74" cy="118" rx="3.2" ry="1.6" transform="rotate(-20 74 118)" opacity="0.68" />
+    <ellipse cx="212" cy="108" rx="3" ry="1.5" transform="rotate(24 212 108)" opacity="0.62" />
+    <ellipse cx="328" cy="144" rx="3.4" ry="1.7" transform="rotate(-18 328 144)" opacity="0.66" />
+    <ellipse cx="102" cy="242" rx="3" ry="1.5" transform="rotate(14 102 242)" opacity="0.64" />
+    <ellipse cx="308" cy="252" rx="3.2" ry="1.6" transform="rotate(-24 308 252)" opacity="0.65" />
+    <ellipse cx="184" cy="472" rx="3.4" ry="1.7" transform="rotate(16 184 472)" opacity="0.68" />
+  </g>
+
+  <!-- Moody Top & Bottom Vignettes -->
+  <rect width="400" height="205" fill="url(#topVignette)" />
+  <rect y="395" width="400" height="205" fill="url(#bottomVignette)" />
+</svg>

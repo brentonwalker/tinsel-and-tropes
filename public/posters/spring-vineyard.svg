@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="Sunlit terraced spring vineyard at golden hour with stone archway, cypress trees, bistro lights, and drifting blush petals">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172c26" />
+      <stop offset="28%" stop-color="#2b4b41" />
+      <stop offset="56%" stop-color="#8c626d" />
+      <stop offset="76%" stop-color="#dca28b" />
+      <stop offset="100%" stop-color="#f3cfa8" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="52%" r="42%">
+      <stop offset="0%" stop-color="#fff0cc" stop-opacity="0.78" />
+      <stop offset="46%" stop-color="#e8a47c" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#e8a47c" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e6357" />
+      <stop offset="100%" stop-color="#2a3e35" />
+    </linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3c5e4b" />
+      <stop offset="100%" stop-color="#1c3329" />
+    </linearGradient>
+    <linearGradient id="terraceGround" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#31523f" />
+      <stop offset="52%" stop-color="#1d352a" />
+      <stop offset="100%" stop-color="#0d1b15" />
+    </linearGradient>
+    <linearGradient id="topVignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f1f19" stop-opacity="0.9" />
+      <stop offset="65%" stop-color="#0f1f19" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#0f1f19" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="bottomVignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d1b15" stop-opacity="0" />
+      <stop offset="52%" stop-color="#0d1b15" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#08120e" stop-opacity="0.96" />
+    </linearGradient>
+    <filter id="bulbGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.5" />
+    </filter>
+    <filter id="softBlur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+  </defs>
+
+  <!-- Golden Hour Spring Sky -->
+  <rect width="400" height="600" fill="url(#sky)" />
+  <ellipse cx="200" cy="306" rx="165" ry="118" fill="url(#sunGlow)" />
+
+  <!-- Distant Rolling Vineyard Hills -->
+  <path d="M0 326 Q105 282 212 310 T400 296 L400 410 L0 410 Z" fill="url(#hillFar)" />
+  <path d="M0 356 Q135 316 268 344 T400 330 L400 440 L0 440 Z" fill="url(#hillMid)" />
+
+  <!-- Distant Stone Villa Silhouette -->
+  <g fill="#2b3d35">
+    <rect x="256" y="294" width="54" height="28" />
+    <polygon points="250,294 283,276 316,294" />
+    <rect x="302" y="278" width="14" height="44" />
+    <polygon points="300,278 309,268 318,278" />
+  </g>
+  <!-- Warm Villa Windows -->
+  <g fill="#ffe6a3" opacity="0.88">
+    <rect x="266" y="302" width="6" height="9" rx="3" />
+    <rect x="279" y="302" width="6" height="9" rx="3" />
+    <rect x="292" y="302" width="6" height="9" rx="3" />
+    <rect x="306" y="286" width="5" height="8" rx="2" />
+  </g>
+
+  <!-- Tall Cypress Silhouettes -->
+  <g fill="#183026">
+    <ellipse cx="76" cy="308" rx="8" ry="42" />
+    <ellipse cx="98" cy="316" rx="7" ry="36" />
+    <ellipse cx="238" cy="302" rx="7" ry="38" />
+    <ellipse cx="334" cy="300" rx="8" ry="44" />
+    <ellipse cx="356" cy="312" rx="7" ry="36" />
+  </g>
+
+  <!-- Terraced Vineyard Slopes -->
+  <path d="M0 374 Q200 354 400 374 L400 600 L0 600 Z" fill="url(#terraceGround)" />
+
+  <!-- Converging Grapevine Rows -->
+  <g stroke="#446d54" stroke-width="3.2" fill="none" opacity="0.55">
+    <path d="M160 372 L14 486" />
+    <path d="M174 372 L66 534" />
+    <path d="M188 372 L134 590" />
+    <path d="M212 372 L266 590" />
+    <path d="M226 372 L334 534" />
+    <path d="M240 372 L386 486" />
+  </g>
+  <g stroke="#284735" stroke-width="5" fill="none" opacity="0.65">
+    <path d="M154 384 L-8 518" />
+    <path d="M246 384 L408 518" />
+  </g>
+
+  <!-- Stone Gravel Walkway -->
+  <path d="M178 372 L148 600 L252 600 L222 372 Z" fill="#d9c8b4" opacity="0.28" />
+
+  <!-- Stone & Rose Wedding Archway (Center Focal) -->
+  <g fill="#d5c7b8" stroke="#6c5e52" stroke-width="1.5">
+    <rect x="132" y="328" width="16" height="122" rx="2" />
+    <rect x="252" y="328" width="16" height="122" rx="2" />
+    <path d="M132 332 A68 62 0 0 1 268 332 L252 332 A52 46 0 0 0 148 332 Z" />
+  </g>
+  <!-- Warm Sunlight Streaming Through Arch -->
+  <ellipse cx="200" cy="364" rx="54" ry="62" fill="#ffe2a8" opacity="0.25" filter="url(#softBlur)" />
+
+  <!-- Climbing Foliage & Peony Garlands on Arch -->
+  <g fill="#2d5a45">
+    <circle cx="138" cy="330" r="14" />
+    <circle cx="152" cy="300" r="13" />
+    <circle cx="176" cy="280" r="14" />
+    <circle cx="200" cy="274" r="15" />
+    <circle cx="224" cy="280" r="14" />
+    <circle cx="248" cy="300" r="13" />
+    <circle cx="262" cy="330" r="14" />
+    <circle cx="134" cy="364" r="10" />
+    <circle cx="266" cy="364" r="10" />
+  </g>
+  <!-- Blush Peonies & Cream Roses -->
+  <g fill="#e692a5">
+    <circle cx="144" cy="322" r="7" />
+    <circle cx="166" cy="288" r="8" />
+    <circle cx="196" cy="274" r="8.5" />
+    <circle cx="226" cy="284" r="7.5" />
+    <circle cx="254" cy="316" r="7.5" />
+    <circle cx="136" cy="356" r="5.5" />
+    <circle cx="264" cy="356" r="5.5" />
+  </g>
+  <g fill="#f9e2e7">
+    <circle cx="156" cy="306" r="5.5" />
+    <circle cx="182" cy="278" r="5.5" />
+    <circle cx="212" cy="278" r="6" />
+    <circle cx="242" cy="298" r="5.5" />
+    <circle cx="260" cy="334" r="5" />
+  </g>
+
+  <!-- Bistro String Lights Across Vineyard -->
+  <g fill="none" stroke="#1c2722" stroke-width="1.2" opacity="0.78">
+    <path d="M16 320 Q78 358 138 318" />
+    <path d="M262 318 Q322 358 384 320" />
+    <path d="M0 370 Q72 404 134 366" />
+    <path d="M266 366 Q328 404 400 370" />
+  </g>
+  <g filter="url(#bulbGlow)" fill="#ffda7d">
+    <circle cx="44" cy="336" r="3.4" />
+    <circle cx="76" cy="342" r="3.4" />
+    <circle cx="108" cy="334" r="3.4" />
+    <circle cx="292" cy="334" r="3.4" />
+    <circle cx="324" cy="342" r="3.4" />
+    <circle cx="356" cy="336" r="3.4" />
+    <circle cx="52" cy="388" r="3" />
+    <circle cx="96" cy="386" r="3" />
+    <circle cx="304" cy="386" r="3" />
+    <circle cx="348" cy="388" r="3" />
+  </g>
+  <g fill="#fff8de">
+    <circle cx="44" cy="336" r="1.5" />
+    <circle cx="76" cy="342" r="1.5" />
+    <circle cx="108" cy="334" r="1.5" />
+    <circle cx="292" cy="334" r="1.5" />
+    <circle cx="324" cy="342" r="1.5" />
+    <circle cx="356" cy="336" r="1.5" />
+  </g>
+
+  <!-- Top Olive & Blossom Bough Framing -->
+  <path d="M224 0 C274 28, 332 46, 400 68 L400 0 Z" fill="#13251e" opacity="0.88" />
+  <path d="M0 0 L138 0 C96 26, 44 44, 0 58 Z" fill="#13251e" opacity="0.82" />
+
+  <!-- Drifting Spring Petals -->
+  <g fill="#f7cad4">
+    <ellipse cx="62" cy="116" rx="3.4" ry="1.8" transform="rotate(-24 62 116)" opacity="0.72" />
+    <ellipse cx="142" cy="96" rx="2.8" ry="1.5" transform="rotate(18 142 96)" opacity="0.6" />
+    <ellipse cx="268" cy="124" rx="3.6" ry="1.9" transform="rotate(-15 268 124)" opacity="0.68" />
+    <ellipse cx="332" cy="168" rx="3" ry="1.6" transform="rotate(32 332 168)" opacity="0.64" />
+    <ellipse cx="88" cy="212" rx="3.5" ry="1.8" transform="rotate(20 88 212)" opacity="0.72" />
+    <ellipse cx="304" cy="244" rx="3.2" ry="1.7" transform="rotate(-28 304 244)" opacity="0.68" />
+    <ellipse cx="174" cy="442" rx="3.6" ry="1.9" transform="rotate(14 174 442)" opacity="0.7" />
+    <ellipse cx="242" cy="468" rx="3.2" ry="1.6" transform="rotate(-22 242 468)" opacity="0.66" />
+  </g>
+  <g fill="#fff0f3">
+    <ellipse cx="196" cy="148" rx="2.8" ry="1.4" transform="rotate(26 196 148)" opacity="0.62" />
+    <ellipse cx="114" cy="256" rx="2.6" ry="1.4" transform="rotate(-18 114 256)" opacity="0.58" />
+    <ellipse cx="286" cy="422" rx="2.9" ry="1.5" transform="rotate(22 286 422)" opacity="0.6" />
+  </g>
+
+  <!-- Moody Top & Bottom Vignettes for Poster Typography -->
+  <rect width="400" height="205" fill="url(#topVignette)" />
+  <rect y="395" width="400" height="205" fill="url(#bottomVignette)" />
+</svg>

@@ -1,14 +1,46 @@
 'use client';
 
-import { Bookmark, ClipboardList, Snowflake, Tv } from 'lucide-react';
-import type { SeasonPack } from '@/lib/season-packs/types';
+import {
+  Bookmark,
+  ClipboardList,
+  Flower2,
+  Leaf,
+  Snowflake,
+  Sparkles,
+  Tv,
+} from 'lucide-react';
+import type { SeasonPackId } from '@/lib/schemas';
+import type { AmbientEffect, SeasonPack } from '@/lib/season-packs/types';
 import { SeasonSwitcher } from './SeasonSwitcher';
+
+const AMBIENT_FALLBACK_LABELS: Record<AmbientEffect, string> = {
+  snow: 'Snow',
+  petals: 'Petals',
+  leaves: 'Leaves',
+  fireflies: 'Fireflies',
+  none: 'Ambient',
+};
+
+function AmbientIcon({ effect }: { effect: AmbientEffect }) {
+  switch (effect) {
+    case 'petals':
+      return <Flower2 size={15} aria-hidden="true" />;
+    case 'leaves':
+      return <Leaf size={15} aria-hidden="true" />;
+    case 'fireflies':
+      return <Sparkles size={15} aria-hidden="true" />;
+    case 'snow':
+    default:
+      return <Snowflake size={15} aria-hidden="true" />;
+  }
+}
 
 export interface HeaderMastheadProps {
   activePack: SeasonPack;
   snowfallEnabled: boolean;
   reducedMotion: boolean;
   savedCount?: number;
+  onSelectPack?: (packId: SeasonPackId) => void;
   onToggleSnowfall: () => void;
   onOpenExtras: () => void;
   onOpenVault: () => void;
@@ -20,11 +52,18 @@ export function HeaderMasthead({
   snowfallEnabled,
   reducedMotion,
   savedCount = 0,
+  onSelectPack,
   onToggleSnowfall,
   onOpenExtras,
   onOpenVault,
   onOpenCouchMode,
 }: HeaderMastheadProps) {
+  const ambientEffect = activePack.ambientEffect;
+  const ambientLabel =
+    (activePack as { ambientLabel?: string }).ambientLabel ??
+    AMBIENT_FALLBACK_LABELS[ambientEffect];
+  const hasAmbient = ambientEffect !== 'none';
+
   return (
     <header className="header-masthead">
       <div className="masthead-inner">
@@ -69,7 +108,7 @@ export function HeaderMasthead({
               strokeLinecap="round"
               opacity="0.7"
             />
-            {/* Pine sprig tucked at top-right */}
+            {/* Botanical sprig tucked at top-right */}
             <path
               d="M27 25C29.5 21 31 17 32 13"
               stroke="#C49A45"
@@ -90,7 +129,10 @@ export function HeaderMasthead({
           </div>
         </div>
 
-        <SeasonSwitcher activePackId={activePack.id} />
+        <SeasonSwitcher
+          activePackId={activePack.id}
+          onSelectPack={onSelectPack}
+        />
 
         <div className="masthead-utilities">
           <button
@@ -122,19 +164,23 @@ export function HeaderMasthead({
             )}
           </button>
 
-          <button
-            type="button"
-            className="snowfall-toggle"
-            aria-pressed={reducedMotion ? false : snowfallEnabled}
-            disabled={reducedMotion}
-            onClick={onToggleSnowfall}
-            data-tooltip={
-              reducedMotion ? 'Disabled by reduced motion preference' : undefined
-            }
-          >
-            <Snowflake size={15} aria-hidden="true" />
-            <span>Snow</span>
-          </button>
+          {hasAmbient && (
+            <button
+              type="button"
+              className="snowfall-toggle"
+              aria-pressed={reducedMotion ? false : snowfallEnabled}
+              disabled={reducedMotion}
+              onClick={onToggleSnowfall}
+              data-tooltip={
+                reducedMotion
+                  ? 'Disabled by reduced motion preference'
+                  : undefined
+              }
+            >
+              <AmbientIcon effect={ambientEffect} />
+              <span>{ambientLabel}</span>
+            </button>
+          )}
 
           <button
             type="button"
