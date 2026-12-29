@@ -3,6 +3,7 @@
 import { AlertTriangle } from 'lucide-react';
 import type { MovieTreatment } from '@/lib/schemas';
 import { SectionHeader } from '../shared/SectionHeader';
+import { resolveSeasonUiCopy } from '../studio/seasonUiCopy';
 
 export interface BeatSheetSectionProps {
   treatment: MovieTreatment;
@@ -88,6 +89,7 @@ function parseMisunderstanding(text: string): ParsedMisunderstanding {
 }
 
 export function BeatSheetSection({ treatment }: BeatSheetSectionProps) {
+  const uiCopy = resolveSeasonUiCopy(treatment.seasonPackId);
   const acts = [
     {
       numeral: 'ACT I',
@@ -98,13 +100,13 @@ export function BeatSheetSection({ treatment }: BeatSheetSectionProps) {
     {
       numeral: 'ACT II',
       runtime: '24:00 – 68:00',
-      subtitle: 'Festival Prep & Flannel Conversion',
+      subtitle: uiCopy.act2Subtitle,
       beats: splitBeats(treatment.acts.act2),
     },
     {
       numeral: 'ACT III',
       runtime: '80:00 – 84:00',
-      subtitle: 'Grand Gesture & Snowfall Kiss',
+      subtitle: uiCopy.act3Subtitle,
       beats: splitBeats(treatment.acts.act3),
     },
   ];

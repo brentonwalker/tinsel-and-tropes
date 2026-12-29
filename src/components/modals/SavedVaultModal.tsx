@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Bookmark, FolderOpen, Trash2, X } from 'lucide-react';
 import { getMatchedPoster } from '@/lib/posters';
 import type { SavedPitch } from '@/lib/vault';
+import { getSeasonShortLabel } from '../studio/seasonUiCopy';
 
 export interface SavedVaultModalProps {
   open: boolean;
@@ -128,7 +129,7 @@ export function SavedVaultModal({
             <div className="vault-empty-icon" aria-hidden="true">
               <Bookmark size={20} />
             </div>
-            <h3 className="vault-empty-title">Your Holiday Vault is Empty</h3>
+            <h3 className="vault-empty-title">Your Pitch Vault is Empty</h3>
             <p className="vault-empty-desc">
               Click <strong>Save Pitch</strong> on any movie poster card to keep
               your favorite treatments, custom levers, and uploaded posters right
@@ -141,6 +142,12 @@ export function SavedVaultModal({
               const matched = getMatchedPoster(pitch.levers, pitch.treatment);
               const thumbSrc = pitch.customPosterDataUrl || matched.src;
               const savedDate = formatSavedDate(pitch.savedAt);
+              const seasonPackId =
+                pitch.seasonPackId ??
+                pitch.treatment.seasonPackId ??
+                pitch.levers.seasonPackId ??
+                'christmas';
+              const seasonLabel = getSeasonShortLabel(seasonPackId);
 
               return (
                 <article key={pitch.id} className="vault-item">
@@ -158,9 +165,38 @@ export function SavedVaultModal({
                         <span className="vault-item-town">
                           {pitch.treatment.townName}
                         </span>
-                        {(pitch as SavedPitch & { greenlit?: boolean }).greenlit && (
-                          <span className="vault-greenlit-stamp">GREENLIT</span>
-                        )}
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            flexShrink: 0,
+                          }}
+                        >
+                          <span
+                            className="vault-season-badge"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              padding: '2px 7px',
+                              borderRadius: 'var(--radius-pill)',
+                              backgroundColor: 'var(--bg-paper-alt)',
+                              border: '1px solid var(--rule-strong)',
+                              color: 'var(--ink-secondary)',
+                              fontFamily: 'var(--font-script)',
+                              fontSize: '0.625rem',
+                              fontWeight: 700,
+                              letterSpacing: '0.08em',
+                              textTransform: 'uppercase',
+                              lineHeight: 1.2,
+                            }}
+                          >
+                            {seasonLabel}
+                          </span>
+                          {pitch.greenlit && (
+                            <span className="vault-greenlit-stamp">GREENLIT</span>
+                          )}
+                        </span>
                       </div>
                       <h3 className="vault-item-title">
                         {pitch.treatment.title}

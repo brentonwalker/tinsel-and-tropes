@@ -1,55 +1,68 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PanelLeftOpen, SlidersHorizontal, X } from 'lucide-react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentType,
+} from 'react';
+import { PanelLeftOpen, SlidersHorizontal } from 'lucide-react';
 import type {
-  LockedFields,
   MovieLevers,
   MovieTreatment,
+  SeasonPackId,
 } from '@/lib/schemas';
-import { generateDeterministicTreatment } from '@/lib/engine/deterministic-engine';
 import { getMatchedPoster } from '@/lib/posters';
 import { DEFAULT_LEVERS, getSeasonPack } from '@/lib/season-packs';
+import type { AmbientEffect, SeasonPack } from '@/lib/season-packs/types';
+import type { SavedPitch } from '@/lib/vault';
 import {
-  compressImageFile,
-  deletePitchFromVault,
-  listSavedPitches,
-  savePitchToVault,
-  type SavedPitch,
-} from '@/lib/vault';
-import { HeaderMasthead } from './chrome/HeaderMasthead';
+  HeaderMasthead,
+  type HeaderMastheadProps,
+} from './chrome/HeaderMasthead';
 import { MobileActionBar } from './chrome/MobileActionBar';
-import { SnowfallOverlay } from './chrome/SnowfallOverlay';
+import {
+  SnowfallOverlay,
+  type SnowfallOverlayProps,
+} from './chrome/SnowfallOverlay';
 import { PitchDossier } from './dossier/PitchDossier';
 import { WritersRoomMixer } from './mixer/WritersRoomMixer';
-import { CouchModeOverlay } from './modals/CouchModeOverlay';
+import {
+  CouchModeOverlay,
+  type CouchModeOverlayProps,
+} from './modals/CouchModeOverlay';
 import { PosterLightboxModal } from './modals/PosterLightboxModal';
 import { SavedVaultModal } from './modals/SavedVaultModal';
 import { ShareModal } from './modals/ShareModal';
 import { StudioExtrasModal } from './modals/StudioExtrasModal';
 import { TableReadModal } from './modals/TableReadModal';
+import { MobileMixerDrawer } from './studio/MobileMixerDrawer';
+import { resolveSeasonUiCopy } from './studio/seasonUiCopy';
+import { useCustomPoster } from './studio/useCustomPoster';
+import {
+  EMPTY_LOCKS,
+  usePitchGenerator,
+  type LockState,
+} from './studio/usePitchGenerator';
+import { useShareUrl } from './studio/useShareUrl';
+import { useStudioVault } from './studio/useStudioVault';
 
-const WHIMSICAL_CTA_LABELS = [
-  'Cue the Snowfall!',
-  'Unleash the Flannel',
-  'Pour the Cocoa & Pitch',
-  'Summon the Gazebo',
-  'Roll the Sleigh Bells',
-  'Bake the Plot',
-  'Cue the 78-Min Twist',
-  'Greenlight This Miracle',
-] as const;
+const StudioMasthead = HeaderMasthead as ComponentType<
+  HeaderMastheadProps & { onSelectPack?: (packId: SeasonPackId) => void }
+>;
+
+const AmbientOverlay = SnowfallOverlay as ComponentType<
+  SnowfallOverlayProps & { effect?: AmbientEffect }
+>;
+
+const StudioCouchMode = CouchModeOverlay as ComponentType<
+  CouchModeOverlayProps & { activePack?: SeasonPack }
+>;
 
 export interface StudioWorkspaceProps {
   initialTreatment: MovieTreatment;
   initialLevers: MovieLevers;
-}
-
-interface LockState {
-  title: boolean;
-  protagonist: boolean;
-  loveInterest: boolean;
-  crisis: boolean;
 }
 
 function randomInt(min: number, max: number): number {
@@ -66,15 +79,7 @@ export function StudioWorkspace({
   initialLevers,
 }: StudioWorkspaceProps) {
   const [levers, setLevers] = useState<MovieLevers>(initialLevers);
-  const [treatment, setTreatment] = useState<MovieTreatment>(initialTreatment);
-  const [locks, setLocks] = useState<LockState>({
-    title: false,
-    protagonist: false,
-    loveInterest: false,
-    crisis: false,
-  });
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [locks, setLocks] = useState<LockState>(EMPTY_LOCKS);
   const [liveStatus, setLiveStatus] = useState('');
 
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -89,74 +94,76 @@ export function StudioWorkspace({
   const [mixerCollapsed, setMixerCollapsed] = useState(false);
   const [mobileMixerOpen, setMobileMixerOpen] = useState(false);
 
-  const [savedPitches, setSavedPitches] = useState<SavedPitch[]>([]);
-  const [ctaIndex, setCtaIndex] = useState(0);
-
-  const [customPosterUrl, setCustomPosterUrl] = useState<string | null>(null);
-  const [canGeneratePoster, setCanGeneratePoster] = useState(false);
-  const [isGeneratingPoster, setIsGeneratingPoster] = useState(false);
-
-  const mobileDrawerRef = useRef<HTMLDialogElement>(null);
-
   const activePack = useMemo(
     () => getSeasonPack(levers.seasonPackId),
     [levers.seasonPackId]
   );
+
+  const uiCopy = useMemo(() => resolveSeasonUiCopy(activePack), [activePack]);
+
+  const handleGenerationSuccess = useCallback(() => {
+    setMobileMixerOpen(false);
+  }, []);
+
+  const {
+    treatment,
+    isGenerating,
+    errorMsg,
+    setErrorMsg,
+    ctaIndex,
+    generatePitch,
+    replaceTreatment,
+  } = usePitchGenerator({
+    initialTreatment,
+    onSuccess: handleGenerationSuccess,
+    onStatus: setLiveStatus,
+  });
+
+  const {
+    customPosterUrl,
+    canGeneratePoster,
+    isGeneratingPoster,
+    handleAttachPosterFile,
+    handleResetPoster,
+    handleGeneratePoster,
+    clearCustomPoster,
+  } = useCustomPoster({
+    treatment,
+    levers,
+    onStatus: setLiveStatus,
+    onError: setErrorMsg,
+  });
+
+  const {
+    savedPitches,
+    isCurrentSaved,
+    isCurrentGreenlitSaved,
+    handleSavePitch,
+    handleGreenlightSave,
+    handleDeleteSavedPitch,
+  } = useStudioVault({
+    treatment,
+    levers,
+    customPosterUrl,
+    onStatus: setLiveStatus,
+    onError: setErrorMsg,
+  });
 
   const poster = useMemo(
     () => getMatchedPoster(levers, treatment),
     [levers, treatment]
   );
 
-  const ctaLabel = WHIMSICAL_CTA_LABELS[ctaIndex % WHIMSICAL_CTA_LABELS.length];
+  const ctaLabel =
+    uiCopy.ctaVariants[ctaIndex % uiCopy.ctaVariants.length] ??
+    'Greenlight This Miracle';
 
-  // Load locally saved pitches from IndexedDB Vault on mount
-  useEffect(() => {
-    let active = true;
-    listSavedPitches()
-      .then((items) => {
-        if (active) setSavedPitches(items);
-      })
-      .catch(() => {
-        // IndexedDB may be unavailable in private/restricted contexts
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const shareUrl = useShareUrl(levers, treatment.seed);
 
-  // Check once on mount whether live Nano Banana poster generation is configured
+  // Reliably sync <html data-season="..."> on initial load, pack switch, and vault load
   useEffect(() => {
-    let active = true;
-    fetch('/api/poster')
-      .then((res) => (res.ok ? res.json() : null))
-      .then(
-        (
-          data: {
-            liveGenerationEnabled?: boolean;
-            enabled?: boolean;
-            available?: boolean;
-            configured?: boolean;
-          } | null
-        ) => {
-          if (!active || !data) return;
-          if (
-            data.liveGenerationEnabled ??
-            data.enabled ??
-            data.available ??
-            data.configured
-          ) {
-            setCanGeneratePoster(true);
-          }
-        }
-      )
-      .catch(() => {
-        // Optional feature; ignore network or missing-route errors
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    document.documentElement.dataset.season = levers.seasonPackId;
+  }, [levers.seasonPackId]);
 
   // Sync reduced-motion media query
   useEffect(() => {
@@ -172,333 +179,76 @@ export function StudioWorkspace({
     return () => mq.removeEventListener('change', apply);
   }, []);
 
-  // Native <dialog> lifecycle for Mobile Mixer Drawer (with Safari light-dismiss fallback)
-  useEffect(() => {
-    const dialog = mobileDrawerRef.current;
-    if (!dialog) return;
+  const handleSelectSeasonPack = useCallback(
+    (nextPackId: SeasonPackId) => {
+      if (nextPackId === levers.seasonPackId) return;
+      const targetPack = getSeasonPack(nextPackId);
+      if (!targetPack.available) return;
 
-    if (mobileMixerOpen) {
-      if (!dialog.open) {
-        dialog.showModal();
-      }
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [mobileMixerOpen]);
-
-  useEffect(() => {
-    const dialog = mobileDrawerRef.current;
-    if (!dialog) return;
-
-    const handleClose = () => setMobileMixerOpen(false);
-    dialog.addEventListener('close', handleClose);
-
-    let pressedOutside = false;
-    const isOutside = (e: PointerEvent) => {
-      const r = dialog.getBoundingClientRect();
-      return (
-        e.clientX < r.left ||
-        e.clientX > r.right ||
-        e.clientY < r.top ||
-        e.clientY > r.bottom
-      );
-    };
-    const handlePointerDown = (e: PointerEvent) => {
-      pressedOutside = isOutside(e);
-    };
-    const handlePointerUp = (e: PointerEvent) => {
-      if (pressedOutside && isOutside(e)) {
-        dialog.close();
-      }
-      pressedOutside = false;
-    };
-
-    const needsFallback =
-      typeof HTMLDialogElement !== 'undefined' &&
-      !('closedBy' in HTMLDialogElement.prototype);
-    if (needsFallback) {
-      dialog.addEventListener('pointerdown', handlePointerDown);
-      dialog.addEventListener('pointerup', handlePointerUp);
-    }
-
-    return () => {
-      dialog.removeEventListener('close', handleClose);
-      if (needsFallback) {
-        dialog.removeEventListener('pointerdown', handlePointerDown);
-        dialog.removeEventListener('pointerup', handlePointerUp);
-      }
-    };
-  }, []);
-
-  const buildLockedFields = useCallback(
-    (currentLocks: LockState, currentTreatment: MovieTreatment): LockedFields | undefined => {
-      const locked: LockedFields = {};
-      if (currentLocks.title) {
-        locked.title = currentTreatment.title;
-      }
-      if (currentLocks.protagonist) {
-        const protagonist = currentTreatment.characters.find(
-          (c) => c.role === 'protagonist'
-        );
-        if (protagonist) locked.protagonist = protagonist;
-      }
-      if (currentLocks.loveInterest) {
-        const loveInterest = currentTreatment.characters.find(
-          (c) => c.role === 'love-interest'
-        );
-        if (loveInterest) locked.loveInterest = loveInterest;
-      }
-      return Object.keys(locked).length > 0 ? locked : undefined;
-    },
-    []
-  );
-
-  const generatePitch = useCallback(
-    async (nextLevers: MovieLevers, currentLocks: LockState) => {
-      setIsGenerating(true);
-      setErrorMsg(null);
-
-      try {
-        const lockedFields = buildLockedFields(currentLocks, treatment);
-        const payload: MovieLevers = {
-          ...nextLevers,
-          seed: undefined,
-          lockedFields,
-        };
-
-        let nextTreatment: MovieTreatment | undefined;
-        try {
-          const res = await fetch('/api/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
-          if (res.ok) {
-            const data = (await res.json()) as { treatment?: MovieTreatment };
-            nextTreatment = data.treatment;
-          }
-        } catch {
-          // Network or sandbox restriction: fall through to local deterministic engine
-        }
-
-        if (!nextTreatment) {
-          nextTreatment = generateDeterministicTreatment(payload);
-        }
-
-        setTreatment(nextTreatment);
-        setCustomPosterUrl(null);
-        setCtaIndex((prev) => (prev + 1) % WHIMSICAL_CTA_LABELS.length);
-        setLiveStatus(`Greenlit new holiday pitch: ${nextTreatment.title}`);
-        setMobileMixerOpen(false);
-      } catch (err) {
-        setErrorMsg(
-          err instanceof Error ? err.message : 'Could not generate a new pitch.'
-        );
-      } finally {
-        setIsGenerating(false);
-      }
-    },
-    [buildLockedFields, treatment]
-  );
-
-  const handleAttachPosterFile = useCallback(
-    async (file: File | Blob) => {
-      setErrorMsg(null);
-      try {
-        const compressedDataUrl = await compressImageFile(file);
-        setCustomPosterUrl(compressedDataUrl);
-        setLiveStatus(`Attached custom poster artwork for ${treatment.title}`);
-      } catch (err) {
-        setErrorMsg(
-          err instanceof Error
-            ? err.message
-            : 'Could not read the selected poster image.'
-        );
-      }
-    },
-    [treatment.title]
-  );
-
-  // Global Cmd/Ctrl+V image paste handler so users can paste Gemini-generated posters directly
-  useEffect(() => {
-    const handlePaste = (e: ClipboardEvent) => {
-      const items = e.clipboardData?.items;
-      if (!items) return;
-      for (let i = 0; i < items.length; i += 1) {
-        const item = items[i];
-        if (item.type.startsWith('image/')) {
-          const file = item.getAsFile();
-          if (file) {
-            e.preventDefault();
-            void handleAttachPosterFile(file);
-            return;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('paste', handlePaste);
-    return () => window.removeEventListener('paste', handlePaste);
-  }, [handleAttachPosterFile]);
-
-  const handleResetPoster = useCallback(() => {
-    setCustomPosterUrl(null);
-    setLiveStatus(`Reset poster artwork for ${treatment.title}`);
-  }, [treatment.title]);
-
-  const handleSavePitch = useCallback(async () => {
-    setErrorMsg(null);
-    try {
-      const existing = savedPitches.find((item) => item.id === treatment.id) as
-        | (SavedPitch & { greenlit?: boolean })
-        | undefined;
-      const entry: SavedPitch & { greenlit?: boolean } = {
-        id: treatment.id,
-        savedAt: Date.now(),
-        treatment,
-        levers,
-        customPosterDataUrl: customPosterUrl,
-        ...(existing?.greenlit ? { greenlit: true } : {}),
+      const nextLevers: MovieLevers = {
+        ...levers,
+        seasonPackId: nextPackId,
+        protagonistArchetype: 'random',
+        loveInterestArchetype: 'random',
+        crisis: 'random',
+        seed: undefined,
+        lockedFields: undefined,
       };
-      await savePitchToVault(entry);
-      const updated = await listSavedPitches();
-      setSavedPitches(updated);
-      setLiveStatus(`Saved "${treatment.title}" to your local Vault`);
-    } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : 'Could not save this pitch to your local browser vault.'
-      );
-    }
-  }, [customPosterUrl, levers, savedPitches, treatment]);
 
-  const handleGreenlightSave = useCallback(async () => {
-    setErrorMsg(null);
-    try {
-      const entry: SavedPitch & { greenlit?: boolean } = {
-        id: treatment.id,
-        savedAt: Date.now(),
-        treatment,
-        levers,
-        customPosterDataUrl: customPosterUrl,
-        greenlit: true,
-      };
-      await savePitchToVault(entry);
-      const updated = await listSavedPitches();
-      setSavedPitches(updated);
-      setLiveStatus(`Greenlit and saved "${treatment.title}" to your local Vault`);
-    } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : 'Could not save this greenlit pitch to your local browser vault.'
-      );
-    }
-  }, [customPosterUrl, levers, treatment]);
-
-  const handleLoadSavedPitch = useCallback((pitch: SavedPitch) => {
-    setLevers(pitch.levers);
-    setTreatment(pitch.treatment);
-    setCustomPosterUrl(pitch.customPosterDataUrl ?? null);
-    setLocks({
-      title: false,
-      protagonist: false,
-      loveInterest: false,
-      crisis: false,
-    });
-    setVaultOpen(false);
-    setLiveStatus(`Loaded "${pitch.treatment.title}" from Saved Vault`);
-  }, []);
-
-  const handleDeleteSavedPitch = useCallback(async (id: string) => {
-    try {
-      await deletePitchFromVault(id);
-      setSavedPitches((prev) => prev.filter((item) => item.id !== id));
-      setLiveStatus('Removed pitch from Saved Vault');
-    } catch {
-      setErrorMsg('Could not delete pitch from local Vault.');
-    }
-  }, []);
-
-  const isCurrentSaved = useMemo(
-    () =>
-      savedPitches.some(
-        (item) =>
-          item.id === treatment.id &&
-          (item.customPosterDataUrl ?? null) === (customPosterUrl ?? null)
-      ),
-    [customPosterUrl, savedPitches, treatment.id]
+      setLevers(nextLevers);
+      setLocks(EMPTY_LOCKS);
+      clearCustomPoster(null);
+      void generatePitch(nextLevers, EMPTY_LOCKS);
+    },
+    [clearCustomPoster, generatePitch, levers]
   );
 
-  const isCurrentGreenlitSaved = useMemo(
-    () =>
-      savedPitches.some(
-        (item) =>
-          item.id === treatment.id &&
-          Boolean((item as SavedPitch & { greenlit?: boolean }).greenlit)
-      ),
-    [savedPitches, treatment.id]
-  );
-
-  const handleGeneratePoster = useCallback(async () => {
-    setIsGeneratingPoster(true);
-    setErrorMsg(null);
-    try {
-      const res = await fetch('/api/poster', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ treatment, levers }),
-      });
-      if (!res.ok) {
-        throw new Error('Could not generate custom poster artwork.');
-      }
-      const data = (await res.json()) as {
-        imageUrl?: string;
-        dataUrl?: string;
-        url?: string;
-        src?: string;
+  const handleLoadSavedPitch = useCallback(
+    (pitch: SavedPitch) => {
+      const seasonPackId =
+        pitch.seasonPackId ??
+        pitch.treatment.seasonPackId ??
+        pitch.levers.seasonPackId ??
+        'christmas';
+      const normalizedLevers: MovieLevers = {
+        ...pitch.levers,
+        seasonPackId,
       };
-      const nextUrl = data.imageUrl ?? data.dataUrl ?? data.url ?? data.src;
-      if (nextUrl) {
-        setCustomPosterUrl(nextUrl);
-        setLiveStatus(`Generated custom poster for ${treatment.title}`);
-      }
-    } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : 'Could not generate custom poster artwork.'
-      );
-    } finally {
-      setIsGeneratingPoster(false);
-    }
-  }, [levers, treatment]);
+      const normalizedTreatment: MovieTreatment = {
+        ...pitch.treatment,
+        seasonPackId,
+      };
+
+      setLevers(normalizedLevers);
+      replaceTreatment(normalizedTreatment);
+      clearCustomPoster(pitch.customPosterDataUrl ?? null);
+      setLocks(EMPTY_LOCKS);
+      setVaultOpen(false);
+      setLiveStatus(`Loaded "${normalizedTreatment.title}" from Saved Vault`);
+    },
+    [clearCustomPoster, replaceTreatment]
+  );
 
   const handleUpdateLevers = useCallback((patch: Partial<MovieLevers>) => {
     setLevers((prev) => ({ ...prev, ...patch }));
   }, []);
 
-  const handleToggleLock = useCallback(
-    (key: 'title' | 'protagonist' | 'loveInterest' | 'crisis') => {
-      setLocks((prev) => ({ ...prev, [key]: !prev[key] }));
-    },
-    []
-  );
-
-  const handleResetAll = useCallback(() => {
-    setLevers({ ...DEFAULT_LEVERS });
-    setLocks({
-      title: false,
-      protagonist: false,
-      loveInterest: false,
-      crisis: false,
-    });
+  const handleToggleLock = useCallback((key: keyof LockState) => {
+    setLocks((prev) => ({ ...prev, [key]: !prev[key] }));
   }, []);
 
+  const handleResetAll = useCallback(() => {
+    setLevers({
+      ...DEFAULT_LEVERS,
+      seasonPackId: levers.seasonPackId,
+    });
+    setLocks(EMPTY_LOCKS);
+  }, [levers.seasonPackId]);
+
   const handleGreenlight = useCallback(() => {
+    clearCustomPoster(null);
     void generatePitch(levers, locks);
-  }, [generatePitch, levers, locks]);
+  }, [clearCustomPoster, generatePitch, levers, locks]);
 
   const handleSpin = useCallback(() => {
     const genderChoices = ['female', 'male', 'random'] as const;
@@ -531,44 +281,9 @@ export function StudioWorkspace({
       fianceAwfulness: randomInt(1, 5),
     };
     setLevers(spunLevers);
+    clearCustomPoster(null);
     void generatePitch(spunLevers, locks);
-  }, [activePack.levers, generatePitch, levers, locks]);
-
-  const shareUrl = useMemo(() => {
-    const params = new URLSearchParams();
-    params.set('seed', treatment.seed);
-    params.set('p', levers.protagonistArchetype);
-    params.set('l', levers.loveInterestArchetype);
-    params.set('c', levers.crisis);
-    params.set('pg', levers.protagonistGender ?? 'female');
-    params.set('lg', levers.loveInterestGender ?? 'male');
-    params.set('hf', levers.hasFiance === false ? '0' : '1');
-    params.set('he', levers.hasMeddlingElder === false ? '0' : '1');
-    params.set('ct', levers.companionType ?? 'random');
-    params.set('s', String(levers.satireLevel));
-    params.set('f', String(levers.flannelDensity));
-    params.set('m', String(levers.magicalRealism));
-    params.set('a', String(levers.fianceAwfulness));
-    if (levers.familyCast?.protagonistName) {
-      params.set('fp', levers.familyCast.protagonistName);
-    }
-    if (levers.familyCast?.loveInterestName) {
-      params.set('fl', levers.familyCast.loveInterestName);
-    }
-    if (levers.familyCast?.meddlingElderName) {
-      params.set('fe', levers.familyCast.meddlingElderName);
-    }
-    if (levers.familyCast?.petOrKidName) {
-      params.set('fk', levers.familyCast.petOrKidName);
-    }
-    if (levers.familyCast?.fianceName) {
-      params.set('ff', levers.familyCast.fianceName);
-    }
-    if (typeof window !== 'undefined') {
-      return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
-    }
-    return `/?${params.toString()}`;
-  }, [levers, treatment.seed]);
+  }, [activePack.levers, clearCustomPoster, generatePitch, levers, locks]);
 
   const activeBadgeCount = useMemo(() => {
     const lockCount = Object.values(locks).filter(Boolean).length;
@@ -580,9 +295,12 @@ export function StudioWorkspace({
 
   return (
     <div className="studio-shell">
-      <SnowfallOverlay enabled={snowfallEnabled && !reducedMotion} />
+      <AmbientOverlay
+        enabled={snowfallEnabled && !reducedMotion}
+        effect={activePack.ambientEffect}
+      />
 
-      <HeaderMasthead
+      <StudioMasthead
         activePack={activePack}
         snowfallEnabled={snowfallEnabled}
         reducedMotion={reducedMotion}
@@ -591,6 +309,7 @@ export function StudioWorkspace({
         onOpenExtras={() => setExtrasOpen(true)}
         onOpenVault={() => setVaultOpen(true)}
         onOpenCouchMode={() => setCouchOpen(true)}
+        onSelectPack={handleSelectSeasonPack}
       />
 
       <div className="sr-only" role="status" aria-live="polite">
@@ -639,11 +358,15 @@ export function StudioWorkspace({
             className="mobile-customize-strip"
             onClick={() => setMobileMixerOpen(true)}
           >
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <span
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+            >
               <SlidersHorizontal size={16} aria-hidden="true" />
               <span>Customize Levers &amp; Cast Family</span>
             </span>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem' }}>
+            <span
+              style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem' }}
+            >
               {activeBadgeCount > 0 ? `${activeBadgeCount} active` : 'Open'}
             </span>
           </button>
@@ -683,7 +406,7 @@ export function StudioWorkspace({
             customPosterUrl={customPosterUrl}
             canGeneratePoster={canGeneratePoster}
             isGeneratingPoster={isGeneratingPoster}
-            onGeneratePoster={handleGeneratePoster}
+            onGeneratePoster={() => void handleGeneratePoster()}
             isSaved={isCurrentSaved}
             onSavePitch={() => void handleSavePitch()}
             onUploadPoster={(file) => void handleAttachPosterFile(file)}
@@ -710,50 +433,28 @@ export function StudioWorkspace({
       />
 
       {/* Mobile Mixer Bottom Sheet Drawer (Native <dialog>) */}
-      <dialog
-        ref={mobileDrawerRef}
-        className="studio-dialog mixer-drawer-dialog"
-        aria-labelledby="mobile-mixer-title"
-        {...({ closedby: 'any' } as Record<string, string>)}
-      >
-        <div className="modal-header">
-          <div className="modal-title-group">
-            <span className="modal-eyebrow">WRITERS&apos; ROOM</span>
-            <h2 id="mobile-mixer-title" className="modal-title">
-              Dial Your Holiday Formula
-            </h2>
-          </div>
-          <button
-            type="button"
-            className="modal-close-btn"
-            onClick={() => setMobileMixerOpen(false)}
-            aria-label="Close Writers' Room Mixer"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
-        </div>
-        <div style={{ overflowY: 'auto', flex: 1 }}>
-          <WritersRoomMixer
-            pack={activePack}
-            levers={levers}
-            locks={locks}
-            isGenerating={isGenerating}
-            ctaLabel={ctaLabel}
-            onUpdateLevers={handleUpdateLevers}
-            onToggleLock={handleToggleLock}
-            onResetAll={handleResetAll}
-            onGreenlight={handleGreenlight}
-            onSpin={handleSpin}
-          />
-        </div>
-      </dialog>
+      <MobileMixerDrawer
+        open={mobileMixerOpen}
+        onClose={() => setMobileMixerOpen(false)}
+        pack={activePack}
+        levers={levers}
+        locks={locks}
+        isGenerating={isGenerating}
+        ctaLabel={ctaLabel}
+        onUpdateLevers={handleUpdateLevers}
+        onToggleLock={handleToggleLock}
+        onResetAll={handleResetAll}
+        onGreenlight={handleGreenlight}
+        onSpin={handleSpin}
+      />
 
       {/* Native <dialog> Modals */}
-      <CouchModeOverlay
+      <StudioCouchMode
         open={couchOpen}
         onClose={() => setCouchOpen(false)}
         treatment={treatment}
         levers={levers}
+        activePack={activePack}
         familyCast={levers.familyCast}
         poster={poster}
         customPosterUrl={customPosterUrl}

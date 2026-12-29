@@ -9,6 +9,7 @@ import {
   ImagePlus,
   Loader2,
   Maximize2,
+  Printer,
   RotateCcw,
   Share2,
   Sparkles,
@@ -20,7 +21,9 @@ import {
   type PosterAsset,
 } from '@/lib/posters';
 import type { MovieTreatment } from '@/lib/schemas';
+import { getSeasonPack } from '@/lib/season-packs';
 import { LockPinButton } from '../shared/LockPinButton';
+import { resolveSeasonUiCopy } from '../studio/seasonUiCopy';
 
 export interface PosterHeroCardProps {
   treatment: MovieTreatment;
@@ -30,6 +33,7 @@ export interface PosterHeroCardProps {
   onOpenCouchMode: () => void;
   onOpenTableRead: () => void;
   onOpenShare: () => void;
+  onPrintPacket?: () => void;
   onExpandPoster?: () => void;
   poster?: PosterAsset;
   customPosterUrl?: string | null;
@@ -82,6 +86,7 @@ export function PosterHeroCard({
   onOpenCouchMode,
   onOpenTableRead,
   onOpenShare,
+  onPrintPacket,
   onExpandPoster,
   poster,
   customPosterUrl,
@@ -93,6 +98,8 @@ export function PosterHeroCard({
   onUploadPoster,
   onResetPoster,
 }: PosterHeroCardProps) {
+  const activePack = getSeasonPack(treatment.seasonPackId);
+  const uiCopy = resolveSeasonUiCopy(activePack);
   const satireLabel = SATIRE_LABELS[satireLevel] ?? 'Winkingly Self-Aware';
   const artworkSrc = customPosterUrl || poster?.src || '';
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -155,7 +162,7 @@ export function PosterHeroCard({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={artworkSrc}
-              alt={poster?.alt ?? `Holiday movie poster for ${treatment.title}`}
+              alt={poster?.alt ?? `${activePack.name} movie poster for ${treatment.title}`}
               className="poster-plate-img"
               onError={() => setFailedSrc(artworkSrc)}
             />
@@ -231,7 +238,7 @@ export function PosterHeroCard({
 
         <div className="poster-plate-bottom">
           <div className="poster-plate-title">{treatment.title}</div>
-          <div className="poster-ribbon">PREMIERES DEC 24 • 8/7c</div>
+          <div className="poster-ribbon">{uiCopy.premiereRibbon}</div>
         </div>
       </button>
 
@@ -296,6 +303,21 @@ export function PosterHeroCard({
             >
               <Share2 size={15} aria-hidden="true" />
               Share
+            </button>
+
+            <button
+              type="button"
+              className="poster-btn poster-btn--ghost"
+              onClick={() => {
+                if (onPrintPacket) {
+                  onPrintPacket();
+                } else if (typeof window !== 'undefined') {
+                  window.print();
+                }
+              }}
+            >
+              <Printer size={15} aria-hidden="true" />
+              Print Packet
             </button>
 
             {onSavePitch && (

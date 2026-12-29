@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Check, Sparkles } from 'lucide-react';
 import type { BingoSquare, MovieTreatment } from '@/lib/schemas';
 import { SectionHeader } from '../shared/SectionHeader';
+import { resolveSeasonUiCopy } from '../studio/seasonUiCopy';
 
 export interface TropeBingoSectionProps {
   treatment: MovieTreatment;
@@ -31,6 +32,7 @@ function getInitialCheckedIndices(card: BingoSquare[]): number[] {
 }
 
 export function TropeBingoSection({ treatment }: TropeBingoSectionProps) {
+  const uiCopy = resolveSeasonUiCopy(treatment.seasonPackId);
   const [state, setState] = useState<{
     treatmentId: string;
     checked: number[];
@@ -92,7 +94,7 @@ export function TropeBingoSection({ treatment }: TropeBingoSectionProps) {
       <SectionHeader
         id="trope-bingo-heading"
         eyebrow="06 // LIVING-ROOM PLAY"
-        title="Holiday Trope Bingo"
+        title={uiCopy.bingoTitle}
       />
 
       <div className="bingo-wrapper">
@@ -118,7 +120,7 @@ export function TropeBingoSection({ treatment }: TropeBingoSectionProps) {
           {hasBingo && (
             <div className="bingo-banner">
               <Sparkles size={18} aria-hidden="true" />
-              <span>BINGO! GREENLIT FOR A HOLIDAY SEQUEL!</span>
+              <span>BINGO! GREENLIT FOR A SEQUEL!</span>
               <Sparkles size={18} aria-hidden="true" />
             </div>
           )}
@@ -127,7 +129,7 @@ export function TropeBingoSection({ treatment }: TropeBingoSectionProps) {
         <div
           className="bingo-grid"
           role="group"
-          aria-label="3 by 3 Holiday Trope Bingo card"
+          aria-label={`3 by 3 ${uiCopy.bingoTitle} card`}
         >
           {treatment.bingoCard.map((tile, index) => {
             const isFree = Boolean(tile.isFreeSpace);
