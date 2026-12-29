@@ -40,7 +40,7 @@ export const CharacterProfileSchema = z.object({
   signatureWardrobe: z
     .string()
     .min(1)
-    .describe('Recurring outfit/coat/scarf scaled to the Flannel Density lever'),
+    .describe('Recurring outfit/coat/accessories scaled to the cozy wardrobe lever'),
   fatalFlaw: z
     .string()
     .min(1)
@@ -48,7 +48,7 @@ export const CharacterProfileSchema = z.object({
   secretTalent: z
     .string()
     .min(1)
-    .describe('Unexpected skill paid off during the Act 3 festival climax'),
+    .describe('Unexpected skill paid off during the Act 3 finale climax'),
   quirkyAnecdote: z
     .string()
     .min(1)
@@ -103,11 +103,11 @@ export const MovieLeversSchema = z.object({
   crisis: z.string().min(1).default('random'),
   /** 1 = Genuinely Cozy, 2 = Winkingly Self-Aware, 3 = Unhinged Parody */
   satireLevel: z.number().int().min(1).max(3).default(2),
-  /** 1 = Cashmere Blazer Only -> 5 = Structural Buffalo Plaid */
+  /** 1 = City Polish -> 5 = Peak Seasonal Cozy Wardrobe */
   flannelDensity: z.number().int().min(1).max(5).default(3),
-  /** 1 = Grounded Realism, 2 = Suspiciously Convenient, 3 = Unexplained Santa / Time Magic */
+  /** 1 = Grounded Realism, 2 = Suspiciously Convenient, 3 = Full Seasonal Magic */
   magicalRealism: z.number().int().min(1).max(3).default(2),
-  /** 1 = Polite & Incompatible -> 5 = Actively Bulldozing the Orphanage */
+  /** 1 = Cold-Hearted Dealbreaker -> 5 = Peak Supervillain */
   fianceAwfulness: z.number().int().min(1).max(5).default(3),
   /** Gender preference for the protagonist */
   protagonistGender: z.enum(['female', 'male', 'random']).default('female'),
@@ -123,7 +123,7 @@ export const MovieLeversSchema = z.object({
   familyCast: FamilyCastSchema.optional(),
   /** Optional partial locks from a previous treatment for Lock & Reroll */
   lockedFields: LockedFieldsSchema.optional(),
-  /** Optional deterministic seed string (e.g. "COCOA-4821") for reproducibility */
+  /** Optional deterministic seed string (e.g. "TROPE-4821") for reproducibility */
   seed: z.string().trim().max(64).optional(),
 });
 export type MovieLevers = z.infer<typeof MovieLeversSchema>;
@@ -137,11 +137,11 @@ export const ActsSchema = z.object({
   act1: z
     .string()
     .min(1)
-    .describe('Act I: Big-city burnout, reluctant arrival, and snow-dusted meet-cute'),
+    .describe('Act I: Big-city burnout, reluctant arrival, and charming meet-cute'),
   act2: z
     .string()
     .min(1)
-    .describe('Act II: Festival prep montage, cocoa truce, and gradual flannel conversion'),
+    .describe('Act II: Event prep montage, warm truce, and gradual small-town conversion'),
   misunderstanding78Min: z
     .string()
     .min(1)
@@ -149,7 +149,7 @@ export const ActsSchema = z.object({
   act3: z
     .string()
     .min(1)
-    .describe('Act III: Grand gesture, festival triumph, miraculous snowfall kiss, career pivot'),
+    .describe('Act III: Grand gesture, finale triumph, romantic kiss, and career pivot'),
 });
 export type MovieActs = z.infer<typeof ActsSchema>;
 
@@ -161,7 +161,7 @@ export const StandoutSceneSchema = z.object({
   title: z.string().min(1).describe('Punchy scene title'),
   setting: z.string().min(1).describe('INT./EXT. location and lighting/weather vibe'),
   description: z.string().min(1).describe('2-4 vivid, funny sentences describing the beat'),
-  tropeTag: z.string().min(1).describe('Short badge tag, e.g. "Aggressive Cocoa Pour"'),
+  tropeTag: z.string().min(1).describe('Short badge tag, e.g. "Spilled Drink Meet-Cute"'),
 });
 export type StandoutScene = z.infer<typeof StandoutSceneSchema>;
 
@@ -196,8 +196,8 @@ export const BingoSquareSchema = z.object({
 export type BingoSquare = z.infer<typeof BingoSquareSchema>;
 
 export const FianceVillainArcSchema = z.object({
-  statusLabel: z.string().min(1).describe('e.g. "ULTIMATUM FIANCÉ" or "UNREDEEMABLE VILLAIN"'),
-  theCrime: z.string().min(1).describe('The exact unredeemable holiday scheme or ultimatum'),
+  statusLabel: z.string().min(1).describe('e.g. "ULTIMATUM VILLAIN" or "UNREDEEMABLE VILLAIN"'),
+  theCrime: z.string().min(1).describe('The exact unredeemable scheme or ultimatum'),
   caughtRedHanded: z.string().min(1).describe('How they get exposed and the engagement ends before any kiss'),
   karmicExit: z.string().min(1).describe('Their petty, unredeemable comeuppance and exit from town'),
 });
@@ -212,15 +212,15 @@ export type GenerationMode = z.infer<typeof GenerationModeSchema>;
  * by the API route so the model cannot hallucinate or corrupt system fields.
  */
 export const AiTreatmentPayloadSchema = z.object({
-  title: z.string().min(1).describe('Unmistakably Hallmark movie title'),
+  title: z.string().min(1).describe('Unmistakably cozy TV-movie title'),
   tagline: z.string().min(1).describe('Poster tagline, 6-14 words'),
   runtime: z.string().min(1).describe('Exact TV movie runtime, e.g. "1h 24m"'),
   rating: z.literal('TV-G').describe('Always TV-G'),
-  networkBadge: z.string().min(1).describe('e.g. "A Countdown to Cozy Original"'),
+  networkBadge: z.string().min(1).describe('Original TV-movie presentation badge'),
   castingBlurb: z
     .string()
     .min(1)
-    .describe('Affectionate parody casting line describing the two leads'),
+    .describe('Affectionate casting line describing the two leads'),
   logline: z.string().min(1).describe('1-2 sentence TV-guide pitch logline'),
   townName: z.string().min(1).describe('Distinctive small-town name from the Story Bible'),
   townMotto: z.string().min(1).describe('Charmingly specific town welcome-sign motto'),
@@ -236,7 +236,7 @@ export const AiTreatmentPayloadSchema = z.object({
   standoutScenes: z
     .array(StandoutSceneSchema)
     .length(3)
-    .describe('Exactly 3 signature scenes: Meet-Cute, Montage, Festival Climax'),
+    .describe('Exactly 3 signature scenes: Meet-Cute, Montage, Finale Climax'),
   coldReadScript: ColdReadScriptSchema,
   execNotes: z
     .array(z.string().min(1))

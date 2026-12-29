@@ -92,27 +92,36 @@ export function pickManyUnique<T>(
   return shuffle(rng, items).slice(0, Math.min(count, items.length));
 }
 
-const SEED_PREFIXES = [
-  'COCOA',
-  'PLAID',
-  'TINSEL',
-  'SLEIGH',
-  'NUTMEG',
-  'HEARTH',
-  'GARLAND',
-  'GAZEBO',
+const DEFAULT_SEED_PREFIXES = [
+  'TROPE',
+  'STORY',
+  'HEART',
+  'SPARK',
+  'CHARM',
+  'SCENE',
 ] as const;
 
 const SEED_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 /**
- * Generates a human-friendly, shareable seed string like "COCOA-4821".
- * Uses Math.random() for fresh rolls unless a custom prefix is supplied.
+ * Generates a human-friendly, shareable seed string like "TROPE-4821" or "PETAL-7K9M".
+ * Accepts either a single prefix string or a pack's `seedPrefixes` array.
  */
-export function createSeedString(prefix?: string): string {
-  const chosenPrefix =
-    prefix ??
-    SEED_PREFIXES[Math.floor(Math.random() * SEED_PREFIXES.length)];
+export function createSeedString(
+  prefixOrPrefixes?: string | readonly string[]
+): string {
+  let chosenPrefix: string;
+  if (typeof prefixOrPrefixes === 'string' && prefixOrPrefixes.trim()) {
+    chosenPrefix = prefixOrPrefixes.trim().toUpperCase();
+  } else if (Array.isArray(prefixOrPrefixes) && prefixOrPrefixes.length > 0) {
+    chosenPrefix =
+      prefixOrPrefixes[Math.floor(Math.random() * prefixOrPrefixes.length)];
+  } else {
+    chosenPrefix =
+      DEFAULT_SEED_PREFIXES[
+        Math.floor(Math.random() * DEFAULT_SEED_PREFIXES.length)
+      ];
+  }
   let code = '';
   for (let i = 0; i < 4; i++) {
     code += SEED_ALPHABET[Math.floor(Math.random() * SEED_ALPHABET.length)];
