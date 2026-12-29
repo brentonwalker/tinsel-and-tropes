@@ -1,20 +1,164 @@
-import type { MovieLevers, MovieTreatment } from '@/lib/schemas';
+import {
+  SeasonPackIdSchema,
+  type MovieLevers,
+  type MovieTreatment,
+  type SeasonPackId,
+} from '@/lib/schemas';
 
 export interface SavedPitch {
   id: string;
   savedAt: number;
+  seasonPackId?: SeasonPackId;
   treatment: MovieTreatment;
   levers: MovieLevers;
   customPosterDataUrl?: string | null;
   greenlit?: boolean;
 }
 
+export class VaultQuotaError extends Error {
+  constructor(message?: string) {
+    super(
+      message ??
+        'Your browser storage is full. Delete a few older pitches from the Saved Vault, or save without a large custom poster image.'
+    );
+    this.name = 'VaultQuotaError';
+  }
+}
+
 const DB_NAME = 'tinsel-and-tropes-vault';
 const DB_VERSION = 1;
 const STORE_NAME = 'pitches';
 
+/**
+ * In-memory fallback used automatically when IndexedDB is unavailable or
+ * blocked (e.g., Safari Private Browsing, restricted webviews, or SSR).
+ */
+const memoryVault = new Map<string, SavedPitch>();
+let forceMemoryFallback = false;
+
+export function isUsingMemoryVault(): boolean {
+  return forceMemoryFallback || !isIndexedDbAvailable();
+}
+
 function isIndexedDbAvailable(): boolean {
-  return typeof window !== 'undefined' && typeof window.indexedDB !== 'undefined';
+  if (typeof window === 'undefined') return false;
+  try {
+    return typeof window.indexedDB !== 'undefined' && window.indexedDB !== null;
+  } catch {
+    return false;
+  }
+}
+
+function isQuotaError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const err = error as { name?: string; code?: number; message?: string };
+  if (
+    err.name === 'QuotaExceededError' ||
+    err.name === 'NS_ERROR_DOM_QUOTA_REACHED'
+  ) {
+    return true;
+  }
+  if (err.code === 22 || err.code === 1014) {
+    return true;
+  }
+  if (
+    typeof err.message === 'string' &&
+    /quota|storage.*full|disk.*full/i.test(err.message)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function resolveValidSeasonPackId(
+  ...candidates: unknown[]
+): SeasonPackId {
+  for (const candidate of candidates) {
+    const parsed = SeasonPackIdSchema.safeParse(candidate);
+    if (parsed.success) {
+      return parsed.data;
+    }
+  }
+  return 'christmas';
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Validates and normalizes a raw IndexedDB record so corrupt or partial
+ * entries are skipped safely instead of crashing vault load.
+ */
+function sanitizeSavedPitch(raw: unknown): SavedPitch | null {
+  if (!isRecord(raw)) return null;
+
+  const id = typeof raw.id === 'string' ? raw.id.trim() : '';
+  if (!id) return null;
+
+  const treatment = raw.treatment;
+  if (!isRecord(treatment)) return null;
+  if (
+    typeof treatment.id !== 'string' ||
+    !treatment.id.trim() ||
+    typeof treatment.title !== 'string' ||
+    !treatment.title.trim() ||
+    typeof treatment.townName !== 'string' ||
+    !isRecord(treatment.acts) ||
+    !Array.isArray(treatment.characters) ||
+    treatment.characters.length < 2 ||
+    !Array.isArray(treatment.standoutScenes) ||
+    !isRecord(treatment.coldReadScript) ||
+    !Array.isArray(treatment.bingoCard)
+  ) {
+    return null;
+  }
+
+  const levers = raw.levers;
+  if (!isRecord(levers)) return null;
+
+  const savedAt =
+    typeof raw.savedAt === 'number' && Number.isFinite(raw.savedAt)
+      ? raw.savedAt
+      : 0;
+
+  const seasonPackId = resolveValidSeasonPackId(
+    raw.seasonPackId,
+    treatment.seasonPackId,
+    levers.seasonPackId
+  );
+
+  const customPosterDataUrl =
+    typeof raw.customPosterDataUrl === 'string' &&
+    raw.customPosterDataUrl.startsWith('data:image/')
+      ? raw.customPosterDataUrl
+      : null;
+
+  const normalizedTreatment = {
+    ...(treatment as unknown as MovieTreatment),
+    seasonPackId,
+  };
+
+  const normalizedLevers = {
+    ...(levers as unknown as MovieLevers),
+    seasonPackId,
+  };
+
+  return {
+    id,
+    savedAt,
+    seasonPackId,
+    treatment: normalizedTreatment,
+    levers: normalizedLevers,
+    customPosterDataUrl,
+    ...(raw.greenlit === true ? { greenlit: true } : {}),
+  };
+}
+
+function listFromMemoryVault(): SavedPitch[] {
+  return Array.from(memoryVault.values()).sort(
+    (a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0)
+  );
 }
 
 function openVaultDb(): Promise<IDBDatabase> {
@@ -24,7 +168,17 @@ function openVaultDb(): Promise<IDBDatabase> {
       return;
     }
 
-    const request = window.indexedDB.open(DB_NAME, DB_VERSION);
+    let request: IDBOpenDBRequest;
+    try {
+      request = window.indexedDB.open(DB_NAME, DB_VERSION);
+    } catch (err) {
+      reject(
+        err instanceof Error
+          ? err
+          : new Error('Failed to open local pitch vault.')
+      );
+      return;
+    }
 
     request.onupgradeneeded = () => {
       const db = request.result;
@@ -37,17 +191,29 @@ function openVaultDb(): Promise<IDBDatabase> {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () =>
       reject(request.error ?? new Error('Failed to open local pitch vault.'));
+    request.onblocked = () =>
+      reject(new Error('Local pitch vault is temporarily blocked by another tab.'));
   });
 }
 
 /**
- * Returns all saved movie pitches from IndexedDB, sorted newest-first by `savedAt`.
- * Safely returns an empty array during SSR or when IndexedDB is unavailable.
+ * Returns all saved movie pitches from IndexedDB (or the in-memory fallback),
+ * sorted newest-first by `savedAt`. Corrupt entries are skipped safely.
  */
 export async function listSavedPitches(): Promise<SavedPitch[]> {
-  if (!isIndexedDbAvailable()) return [];
+  if (typeof window === 'undefined') return [];
+  if (forceMemoryFallback || !isIndexedDbAvailable()) {
+    return listFromMemoryVault();
+  }
 
-  const db = await openVaultDb();
+  let db: IDBDatabase;
+  try {
+    db = await openVaultDb();
+  } catch {
+    forceMemoryFallback = true;
+    return listFromMemoryVault();
+  }
+
   try {
     return await new Promise<SavedPitch[]>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readonly');
@@ -55,30 +221,77 @@ export async function listSavedPitches(): Promise<SavedPitch[]> {
       const request = store.getAll();
 
       request.onsuccess = () => {
-        const items = (request.result as SavedPitch[] | undefined) ?? [];
-        items.sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0));
-        resolve(items);
+        const rawItems = Array.isArray(request.result) ? request.result : [];
+        const validItems: SavedPitch[] = [];
+        for (const raw of rawItems) {
+          const clean = sanitizeSavedPitch(raw);
+          if (clean) {
+            validItems.push(clean);
+          }
+        }
+        validItems.sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0));
+        resolve(validItems);
       };
       request.onerror = () =>
         reject(request.error ?? new Error('Failed to read saved pitches.'));
     });
+  } catch {
+    return listFromMemoryVault();
   } finally {
     db.close();
   }
 }
 
 /**
- * Inserts or updates a SavedPitch record in IndexedDB.
+ * Inserts or updates a SavedPitch record in IndexedDB (with in-memory fallback
+ * when IndexedDB is unavailable, and actionable QuotaExceededError handling).
  */
 export async function savePitchToVault(pitch: SavedPitch): Promise<void> {
-  if (!isIndexedDbAvailable()) return;
+  const seasonPackId = resolveValidSeasonPackId(
+    pitch.seasonPackId,
+    pitch.treatment?.seasonPackId,
+    pitch.levers?.seasonPackId
+  );
 
-  const db = await openVaultDb();
+  const normalizedPitch: SavedPitch = {
+    ...pitch,
+    seasonPackId,
+    treatment: {
+      ...pitch.treatment,
+      seasonPackId,
+    },
+    levers: {
+      ...pitch.levers,
+      seasonPackId,
+    },
+  };
+
+  if (typeof window === 'undefined') return;
+  if (forceMemoryFallback || !isIndexedDbAvailable()) {
+    memoryVault.set(normalizedPitch.id, normalizedPitch);
+    return;
+  }
+
+  let db: IDBDatabase;
+  try {
+    db = await openVaultDb();
+  } catch {
+    forceMemoryFallback = true;
+    memoryVault.set(normalizedPitch.id, normalizedPitch);
+    return;
+  }
+
   try {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
-      store.put(pitch);
+
+      try {
+        store.put(normalizedPitch);
+      } catch (err) {
+        reject(err);
+        return;
+      }
 
       tx.oncomplete = () => resolve();
       tx.onerror = () =>
@@ -86,18 +299,37 @@ export async function savePitchToVault(pitch: SavedPitch): Promise<void> {
       tx.onabort = () =>
         reject(tx.error ?? new Error('Vault save transaction was aborted.'));
     });
+  } catch (err) {
+    if (isQuotaError(err)) {
+      throw new VaultQuotaError();
+    }
+    throw err instanceof Error
+      ? err
+      : new Error('Could not save this pitch to your local browser vault.');
   } finally {
     db.close();
   }
 }
 
 /**
- * Deletes a SavedPitch from IndexedDB by its `id`.
+ * Deletes a SavedPitch from IndexedDB (or the in-memory fallback) by its `id`.
  */
 export async function deletePitchFromVault(id: string): Promise<void> {
-  if (!isIndexedDbAvailable()) return;
+  memoryVault.delete(id);
 
-  const db = await openVaultDb();
+  if (typeof window === 'undefined') return;
+  if (forceMemoryFallback || !isIndexedDbAvailable()) {
+    return;
+  }
+
+  let db: IDBDatabase;
+  try {
+    db = await openVaultDb();
+  } catch {
+    forceMemoryFallback = true;
+    return;
+  }
+
   try {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');

@@ -5,6 +5,7 @@ import { ClipboardList, Grid3X3, X } from 'lucide-react';
 import type { MovieTreatment } from '@/lib/schemas';
 import { ExecNotesSection } from '../dossier/ExecNotesSection';
 import { TropeBingoSection } from '../dossier/TropeBingoSection';
+import { resolveSeasonUiCopy } from '../studio/seasonUiCopy';
 
 export type ExtrasTab = 'exec' | 'bingo';
 
@@ -23,6 +24,7 @@ export function StudioExtrasModal({
 }: StudioExtrasModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [activeTab, setActiveTab] = useState<ExtrasTab>(initialTab);
+  const uiCopy = resolveSeasonUiCopy(treatment.seasonPackId);
 
   // Sync open prop with native top-layer showModal() / close()
   useEffect(() => {
@@ -137,7 +139,7 @@ export function StudioExtrasModal({
           onClick={() => setActiveTab('bingo')}
         >
           <Grid3X3 size={15} aria-hidden="true" />
-          <span>Holiday Trope Bingo</span>
+          <span>{uiCopy.bingoTitle}</span>
         </button>
       </div>
 

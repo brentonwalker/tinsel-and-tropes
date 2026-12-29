@@ -2,12 +2,15 @@
 
 import type { MovieTreatment } from '@/lib/schemas';
 import { SectionHeader } from '../shared/SectionHeader';
+import { resolveSeasonUiCopy } from '../studio/seasonUiCopy';
 
 export interface ExecNotesSectionProps {
   treatment: MovieTreatment;
 }
 
 export function ExecNotesSection({ treatment }: ExecNotesSectionProps) {
+  const uiCopy = resolveSeasonUiCopy(treatment.seasonPackId);
+
   return (
     <section className="dossier-section" aria-labelledby="exec-notes-heading">
       <SectionHeader
@@ -20,12 +23,12 @@ export function ExecNotesSection({ treatment }: ExecNotesSectionProps) {
         <div className="memo-top-row">
           <div className="memo-headers">
             <div>
-              <span className="memo-header-key">TO:</span> Showrunner &amp;
-              Holiday Development Team
+              <span className="memo-header-key">TO:</span>{' '}
+              {uiCopy.execTeamLabel}
             </div>
             <div>
-              <span className="memo-header-key">FROM:</span> VP of Seasonal
-              Synergy &amp; Cocoa Continuity
+              <span className="memo-header-key">FROM:</span>{' '}
+              {uiCopy.execSubtitle}
             </div>
             <div>
               <span className="memo-header-key">SUBJECT:</span>{' '}
