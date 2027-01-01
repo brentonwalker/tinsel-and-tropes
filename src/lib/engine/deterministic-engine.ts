@@ -143,8 +143,28 @@ function joinPivotAndKiss(pivot: string, loveInterestFirst: string): string {
 function shortMagicClause(magicalBeat: string): string {
   const clean = lowerFirst(trimPeriod(magicalBeat));
   const words = clean.split(/\s+/);
-  if (words.length <= 12) return clean;
-  return words.slice(0, 11).join(' ').replace(/[,;:—–-]+$/, '');
+  if (words.length <= 16) return clean;
+
+  // Prefer the first complete clause before an em-dash, semicolon, colon, or coordinating clause.
+  const clauseMatch = clean.match(
+    /^(.+?)(?:\s*[—–;:]|\s*,\s+(?:and|but|while|so|until|before|when|which)\b)/
+  );
+  if (clauseMatch) {
+    const candidate = clauseMatch[1].trim().replace(/[,;:—–-]+$/, '');
+    const candidateWords = candidate.split(/\s+/);
+    if (candidateWords.length >= 4 && candidateWords.length <= 16) {
+      return candidate;
+    }
+  }
+
+  // Fallback: trim cleanly and peel off trailing dangling prepositions/articles/conjunctions.
+  const trimmed = words.slice(0, 14);
+  const danglingTail =
+    /^(?:the|a|an|of|in|on|at|to|for|with|by|from|into|onto|under|beneath|over|through|and|or|but|as|that|who|which|their|his|her|its|every|each)$/i;
+  while (trimmed.length > 5 && danglingTail.test(trimmed[trimmed.length - 1].replace(/[,;:—–-]+$/, ''))) {
+    trimmed.pop();
+  }
+  return trimmed.join(' ').replace(/[,;:—–-]+$/, '');
 }
 
 /**
