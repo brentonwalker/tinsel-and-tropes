@@ -11,9 +11,12 @@ import {
   MovieLeversSchema,
   type AiTreatmentPayload,
   type BingoSquare,
+  type CharacterProfile,
   type MovieTreatment,
 } from '@/lib/schemas';
 import { getSeasonPack } from '@/lib/season-packs';
+
+const AI_GENERATION_TIMEOUT_MS = 25_000;
 
 function selectLanguageModel() {
   if (process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) {
@@ -30,35 +33,91 @@ function selectLanguageModel() {
  */
 function normalizeBingoCard(
   candidate: BingoSquare[] | undefined,
-  fallback: BingoSquare[]
+  fallback: BingoSquare[],
+  fallbackFreeSpace: string
 ): BingoSquare[] {
   const source =
     candidate && candidate.length === 9 ? candidate : fallback;
 
   return source.slice(0, 9).map((square, index) => ({
     id: `bingo-${index}`,
-    text: square.text.trim() || fallback[index]?.text || 'Holiday Miracle',
+    text:
+      square.text.trim() ||
+      fallback[index]?.text ||
+      (index === 4 ? fallbackFreeSpace : 'Seasonal Miracle'),
     isFreeSpace: index === 4,
   }));
 }
 
 /**
+ * Reconciles AI-generated characters against the StoryBible's exact active ensemble:
+ * - Guarantees exact count and canonical role order (no hallucinated omitted roles)
+ * - Strictly enforces lockedFields (protagonist/loveInterest) verbatim
+ * - Strictly enforces familyCast custom names
+ */
+function normalizeCharacters(
+  aiCharacters: CharacterProfile[],
+  bible: StoryBible
+): CharacterProfile[] {
+  const locked = bible.levers.lockedFields;
+  const family = bible.levers.familyCast;
+
+  return bible.characters.map((canonChar, idx) => {
+    if (canonChar.role === 'protagonist' && locked?.protagonist) {
+      return { ...locked.protagonist, role: 'protagonist' };
+    }
+    if (canonChar.role === 'love-interest' && locked?.loveInterest) {
+      return { ...locked.loveInterest, role: 'love-interest' };
+    }
+
+    const matched =
+      aiCharacters.find((c) => c.role === canonChar.role) ??
+      aiCharacters[idx] ??
+      canonChar;
+
+    let forcedName = matched.name?.trim() || canonChar.name;
+    if (canonChar.role === 'protagonist' && family?.protagonistName) {
+      forcedName = family.protagonistName;
+    } else if (canonChar.role === 'love-interest' && family?.loveInterestName) {
+      forcedName = family.loveInterestName;
+    } else if (canonChar.role === 'big-city-fiance' && family?.fianceName) {
+      forcedName = family.fianceName;
+    } else if (
+      canonChar.role === 'meddling-elder' &&
+      family?.meddlingElderName
+    ) {
+      forcedName = family.meddlingElderName;
+    } else if (
+      canonChar.role === 'matchmaking-companion' &&
+      family?.petOrKidName
+    ) {
+      forcedName = family.petOrKidName;
+    }
+
+    return {
+      ...canonChar,
+      ...matched,
+      name: forcedName,
+      role: canonChar.role,
+    };
+  });
+}
+
+/**
  * Merges AI-generated creative payload with server-owned metadata and
- * strictly enforces any lockedFields so Lock & Reroll has zero drift.
+ * strictly enforces lockedFields, familyCast, character roles, and single-lead rules.
  */
 function finalizeAiTreatment(
   payload: AiTreatmentPayload,
   bible: StoryBible
 ): MovieTreatment {
   const locked = bible.levers.lockedFields;
-  const characters = [...payload.characters];
+  const characters = normalizeCharacters(payload.characters, bible);
 
-  if (locked?.protagonist) {
-    characters[0] = { ...locked.protagonist, role: 'protagonist' };
-  }
-  if (locked?.loveInterest) {
-    characters[1] = { ...locked.loveInterest, role: 'love-interest' };
-  }
+  // Never allow a ghost fianceVillainArc when the protagonist is single
+  const fianceVillainArc = bible.fiance
+    ? payload.fianceVillainArc
+    : undefined;
 
   return {
     ...payload,
@@ -67,9 +126,15 @@ function finalizeAiTreatment(
     seed: bible.seed,
     generationMode: 'ai',
     rating: 'TV-G',
+    networkBadge: payload.networkBadge?.trim() || bible.networkBadge,
     title: locked?.title?.trim() ? locked.title.trim() : payload.title,
+    fianceVillainArc,
     characters,
-    bingoCard: normalizeBingoCard(payload.bingoCard, bible.bingoCard),
+    bingoCard: normalizeBingoCard(
+      payload.bingoCard,
+      bible.bingoCard,
+      bible.pack.seedTables.freeSpaceLabel
+    ),
   };
 }
 
@@ -107,6 +172,7 @@ export async function POST(request: Request) {
         model,
         system,
         prompt,
+        abortSignal: AbortSignal.timeout(AI_GENERATION_TIMEOUT_MS),
         output: Output.object({
           schema: AiTreatmentPayloadSchema,
         }),

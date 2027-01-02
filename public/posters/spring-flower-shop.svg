@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="Charming corner flower shop and bridal atelier with sage striped awning, glowing peony window displays, and a vintage floral bicycle">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#142923" />
+      <stop offset="32%" stop-color="#29483e" />
+      <stop offset="62%" stop-color="#6b5f66" />
+      <stop offset="86%" stop-color="#c6908d" />
+      <stop offset="100%" stop-color="#2c3a35" />
+    </linearGradient>
+    <radialGradient id="windowGlow" cx="50%" cy="52%" r="48%">
+      <stop offset="0%" stop-color="#ffefc2" stop-opacity="0.78" />
+      <stop offset="52%" stop-color="#e8a768" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#e8a768" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="cobbleStreet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5d5855" />
+      <stop offset="48%" stop-color="#2d3230" />
+      <stop offset="100%" stop-color="#0d1412" />
+    </linearGradient>
+    <linearGradient id="topVignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d1d18" stop-opacity="0.92" />
+      <stop offset="65%" stop-color="#0d1d18" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#0d1d18" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="bottomVignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1411" stop-opacity="0" />
+      <stop offset="52%" stop-color="#0b1411" stop-opacity="0.74" />
+      <stop offset="100%" stop-color="#060c0a" stop-opacity="0.96" />
+    </linearGradient>
+    <filter id="warmBlur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+    <filter id="bulbHalo" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.4" />
+    </filter>
+  </defs>
+
+  <!-- Spring Dusk Sky -->
+  <rect width="400" height="600" fill="url(#sky)" />
+
+  <!-- Cobblestone Sidewalk & Street -->
+  <rect y="438" width="400" height="162" fill="url(#cobbleStreet)" />
+  <rect y="436" width="400" height="8" fill="#8c837a" opacity="0.55" />
+
+  <!-- Warm Storefront Spill -->
+  <ellipse cx="200" cy="366" rx="164" ry="120" fill="url(#windowGlow)" />
+  <ellipse cx="200" cy="452" rx="134" ry="26" fill="#ffdf94" opacity="0.28" filter="url(#warmBlur)" />
+
+  <!-- Charming Corner Brick & Cream Stucco Facade -->
+  <rect x="44" y="206" width="312" height="234" fill="#d9cec0" />
+  <rect x="44" y="206" width="312" height="234" fill="#2c3a35" opacity="0.22" />
+  <!-- Cornice & Upper Story Windows -->
+  <rect x="38" y="200" width="324" height="12" fill="#2a473c" />
+  <g fill="#f5deaa" stroke="#2a473c" stroke-width="2.5">
+    <rect x="78" y="226" width="46" height="54" rx="2" />
+    <rect x="177" y="226" width="46" height="54" rx="2" />
+    <rect x="276" y="226" width="46" height="54" rx="2" />
+  </g>
+  <!-- Upper Window Flower Boxes -->
+  <g fill="#2a473c">
+    <rect x="74" y="278" width="54" height="9" rx="1.5" />
+    <rect x="173" y="278" width="54" height="9" rx="1.5" />
+    <rect x="272" y="278" width="54" height="9" rx="1.5" />
+  </g>
+  <g fill="#e38ba1">
+    <circle cx="88" cy="276" r="5" />
+    <circle cx="101" cy="274" r="5.5" />
+    <circle cx="114" cy="276" r="5" />
+    <circle cx="187" cy="276" r="5" />
+    <circle cx="200" cy="274" r="5.5" />
+    <circle cx="213" cy="276" r="5" />
+    <circle cx="286" cy="276" r="5" />
+    <circle cx="299" cy="274" r="5.5" />
+    <circle cx="312" cy="276" r="5" />
+  </g>
+
+  <!-- Shop Signboard -->
+  <rect x="64" y="298" width="272" height="24" rx="2" fill="#1e3b30" stroke="#c89b45" stroke-width="1.6" />
+  <line x1="94" y1="310" x2="306" y2="310" stroke="#e4c274" stroke-width="1.4" stroke-dasharray="3 6" opacity="0.7" />
+
+  <!-- Ground Floor Sage Woodwork & Glowing Display Windows -->
+  <rect x="54" y="324" width="292" height="116" fill="#234538" />
+  <!-- Left & Right Display Windows -->
+  <rect x="68" y="344" width="92" height="76" rx="2" fill="#ffe7ad" stroke="#183127" stroke-width="3" />
+  <rect x="240" y="344" width="92" height="76" rx="2" fill="#ffe7ad" stroke="#183127" stroke-width="3" />
+  <!-- Center Arched Glass Door -->
+  <rect x="174" y="342" width="52" height="98" fill="#1a342a" stroke="#c89b45" stroke-width="1.5" />
+  <path d="M182 414 L182 364 A18 16 0 0 1 218 364 L218 414 Z" fill="#ffe6a8" />
+  <circle cx="218" cy="400" r="2.2" fill="#d9b05b" />
+
+  <!-- Striped Sage & Cream Awning -->
+  <polygon points="50,322 350,322 362,348 38,348" fill="#f7efe3" />
+  <g fill="#2e5948">
+    <polygon points="50,322 75,322 68,348 38,348" />
+    <polygon points="100,322 125,322 122,348 96,348" />
+    <polygon points="150,322 175,322 174,348 150,348" />
+    <polygon points="200,322 225,322 226,348 200,348" />
+    <polygon points="250,322 275,322 278,348 252,348" />
+    <polygon points="300,322 325,322 332,348 304,348" />
+  </g>
+  <!-- Awning Scalloped Trim -->
+  <path d="M38 348 Q50 356 62 348 Q74 356 86 348 Q98 356 110 348 Q122 356 134 348 Q146 356 158 348 Q170 356 182 348 Q194 356 206 348 Q218 356 230 348 Q242 356 254 348 Q266 356 278 348 Q290 356 302 348 Q314 356 326 348 Q338 356 350 348 L362 348" fill="none" stroke="#c89b45" stroke-width="1.6" />
+
+  <!-- Galvanized Flower Buckets Overflowing Outside -->
+  <g fill="#6f7d7a" stroke="#35403d" stroke-width="1.4">
+    <polygon points="74,442 96,442 92,418 78,418" />
+    <polygon points="102,442 124,442 120,420 106,420" />
+    <polygon points="130,442 152,442 148,418 134,418" />
+    <polygon points="248,442 270,442 266,418 252,418" />
+    <polygon points="276,442 298,442 294,420 280,420" />
+  </g>
+  <!-- Peony, Rose & Hydrangea Bouquets -->
+  <g fill="#e07c96">
+    <circle cx="85" cy="412" r="9" />
+    <circle cx="141" cy="412" r="9" />
+    <circle cx="259" cy="412" r="9" />
+  </g>
+  <g fill="#fae2e8">
+    <circle cx="113" cy="414" r="9.5" />
+    <circle cx="287" cy="414" r="9.5" />
+    <circle cx="80" cy="406" r="5" />
+    <circle cx="264" cy="406" r="5" />
+  </g>
+  <g fill="#9ab8d4">
+    <circle cx="136" cy="406" r="5.5" />
+    <circle cx="118" cy="408" r="5" />
+  </g>
+
+  <!-- Vintage Bicycle with Floral Basket (Right Sidewalk) -->
+  <g stroke="#2a3a35" stroke-width="2.2" fill="none">
+    <circle cx="308" cy="442" r="14" />
+    <circle cx="348" cy="442" r="14" />
+    <path d="M308 442 L326 426 L342 426 L348 442 M326 426 L324 416 M342 426 L340 412" />
+  </g>
+  <rect x="336" y="408" width="16" height="11" rx="2" fill="#a87c4f" />
+  <circle cx="344" cy="404" r="6" fill="#eb99ae" />
+  <circle cx="349" cy="406" r="4.5" fill="#fff0f4" />
+
+  <!-- Warm Hanging Storefront Bulbs -->
+  <g filter="url(#bulbHalo)" fill="#ffda7d">
+    <circle cx="96" cy="352" r="3.2" />
+    <circle cx="152" cy="352" r="3.2" />
+    <circle cx="200" cy="350" r="3.6" />
+    <circle cx="248" cy="352" r="3.2" />
+    <circle cx="304" cy="352" r="3.2" />
+  </g>
+  <g fill="#fff8de">
+    <circle cx="96" cy="352" r="1.5" />
+    <circle cx="200" cy="350" r="1.7" />
+    <circle cx="304" cy="352" r="1.5" />
+  </g>
+
+  <!-- Drifting Blossom Petals -->
+  <g fill="#f8ccd7">
+    <ellipse cx="64" cy="122" rx="3.3" ry="1.7" transform="rotate(-18 64 122)" opacity="0.68" />
+    <ellipse cx="182" cy="96" rx="3" ry="1.5" transform="rotate(24 182 96)" opacity="0.6" />
+    <ellipse cx="322" cy="136" rx="3.4" ry="1.7" transform="rotate(-22 322 136)" opacity="0.66" />
+    <ellipse cx="144" cy="472" rx="3.2" ry="1.6" transform="rotate(16 144 472)" opacity="0.65" />
+    <ellipse cx="268" cy="484" rx="3" ry="1.5" transform="rotate(-24 268 484)" opacity="0.62" />
+  </g>
+
+  <!-- Moody Top & Bottom Vignettes -->
+  <rect width="400" height="205" fill="url(#topVignette)" />
+  <rect y="395" width="400" height="205" fill="url(#bottomVignette)" />
+</svg>

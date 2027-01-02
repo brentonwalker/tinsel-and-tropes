@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="Wisteria-draped stone chapel gazebo beside a calm reflecting pond at twilight with warm lanterns and a rose-petal aisle">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#132521" />
+      <stop offset="30%" stop-color="#27463e" />
+      <stop offset="56%" stop-color="#695c6b" />
+      <stop offset="78%" stop-color="#cc9294" />
+      <stop offset="100%" stop-color="#293d37" />
+    </linearGradient>
+    <radialGradient id="gazeboGlow" cx="50%" cy="54%" r="38%">
+      <stop offset="0%" stop-color="#ffefc0" stop-opacity="0.78" />
+      <stop offset="48%" stop-color="#e5a65e" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#e5a65e" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="gardenLawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#355a47" />
+      <stop offset="50%" stop-color="#1c3429" />
+      <stop offset="100%" stop-color="#0b1712" />
+    </linearGradient>
+    <linearGradient id="pondWater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5d7882" stop-opacity="0.82" />
+      <stop offset="55%" stop-color="#26404a" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#0e1c22" stop-opacity="0.95" />
+    </linearGradient>
+    <linearGradient id="topVignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0e1d19" stop-opacity="0.92" />
+      <stop offset="65%" stop-color="#0e1d19" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#0e1d19" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="bottomVignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1712" stop-opacity="0" />
+      <stop offset="52%" stop-color="#0b1712" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#07100c" stop-opacity="0.96" />
+    </linearGradient>
+    <filter id="warmBlur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+    <filter id="tinyGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.2" />
+    </filter>
+  </defs>
+
+  <!-- Spring Twilight Sky -->
+  <rect width="400" height="600" fill="url(#sky)" />
+
+  <!-- Distant Willow & Orchard Silhouettes -->
+  <path d="M0 364 Q82 320 166 348 Q242 314 328 346 Q368 328 400 346 L400 440 L0 440 Z" fill="#193129" />
+
+  <!-- Garden Courtyard Lawn -->
+  <path d="M0 400 Q200 386 400 402 L400 600 L0 600 Z" fill="url(#gardenLawn)" />
+
+  <!-- Reflecting Pond (Lower Courtyard) -->
+  <ellipse cx="200" cy="492" rx="148" ry="44" fill="url(#pondWater)" />
+  <ellipse cx="200" cy="486" rx="76" ry="18" fill="#ffe19e" opacity="0.24" filter="url(#warmBlur)" />
+
+  <!-- Ambient Gazebo Radiance -->
+  <ellipse cx="200" cy="342" rx="144" ry="118" fill="url(#gazeboGlow)" />
+
+  <!-- Stone Chapel Gazebo -->
+  <!-- Stone Plinth & Steps -->
+  <polygon points="116,418 284,418 292,438 108,438" fill="#bfb5a8" />
+  <rect x="168" y="422" width="64" height="7" fill="#d4cabd" />
+  <rect x="160" y="429" width="80" height="7" fill="#c2b8aa" />
+
+  <!-- Warm Interior Glow -->
+  <rect x="134" y="302" width="132" height="116" fill="#ffdf96" opacity="0.34" filter="url(#warmBlur)" />
+
+  <!-- Hanging Brass Lantern -->
+  <line x1="200" y1="292" x2="200" y2="328" stroke="#2c241e" stroke-width="2" />
+  <circle cx="200" cy="336" r="20" fill="#ffebb0" opacity="0.72" filter="url(#warmBlur)" />
+  <rect x="193" y="328" width="14" height="17" rx="3" fill="#fff2c2" stroke="#3a2e25" stroke-width="1.6" />
+
+  <!-- Fluted Stone Columns -->
+  <g fill="#dad2c6">
+    <rect x="124" y="300" width="11" height="118" />
+    <rect x="166" y="300" width="10" height="118" />
+    <rect x="224" y="300" width="10" height="118" />
+    <rect x="265" y="300" width="11" height="118" />
+  </g>
+  <g fill="#f7d699" opacity="0.45">
+    <rect x="133" y="304" width="2" height="110" />
+    <rect x="174" y="304" width="2" height="110" />
+    <rect x="224" y="304" width="2" height="110" />
+    <rect x="265" y="304" width="2" height="110" />
+  </g>
+
+  <!-- Stone Balustrades -->
+  <g fill="#c9c0b3">
+    <rect x="124" y="380" width="52" height="6" />
+    <rect x="224" y="380" width="52" height="6" />
+  </g>
+  <g stroke="#c9c0b3" stroke-width="3">
+    <line x1="138" y1="386" x2="138" y2="416" />
+    <line x1="150" y1="386" x2="150" y2="416" />
+    <line x1="162" y1="386" x2="162" y2="416" />
+    <line x1="238" y1="386" x2="238" y2="416" />
+    <line x1="250" y1="386" x2="250" y2="416" />
+    <line x1="262" y1="386" x2="262" y2="416" />
+  </g>
+
+  <!-- Domed Slate Roof & Gold Finial -->
+  <rect x="114" y="292" width="172" height="11" fill="#bfb5a8" />
+  <path d="M104 294 Q152 222 200 214 Q248 222 296 294 Z" fill="#354846" />
+  <path d="M148 294 Q174 228 200 214 Q226 228 252 294 Z" fill="#465e5b" />
+  <line x1="200" y1="194" x2="200" y2="215" stroke="#c89b45" stroke-width="2.5" />
+  <circle cx="200" cy="192" r="4" fill="#e2bb68" />
+
+  <!-- Cascading Wisteria & Rose Garland Across Frieze -->
+  <path d="M114 302 Q146 314 176 302 Q200 316 224 302 Q254 314 286 302" fill="none" stroke="#254f3d" stroke-width="7" stroke-linecap="round" />
+  <g fill="#d8a2b9">
+    <ellipse cx="128" cy="316" rx="4.5" ry="13" />
+    <ellipse cx="148" cy="314" rx="4" ry="11" />
+    <ellipse cx="174" cy="316" rx="4.5" ry="14" />
+    <ellipse cx="226" cy="316" rx="4.5" ry="14" />
+    <ellipse cx="252" cy="314" rx="4" ry="11" />
+    <ellipse cx="272" cy="316" rx="4.5" ry="13" />
+  </g>
+  <g fill="#f3bfd0">
+    <circle cx="138" cy="304" r="5" />
+    <circle cx="200" cy="306" r="5.5" />
+    <circle cx="262" cy="304" r="5" />
+  </g>
+
+  <!-- Fairy Light Strings & Pond-Edge Lanterns -->
+  <g fill="none" stroke="#182420" stroke-width="1.2" opacity="0.72">
+    <path d="M24 316 Q72 344 118 298" />
+    <path d="M282 298 Q328 344 376 316" />
+  </g>
+  <g filter="url(#tinyGlow)" fill="#ffd878">
+    <circle cx="54" cy="328" r="3" />
+    <circle cx="86" cy="326" r="3" />
+    <circle cx="314" cy="326" r="3" />
+    <circle cx="346" cy="328" r="3" />
+    <circle cx="102" cy="458" r="4" />
+    <circle cx="298" cy="458" r="4" />
+  </g>
+  <g fill="#fff8de">
+    <circle cx="54" cy="328" r="1.4" />
+    <circle cx="86" cy="326" r="1.4" />
+    <circle cx="314" cy="326" r="1.4" />
+    <circle cx="346" cy="328" r="1.4" />
+    <circle cx="102" cy="458" r="1.8" />
+    <circle cx="298" cy="458" r="1.8" />
+  </g>
+
+  <!-- Scattered Rose Petals on Steps & Pond -->
+  <g fill="#f5c0cf" opacity="0.74">
+    <ellipse cx="184" cy="434" rx="3" ry="1.4" />
+    <ellipse cx="212" cy="436" rx="2.8" ry="1.3" />
+    <ellipse cx="164" cy="488" rx="3.4" ry="1.5" />
+    <ellipse cx="238" cy="494" rx="3.2" ry="1.5" />
+    <ellipse cx="196" cy="508" rx="3" ry="1.4" />
+  </g>
+
+  <!-- Top Bough Framing & Drifting Petals -->
+  <path d="M0 0 L138 0 C96 26, 44 44, 0 58 Z" fill="#10221c" opacity="0.88" />
+  <path d="M262 0 L400 0 L400 60 C356 44, 304 26, 262 0 Z" fill="#10221c" opacity="0.88" />
+  <g fill="#f9d0dc">
+    <ellipse cx="72" cy="118" rx="3.2" ry="1.6" transform="rotate(-18 72 118)" opacity="0.68" />
+    <ellipse cx="188" cy="102" rx="2.8" ry="1.5" transform="rotate(22 188 102)" opacity="0.6" />
+    <ellipse cx="318" cy="134" rx="3.4" ry="1.7" transform="rotate(-24 318 134)" opacity="0.66" />
+    <ellipse cx="106" cy="242" rx="3" ry="1.5" transform="rotate(16 106 242)" opacity="0.64" />
+    <ellipse cx="296" cy="248" rx="3.2" ry="1.6" transform="rotate(-20 296 248)" opacity="0.64" />
+  </g>
+
+  <!-- Moody Top & Bottom Vignettes -->
+  <rect width="400" height="205" fill="url(#topVignette)" />
+  <rect y="395" width="400" height="205" fill="url(#bottomVignette)" />
+</svg>

@@ -8,6 +8,8 @@ import {
   type PosterAsset,
 } from '@/lib/posters';
 import type { MovieTreatment } from '@/lib/schemas';
+import { getSeasonPack } from '@/lib/season-packs';
+import { resolveSeasonUiCopy } from '../studio/seasonUiCopy';
 
 export interface PosterLightboxModalProps {
   open: boolean;
@@ -52,6 +54,8 @@ export function PosterLightboxModal({
   customPosterUrl,
   onUploadPoster,
 }: PosterLightboxModalProps) {
+  const activePack = getSeasonPack(treatment.seasonPackId);
+  const uiCopy = resolveSeasonUiCopy(activePack);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -189,7 +193,7 @@ export function PosterLightboxModal({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={artworkSrc}
-                alt={poster?.alt ?? `Holiday movie poster for ${treatment.title}`}
+                alt={poster?.alt ?? `${activePack.name} movie poster for ${treatment.title}`}
                 className="poster-lightbox-img"
                 onError={() => setFailedSrc(artworkSrc)}
               />
@@ -256,7 +260,7 @@ export function PosterLightboxModal({
               &ldquo;{treatment.tagline}&rdquo;
             </p>
             <div className="poster-lightbox-ribbon">
-              PREMIERES DEC 24 • 8/7c
+              {uiCopy.premiereRibbon}
             </div>
           </div>
         </div>
